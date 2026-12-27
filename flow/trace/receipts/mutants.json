@@ -1,0 +1,208 @@
+{
+  "format": "b2r-assurance-v1",
+  "status": "passed",
+  "version": "0.5.0",
+  "locks": {
+    "bend": "f9980ebf605852713f254bcccb91d940c60353cbcf688b428688f6acce98199c",
+    "antt": "2832934509e015345ae8c21aa5ea875a745a9de821c8239d8ce543def8666a55"
+  },
+  "translation": {
+    "kernel": "kernel.bend",
+    "crateName": "trace_kernel",
+    "status": "matches-fresh-translation",
+    "bendInputs": {
+      "kernel.bend": "aafafa12aafcb24cab9e08e2d516d03bafbc4291ec3204b67bd1da6a9e1bbf9d",
+      "MutantLaws.bend": "bf4ea048ae1ef4d083d7a8d535a82a1a9e291e1f4cec8c0c0ec8d5ad500192db"
+    },
+    "sourceInputs": {
+      "kernel": {
+        "path": "kernel.bend",
+        "sha256": "aafafa12aafcb24cab9e08e2d516d03bafbc4291ec3204b67bd1da6a9e1bbf9d"
+      },
+      "laws": {
+        "path": "MutantLaws.bend",
+        "sha256": "bf4ea048ae1ef4d083d7a8d535a82a1a9e291e1f4cec8c0c0ec8d5ad500192db"
+      }
+    },
+    "files": {
+      "BUILD.bazel": "3ab172fe4b2c8598973edeeb02acfc9791ea57ac53556941597794dd775e9551",
+      "bend2rattle.manifest.json": "5b69fc27c5a94921ea36cfe3f167a46774ef52b1b0293f4f1c2b1b48de992379",
+      "proofs/Invariants.antt": "95b5e99644e29c9679313f216623b5c2f335bbe49fec7dcf2f0cb82e49072cca",
+      "proofs/Lib.antt": "1ec07e4588a586f1fc085988baa1492f1f830cd046a8c7f5fe3bacc2851ef9c3",
+      "roundtrip/Back.bend": "dae47b2639676b52d5066a47e1186c361541343e6e08acc1cbe5feb558940efc",
+      "roundtrip/LawsCore.bend": "556ffdb83a8d4921ecf4f154ed282c0d9947df0495fc5b2f16305aa49ffcfa09",
+      "roundtrip/Original.bend": "aafafa12aafcb24cab9e08e2d516d03bafbc4291ec3204b67bd1da6a9e1bbf9d",
+      "roundtrip/bin.bend": "6aef990fc51db18e5393215e083f5c54ea3dc28eb55bdcd56f006fee08367168",
+      "specs/Lib.antt": "130171e547392da24c9379a57462e0665ed5a9c50753a863ce49ff91aa41146a",
+      "src/kernel.rt": "2786afccb96044d95e75671417d4ae30ed495266581e3404cc2a95b420beb6dc",
+      "src/laws.rt": "0132bb3bdf6a527bb491aa9bcaa87b28904eaea2501696e43fa4385dd96e772e",
+      "src/lib.rt": "c3a447118d21e7adfaf45b80ab9c0bbc6f75657c0155fe763e2ed2b017487c34"
+    }
+  },
+  "requireCore": true,
+  "readBack": {
+    "functions": 9,
+    "equations": 26,
+    "confirmed": 26,
+    "unread": [],
+    "outside": [],
+    "checkedBy": {
+      "left_of": "core",
+      "seek": "core",
+      "lookup": "core",
+      "cut": "core",
+      "erase": "core",
+      "size": "core",
+      "finish": "core",
+      "walk": "core",
+      "trace": "core"
+    },
+    "laws": 3,
+    "lawsCheckedBy": {
+      "closes_mutual_wait": "core",
+      "names_missing_key": "core",
+      "path_to_action": "core"
+    },
+    "fallback": [],
+    "expanded": []
+  },
+  "sourceProof": {
+    "status": "unproved-allowed",
+    "laws": "MutantLaws.bend",
+    "proof": null,
+    "allowUnprovedLaws": true
+  },
+  "omittedGenerics": [],
+  "antt": {
+    "spec": {
+      "ok": true,
+      "declarations": 19,
+      "verdict": "accepted"
+    },
+    "source": {
+      "kernel": "kernel.bend",
+      "laws": "MutantLaws.bend",
+      "checkedSpec": true,
+      "checkedLaws": true,
+      "summary": "compared specs/Lib.antt and law statements against kernel.bend and MutantLaws.bend as written by bend2rattle."
+    },
+    "trust": {
+      "nativeExtensions": [
+        "nat"
+      ],
+      "nativeUsed": [
+        "Prim.Native.Nat.compare",
+        "Prim.Native.Nat.ℕ",
+        "Prim.Native.Nat.◌%◌",
+        "Prim.Native.Nat.◌*◌",
+        "Prim.Native.Nat.◌+◌",
+        "Prim.Native.Nat.◌-◌"
+      ],
+      "cacheUsed": false,
+      "axioms": [],
+      "holes": 0
+    },
+    "laws": [
+      {
+        "name": "closes_mutual_wait",
+        "declName": "law-closes_mutual_wait",
+        "status": "proved"
+      },
+      {
+        "name": "names_missing_key",
+        "declName": "law-names_missing_key",
+        "status": "proved"
+      },
+      {
+        "name": "path_to_action",
+        "declName": "law-path_to_action",
+        "status": "proved"
+      }
+    ],
+    "theorems": []
+  },
+  "coverage": [
+    {
+      "law": "closes_mutual_wait",
+      "declaration": "law-closes_mutual_wait",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "names_missing_key",
+      "declaration": "law-names_missing_key",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "path_to_action",
+      "declaration": "law-path_to_action",
+      "readBack": "core",
+      "proof": "generated"
+    }
+  ],
+  "clients": [],
+  "clientsManifestSha256": null,
+  "mutations": {
+    "planSha256": "0d69ae5275f720ce04ba22eabb32b44514148e44ad9fa5ab27c14b909757dc2d",
+    "results": [
+      {
+        "name": "report-visited-card-as-missing",
+        "target": {
+          "kind": "law",
+          "law": "closes_mutual_wait"
+        },
+        "kernelSha256": "4eb6519ad006f6128b57475d6db1b139fb4ab9c06c0db75ecf3dbc27bb4ced44",
+        "specSha256": "8ce6f7472328a3555a07c74f8da9b2dcfbea9962e702a3ed5fc31170f8cd1160",
+        "refuted": [
+          {
+            "name": "closes_mutual_wait",
+            "declName": "law-closes_mutual_wait",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.trace (specs.Fork 2 (specs.Leaf 1 (specs.Needs 2)) (specs.Leaf 2 (specs.Needs 1))) 1 ≡ specs.Cycle 1 (specs.ConNat 2 (specs.ConNat 1 specs.NilNat))`"
+          }
+        ]
+      },
+      {
+        "name": "treat-dangling-key-as-actionable",
+        "target": {
+          "kind": "law",
+          "law": "names_missing_key"
+        },
+        "kernelSha256": "66941c1e120233929963af3c884d78c90040ba40991e2a0428f4105a7f29c61c",
+        "specSha256": "5cc27837c7a3cf0dc4f700bf6e215746e643e4f8aa861fb8384820fb158fea56",
+        "refuted": [
+          {
+            "name": "names_missing_key",
+            "declName": "law-names_missing_key",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.trace (specs.Leaf 1 (specs.Needs 7)) 1 ≡ specs.Missing 7 (specs.ConNat 1 specs.NilNat)`"
+          }
+        ]
+      },
+      {
+        "name": "drop-route-to-action",
+        "target": {
+          "kind": "law",
+          "law": "path_to_action"
+        },
+        "kernelSha256": "2a8845eec38f39e297570e03505ea37164ade239be2dd3fd694d192ab20943a5",
+        "specSha256": "8706df783f4a302e5c034a45ad503b01572eb97ba4b258c8fe51cc060fb381ae",
+        "refuted": [
+          {
+            "name": "path_to_action",
+            "declName": "law-path_to_action",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.Action 3 specs.NilNat ≡ specs.Action 3 (specs.ConNat 2 (specs.ConNat 1 specs.NilNat))` long terms are shown computed here, as a hole's goal is"
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": null,
+  "wasm": {
+    "binary": "not-requested"
+  },
+  "rattle": "not-run",
+  "binaryEquivalence": "not-proved"
+}

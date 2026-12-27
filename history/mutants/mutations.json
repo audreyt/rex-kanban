@@ -1,0 +1,8 @@
+{
+  "format":"b2r-mutations-v1",
+  "mutations":[
+    {"name":"suppress-first","find":"case Nil{}: False{}","replace":"case Nil{}: True{}","expect":{"law":"first_delivery"}},
+    {"name":"forget-older","find":"contains(t, key)","replace":"False{}","expect":{"law":"replay_behind_newer"}},
+    {"name":"bucket-is-identity","find":"String.eq(h, key)","replace":"True{}","expect":{"law":"unseen_in_bucket"}}
+  ]
+}

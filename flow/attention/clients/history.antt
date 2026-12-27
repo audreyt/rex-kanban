@@ -1,0 +1,44 @@
+-- SPDX-License-Identifier: CC0-1.0
+from specs use Text, SNil, SCon, String_eq, Char_is_eq, tap, current, dispatch, Skip
+from Prim.Native.Nat use ℕ
+from std.Bool use Bool, true, false
+from std.List use List, [], ◌∷◌
+from std.Path use refl, ◌≡◌
+
+pub same_key : (a b : Text) → String_eq a b ≡ true → a ≡ b
+unfolding String_eq Char_is_eq
+same_key SNil SNil h = refl
+same_key SNil (SCon _ _) h = grind
+same_key (SCon _ _) SNil h = grind
+same_key (SCon a x) (SCon b y) h = grind (same_key x y)
+
+pub exact_target : (k : Text) (r : ℕ) (j : Text) (v : ℕ) →
+    tap k r j v ≡ true → (k ≡ j) × (r ≡ v)
+unfolding tap current
+exact_target k r j v h = (same_key k j grind, grind)
+
+-- true: a row is repainted with any key and revision. false: a captured
+-- intention is released against the current row. Check every accepted release.
+abbrev pub Safe : List (Bool × (Text × ℕ)) → Text → ℕ → Type 0
+Safe [] j v = Unit {0}
+Safe ((true, (k, r)) ∷ xs) j v = Safe xs k r
+Safe ((false, (k, r)) ∷ xs) j v =
+  (tap k r j v ≡ true → (k ≡ j) × (r ≡ v)) × Safe xs j v
+
+pub all_taps : (xs : List (Bool × (Text × ℕ))) (j : Text) (v : ℕ) → Safe xs j v
+all_taps [] j v = tt
+all_taps ((true, (k, r)) ∷ xs) j v = all_taps xs k r
+all_taps ((false, (k, r)) ∷ xs) j v = (exact_target k r j v, all_taps xs j v)
+
+-- Project the restored log onto a watched ID. The real receipt index and
+-- full application state are related to this decision in proof_delivery.bend.
+abbrev pub recorded : List Bool → Bool → Bool
+recorded [] b = b
+recorded (true ∷ xs) b = recorded xs true
+recorded (false ∷ xs) b = recorded xs b
+
+pub replay_after : (xs : List Bool) → dispatch (recorded xs true) ≡ Skip
+unfolding dispatch
+replay_after [] = refl
+replay_after (true ∷ xs) = replay_after xs
+replay_after (false ∷ xs) = replay_after xs

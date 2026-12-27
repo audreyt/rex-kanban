@@ -1,0 +1,20 @@
+[
+  {"fn":"route","args":[0,1,2,1],"expected":11},
+  {"fn":"route","args":[0,1,2,2],"expected":121},
+  {"fn":"route","args":[0,1,2,3],"expected":1321},
+  {"fn":"route","args":[2,3,0,1],"expected":1123},
+  {"fn":"route","args":[3,0,2,1],"expected":1132},
+  {"fn":"route","args":[2,3,9,1],"expected":21239},
+  {"fn":"route","args":[2,3,9,3],"expected":239},
+  {"fn":"route","args":[9,1,2,3],"expected":23219},
+  {"fn":"route","args":[4,4,2,2],"expected":224},
+  {"fn":"route","args":[1,1,1,1],"expected":311},
+  {"fn":"route","args":[2,1,0,1],"expected":3121},
+  {"fn":"route","args":[2,1,0,2],"expected":3212},
+  {"fn":"route","args":[2,1,0,3],"expected":13},
+  {"fn":"route","args":[2,3,1,1],"expected":31231},
+  {"fn":"route","args":[2,3,1,3],"expected":33123},
+  {"fn":"route","args":[2,3,2,1],"expected":31232},
+  {"fn":"route","args":[2,3,3,1],"expected":31233},
+  {"fn":"route","args":[3,1,1,2],"expected":32131}
+]

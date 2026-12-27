@@ -1,0 +1,337 @@
+{
+  "format": "b2r-assurance-v1",
+  "status": "passed",
+  "version": "0.5.0",
+  "locks": {
+    "bend": "f9980ebf605852713f254bcccb91d940c60353cbcf688b428688f6acce98199c",
+    "antt": "2832934509e015345ae8c21aa5ea875a745a9de821c8239d8ce543def8666a55"
+  },
+  "translation": {
+    "kernel": "kernel.bend",
+    "crateName": "attention",
+    "status": "matches-fresh-translation",
+    "bendInputs": {
+      "kernel.bend": "7c93d6537bfd830a19f99a4648f2d17b3d449fd16295db6dea7d3e6db2d43a68",
+      "MutantLaws.bend": "465bd579af56b8e786c21e8c523d7f69b7c5f45272d8e33812e39794c7e2a96b"
+    },
+    "sourceInputs": {
+      "kernel": {
+        "path": "kernel.bend",
+        "sha256": "7c93d6537bfd830a19f99a4648f2d17b3d449fd16295db6dea7d3e6db2d43a68"
+      },
+      "laws": {
+        "path": "MutantLaws.bend",
+        "sha256": "465bd579af56b8e786c21e8c523d7f69b7c5f45272d8e33812e39794c7e2a96b"
+      }
+    },
+    "files": {
+      "BUILD.bazel": "eca81f239742db1d6ff9f2e7372b4a385e5c93c095fbfa245ca66f5e746f61d8",
+      "bend2rattle.manifest.json": "6caa5389a6197259e11194b9fef697f775bd6eeb969e11a714754002d9cec436",
+      "proofs/Invariants.antt": "cb8608e5743ffb52e19e8385a15d66d692ae5a7b70c73cedde7f3d1489241082",
+      "proofs/Lib.antt": "f446a18a340627805a7efb8b77e6730ba525c21238f8b6cb7bdb744373f7e473",
+      "roundtrip/Back.bend": "40dab57c7e55412dbd9f18d73de9430a4ba7f5d132eb44b408a11636608d19a0",
+      "roundtrip/LawsCore.bend": "345d8ad7a3de72cd4dc9e0242c7c18a1148c85baf9ce527cc874dce2c19bb80a",
+      "roundtrip/Original.bend": "7c93d6537bfd830a19f99a4648f2d17b3d449fd16295db6dea7d3e6db2d43a68",
+      "roundtrip/bin.bend": "6aef990fc51db18e5393215e083f5c54ea3dc28eb55bdcd56f006fee08367168",
+      "roundtrip/bin_lemmas.bend": "bdf028972757d78993d4a3d84067369b7d58f505a0160d8bb808cd82d9be4841",
+      "roundtrip/u32_lemmas.bend": "83611e521dcc80b89bb3706d899a0982b6f6ee4116948a57ba1f891c197ce2ba",
+      "roundtrip/word_lemmas.bend": "5d961f9ddf20a844ebefc92d7e2f375340bd583855a89eab6b3666c64a5f5f6d",
+      "specs/Lib.antt": "1e7765e5f4daa7d2d1a51240024e9453e3904e875cffc3270f76752ee03ef103",
+      "src/kernel.rt": "8a6fdbc0d418315459adaa5be2836625c5d906b13c1c76b15eeea96c5063c2e1",
+      "src/laws.rt": "b0099a1d5d9304a74a10b7a3c209b79c1d42a4abc654ff9c8d71d30c9a34ff05",
+      "src/lib.rt": "c3a447118d21e7adfaf45b80ab9c0bbc6f75657c0155fe763e2ed2b017487c34"
+    }
+  },
+  "requireCore": true,
+  "readBack": {
+    "functions": 7,
+    "equations": 13,
+    "confirmed": 13,
+    "unread": [],
+    "outside": [],
+    "checkedBy": {
+      "advance": "core",
+      "current": "core",
+      "Char_is_eq": "core",
+      "String_eq": "core",
+      "tap": "core",
+      "dispatch": "core",
+      "observe": "core"
+    },
+    "laws": 7,
+    "lawsCheckedBy": {
+      "different_row": "core",
+      "refreshed_under_finger": "core",
+      "intervening_report": "core",
+      "same_tick": "core",
+      "restored_receipt": "core",
+      "missing_is_not_zero": "core",
+      "partial_is_not_whole": "core"
+    },
+    "fallback": [],
+    "expanded": []
+  },
+  "sourceProof": {
+    "status": "unproved-allowed",
+    "laws": "MutantLaws.bend",
+    "proof": null,
+    "allowUnprovedLaws": true
+  },
+  "omittedGenerics": [],
+  "antt": {
+    "spec": {
+      "ok": true,
+      "declarations": 14,
+      "verdict": "accepted"
+    },
+    "source": {
+      "kernel": "kernel.bend",
+      "laws": "MutantLaws.bend",
+      "checkedSpec": true,
+      "checkedLaws": true,
+      "summary": "compared specs/Lib.antt and law statements against kernel.bend and MutantLaws.bend as written by bend2rattle."
+    },
+    "trust": {
+      "nativeExtensions": [
+        "nat"
+      ],
+      "nativeUsed": [
+        "Prim.Native.Nat.compare",
+        "Prim.Native.Nat.ℕ",
+        "Prim.Native.Nat.◌%◌",
+        "Prim.Native.Nat.◌*◌",
+        "Prim.Native.Nat.◌+◌",
+        "Prim.Native.Nat.◌-◌"
+      ],
+      "cacheUsed": false,
+      "axioms": [],
+      "holes": 0
+    },
+    "laws": [
+      {
+        "name": "different_row",
+        "declName": "law-different_row",
+        "status": "proved"
+      },
+      {
+        "name": "refreshed_under_finger",
+        "declName": "law-refreshed_under_finger",
+        "status": "proved"
+      },
+      {
+        "name": "intervening_report",
+        "declName": "law-intervening_report",
+        "status": "proved"
+      },
+      {
+        "name": "same_tick",
+        "declName": "law-same_tick",
+        "status": "proved"
+      },
+      {
+        "name": "restored_receipt",
+        "declName": "law-restored_receipt",
+        "status": "proved"
+      },
+      {
+        "name": "missing_is_not_zero",
+        "declName": "law-missing_is_not_zero",
+        "status": "proved"
+      },
+      {
+        "name": "partial_is_not_whole",
+        "declName": "law-partial_is_not_whole",
+        "status": "proved"
+      }
+    ],
+    "theorems": []
+  },
+  "coverage": [
+    {
+      "law": "different_row",
+      "declaration": "law-different_row",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "refreshed_under_finger",
+      "declaration": "law-refreshed_under_finger",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "intervening_report",
+      "declaration": "law-intervening_report",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "same_tick",
+      "declaration": "law-same_tick",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "restored_receipt",
+      "declaration": "law-restored_receipt",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "missing_is_not_zero",
+      "declaration": "law-missing_is_not_zero",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "partial_is_not_whole",
+      "declaration": "law-partial_is_not_whole",
+      "readBack": "core",
+      "proof": "generated"
+    }
+  ],
+  "clients": [],
+  "clientsManifestSha256": null,
+  "mutations": {
+    "planSha256": "a4092b437a7321fad6e72c43359dd4d02466bb3259675dbe29fad8491f5cb7a4",
+    "results": [
+      {
+        "name": "approve-by-position",
+        "target": {
+          "kind": "law",
+          "law": "different_row"
+        },
+        "kernelSha256": "ff1a6c89b735887022c93da36e9d96a18f282fa6e2665670a8a298cbc4e66fb5",
+        "specSha256": "0adce1f3087b40fb179b1dea70d3c57ac1a5d148cfb6b719da92248afc4a895a",
+        "refuted": [
+          {
+            "name": "different_row",
+            "declName": "law-different_row",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.tap (specs.SCon 65 specs.SNil) 2 (specs.SCon 66 specs.SNil) 2 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "use-refreshed-button",
+        "target": {
+          "kind": "law",
+          "law": "refreshed_under_finger"
+        },
+        "kernelSha256": "035d38ee40d03f52154c29292e8741fa2ebcaca7a2c03b13c2d8afd0ed5169af",
+        "specSha256": "39bd16f79a755899bd1d31741c4f3abc12483774c8ec7874e616e3129bdafa5d",
+        "refuted": [
+          {
+            "name": "refreshed_under_finger",
+            "declName": "law-refreshed_under_finger",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.tap (specs.SCon 65 specs.SNil) 2 (specs.SCon 65 specs.SNil) 3 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "accept-older-ack",
+        "target": {
+          "kind": "law",
+          "law": "intervening_report"
+        },
+        "kernelSha256": "9cbdc5a1c29527bc4eeafd8df1b31e6cb5e477bfd0b41d1c296f2a9ce50cc22f",
+        "specSha256": "c27243fee9d3505fa36612ea70075d532ee06e7e636ac62fc49170d5affd9f11",
+        "refuted": [
+          {
+            "name": "refreshed_under_finger",
+            "declName": "law-refreshed_under_finger",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.tap (specs.SCon 65 specs.SNil) 2 (specs.SCon 65 specs.SNil) 3 ≡ false`"
+          },
+          {
+            "name": "intervening_report",
+            "declName": "law-intervening_report",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.current 2 3 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "coalesce-updates",
+        "target": {
+          "kind": "law",
+          "law": "same_tick"
+        },
+        "kernelSha256": "752a8efa03971daa80a3ef130b84c8a3a755ae7e43010ccbeabcf79be9b74451",
+        "specSha256": "281435c601f771cb95ec10d861a4f0be6058cb2c77b8e18b7800f49082d6caf5",
+        "refuted": [
+          {
+            "name": "same_tick",
+            "declName": "law-same_tick",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.advance 2 ≡ 3`"
+          }
+        ]
+      },
+      {
+        "name": "restart-on-replay",
+        "target": {
+          "kind": "law",
+          "law": "restored_receipt"
+        },
+        "kernelSha256": "e9e2cdfa977b2779c057e7c9f792c3c0242018edbeaf2fc4f8502e7be4cc3e82",
+        "specSha256": "dfc8b4eec6e37cecdd0cb7f025f3b08ffcbfa22089b0b6e399eeb4674f377df3",
+        "refuted": [
+          {
+            "name": "restored_receipt",
+            "declName": "law-restored_receipt",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.dispatch true ≡ specs.Skip`"
+          }
+        ]
+      },
+      {
+        "name": "plot-gap-as-zero",
+        "target": {
+          "kind": "law",
+          "law": "missing_is_not_zero"
+        },
+        "kernelSha256": "fb3c5d8b83d06442a8b0faa856daefa19d27060c51d027ef5a1d1462fc00baf6",
+        "specSha256": "65d88fdae135773dac42e255a1ab1c15371272128a09232e6070fc602a3e457e",
+        "refuted": [
+          {
+            "name": "missing_is_not_zero",
+            "declName": "law-missing_is_not_zero",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.observe false 1 5 2 4 0 ≡ specs.Unknown`"
+          },
+          {
+            "name": "partial_is_not_whole",
+            "declName": "law-partial_is_not_whole",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.observe true 1 3 2 4 0 ≡ specs.Unknown`"
+          }
+        ]
+      },
+      {
+        "name": "sample-past-disconnect",
+        "target": {
+          "kind": "law",
+          "law": "partial_is_not_whole"
+        },
+        "kernelSha256": "3c03bfcbe97faa4961a9674157eb9914fb76bbcbdae16e92423db23082cc6a20",
+        "specSha256": "5d29b5c565ad4a7ea318777b7514f2160cd78f8b939f86cf3e94f719d768d874",
+        "refuted": [
+          {
+            "name": "partial_is_not_whole",
+            "declName": "law-partial_is_not_whole",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.observe true 1 3 2 4 0 ≡ specs.Unknown`"
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": null,
+  "wasm": {
+    "binary": "not-requested"
+  },
+  "rattle": "not-run",
+  "binaryEquivalence": "not-proved"
+}

@@ -1,0 +1,211 @@
+{
+  "format": "b2r-assurance-v1",
+  "status": "passed",
+  "version": "0.5.0",
+  "locks": {
+    "bend": "f9980ebf605852713f254bcccb91d940c60353cbcf688b428688f6acce98199c",
+    "antt": "2832934509e015345ae8c21aa5ea875a745a9de821c8239d8ce543def8666a55"
+  },
+  "translation": {
+    "kernel": "kernel.bend",
+    "crateName": "receipt_history",
+    "status": "matches-fresh-translation",
+    "bendInputs": {
+      "kernel.bend": "0b65925acfac6e0d56ae2e56aab8a4761f81357e8bf9e99f08d788bc8a9e4c05",
+      "MutantLaws.bend": "89e3fbaa9fa4125a723bf172517da8d4923fe51d38cbf5a5e8c9007e64064baf"
+    },
+    "sourceInputs": {
+      "kernel": {
+        "path": "kernel.bend",
+        "sha256": "0b65925acfac6e0d56ae2e56aab8a4761f81357e8bf9e99f08d788bc8a9e4c05"
+      },
+      "laws": {
+        "path": "MutantLaws.bend",
+        "sha256": "89e3fbaa9fa4125a723bf172517da8d4923fe51d38cbf5a5e8c9007e64064baf"
+      }
+    },
+    "files": {
+      "BUILD.bazel": "998ce8cd9f64858ba170f09be81a121f492052ac8497c4814c186b8fa42ee547",
+      "bend2rattle.manifest.json": "de55684e30379661d7a2e710289884aa1645ce91c4083d40075963422d30ef79",
+      "proofs/Invariants.antt": "4a74012321058fc85735cf5831f18ed9c278f5071d089d7e90180447fb2ade06",
+      "proofs/Lib.antt": "e49270ac1439d7b91cebb6feac652e834b556d23f7897d9bfa1885d09703e1a0",
+      "roundtrip/Back.bend": "1d2616a430af711eff954233501aa0436fd0cac867c78b3e3893cf71e78a4c69",
+      "roundtrip/LawsCore.bend": "751d1c8c863a2f899fb1972da4e2e9c8435313f152aecff0bc16358675882f13",
+      "roundtrip/Original.bend": "0b65925acfac6e0d56ae2e56aab8a4761f81357e8bf9e99f08d788bc8a9e4c05",
+      "roundtrip/bin.bend": "6aef990fc51db18e5393215e083f5c54ea3dc28eb55bdcd56f006fee08367168",
+      "roundtrip/bin_lemmas.bend": "bdf028972757d78993d4a3d84067369b7d58f505a0160d8bb808cd82d9be4841",
+      "roundtrip/u32_lemmas.bend": "83611e521dcc80b89bb3706d899a0982b6f6ee4116948a57ba1f891c197ce2ba",
+      "roundtrip/word_lemmas.bend": "5d961f9ddf20a844ebefc92d7e2f375340bd583855a89eab6b3666c64a5f5f6d",
+      "specs/Lib.antt": "f020a8441277b9bd0ef932179c89aabc6514ac51744d933f7e9d5eb6ab8a0563",
+      "src/kernel.rt": "7b50c0e70b811645e06fc200fd3804cbd40bd444bbb4714e75bdc155eca584d5",
+      "src/laws.rt": "f6cf4dd6c2ebddb85f1423d144351393fb3ecf9983257149abe656952cc0ead0",
+      "src/lib.rt": "c3a447118d21e7adfaf45b80ab9c0bbc6f75657c0155fe763e2ed2b017487c34"
+    }
+  },
+  "requireCore": true,
+  "readBack": {
+    "functions": 3,
+    "equations": 9,
+    "confirmed": 9,
+    "unread": [],
+    "outside": [],
+    "checkedBy": {
+      "Char_is_eq": "core",
+      "String_eq": "core",
+      "contains": "core"
+    },
+    "laws": 3,
+    "lawsCheckedBy": {
+      "first_delivery": "core",
+      "replay_behind_newer": "core",
+      "unseen_in_bucket": "core"
+    },
+    "fallback": [],
+    "expanded": []
+  },
+  "sourceProof": {
+    "status": "unproved-allowed",
+    "laws": "MutantLaws.bend",
+    "proof": null,
+    "allowUnprovedLaws": true
+  },
+  "omittedGenerics": [],
+  "antt": {
+    "spec": {
+      "ok": true,
+      "declarations": 9,
+      "verdict": "accepted"
+    },
+    "source": {
+      "kernel": "kernel.bend",
+      "laws": "MutantLaws.bend",
+      "checkedSpec": true,
+      "checkedLaws": true,
+      "summary": "compared specs/Lib.antt and law statements against kernel.bend and MutantLaws.bend as written by bend2rattle."
+    },
+    "trust": {
+      "nativeExtensions": [
+        "nat"
+      ],
+      "nativeUsed": [
+        "Prim.Native.Nat.compare",
+        "Prim.Native.Nat.ℕ",
+        "Prim.Native.Nat.◌%◌",
+        "Prim.Native.Nat.◌*◌",
+        "Prim.Native.Nat.◌+◌",
+        "Prim.Native.Nat.◌-◌"
+      ],
+      "cacheUsed": false,
+      "axioms": [],
+      "holes": 0
+    },
+    "laws": [
+      {
+        "name": "first_delivery",
+        "declName": "law-first_delivery",
+        "status": "proved"
+      },
+      {
+        "name": "replay_behind_newer",
+        "declName": "law-replay_behind_newer",
+        "status": "proved"
+      },
+      {
+        "name": "unseen_in_bucket",
+        "declName": "law-unseen_in_bucket",
+        "status": "proved"
+      }
+    ],
+    "theorems": []
+  },
+  "coverage": [
+    {
+      "law": "first_delivery",
+      "declaration": "law-first_delivery",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "replay_behind_newer",
+      "declaration": "law-replay_behind_newer",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "unseen_in_bucket",
+      "declaration": "law-unseen_in_bucket",
+      "readBack": "core",
+      "proof": "generated"
+    }
+  ],
+  "clients": [],
+  "clientsManifestSha256": null,
+  "mutations": {
+    "planSha256": "cddc9058fc2005366fa7d2a2c26078816355210b1a6de43193a9b572088a9190",
+    "results": [
+      {
+        "name": "suppress-first",
+        "target": {
+          "kind": "law",
+          "law": "first_delivery"
+        },
+        "kernelSha256": "a9e2fa93d4ae3548e8211b3da7d7a11e8aca0f73b784df86b3faf211680914d3",
+        "specSha256": "4ac9b1c990cb59f91dfae2f9902491c15c719af43807a99bfb3e5285f758c6f2",
+        "refuted": [
+          {
+            "name": "first_delivery",
+            "declName": "law-first_delivery",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.contains specs.NilText (specs.SCon 97 specs.SNil) ≡ false`"
+          },
+          {
+            "name": "unseen_in_bucket",
+            "declName": "law-unseen_in_bucket",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.contains (specs.ConText (specs.SCon 97 specs.SNil) specs.NilText) (specs.SCon 98 specs.SNil) ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "forget-older",
+        "target": {
+          "kind": "law",
+          "law": "replay_behind_newer"
+        },
+        "kernelSha256": "47ac3e310ded753cac22fe8fc943b417b961d9e6c651b600a3183da5a9ed3824",
+        "specSha256": "18be516922f85c6b7742fcec23299f60d9583a6d838f900668331822b994bd90",
+        "refuted": [
+          {
+            "name": "replay_behind_newer",
+            "declName": "law-replay_behind_newer",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.contains (specs.ConText (specs.SCon 98 specs.SNil) (specs.ConText (specs.SCon 97 specs.SNil) specs.NilText)) (specs.SCon 97 specs.SNil) ≡ true`"
+          }
+        ]
+      },
+      {
+        "name": "bucket-is-identity",
+        "target": {
+          "kind": "law",
+          "law": "unseen_in_bucket"
+        },
+        "kernelSha256": "bcec22ea97d463d2936b06abb27c1b92c8b7a36166cbfe617cc5d68f2f6af0f1",
+        "specSha256": "a910da845c3207ac09cb0e048b5d8f7946c23b502eb5c4a2f5d360d8d1174904",
+        "refuted": [
+          {
+            "name": "unseen_in_bucket",
+            "declName": "law-unseen_in_bucket",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.contains (specs.ConText (specs.SCon 97 specs.SNil) specs.NilText) (specs.SCon 98 specs.SNil) ≡ false`"
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": null,
+  "wasm": {
+    "binary": "not-requested"
+  },
+  "rattle": "not-run",
+  "binaryEquivalence": "not-proved"
+}

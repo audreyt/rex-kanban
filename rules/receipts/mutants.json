@@ -1,0 +1,467 @@
+{
+  "format": "b2r-assurance-v1",
+  "status": "passed",
+  "version": "0.5.0",
+  "locks": {
+    "bend": "f9980ebf605852713f254bcccb91d940c60353cbcf688b428688f6acce98199c",
+    "antt": "2832934509e015345ae8c21aa5ea875a745a9de821c8239d8ce543def8666a55"
+  },
+  "translation": {
+    "kernel": "kernel.bend",
+    "crateName": "terminal_rules",
+    "status": "matches-fresh-translation",
+    "bendInputs": {
+      "kernel.bend": "1162a9d44c987fa7b9a24511680d149c864e5ac7d5068fb2d8373aa30572a456",
+      "MutantLaws.bend": "70ee292c43fe691d9ec7cfadacb4f20b3aaad2501b95e3eae6720bc623caa68d"
+    },
+    "sourceInputs": {
+      "kernel": {
+        "path": "kernel.bend",
+        "sha256": "1162a9d44c987fa7b9a24511680d149c864e5ac7d5068fb2d8373aa30572a456"
+      },
+      "laws": {
+        "path": "MutantLaws.bend",
+        "sha256": "70ee292c43fe691d9ec7cfadacb4f20b3aaad2501b95e3eae6720bc623caa68d"
+      }
+    },
+    "files": {
+      "BUILD.bazel": "4b92a844fea63f0b20a2cc84481eb5d33a0de97084bf0ce2f1f0008da14687a4",
+      "bend2rattle.manifest.json": "8dc1890edc7eb0ac8027623612be09b9291194a3bbb1ca3b97f2377916922b1c",
+      "proofs/Lib.antt": "66762c1179b9686a2ed97fdf82e63d32cff84dd4c03c46081064673f5d97b265",
+      "roundtrip/Back.bend": "e71b9934c1f3236bad903e8ed6f965e25f50ddd8837eac835b06786c280870a9",
+      "roundtrip/LawsCore.bend": "ae4765ffc1adb1f5ab873cb750e5570cf45b0a23fb095a4abd90c7654ed3d71e",
+      "roundtrip/Original.bend": "1162a9d44c987fa7b9a24511680d149c864e5ac7d5068fb2d8373aa30572a456",
+      "roundtrip/bin.bend": "6aef990fc51db18e5393215e083f5c54ea3dc28eb55bdcd56f006fee08367168",
+      "specs/Lib.antt": "2253a82f6e8c7a68492a97fe479ee16035f25fca377ff26a3ac622a168f5caa1",
+      "src/kernel.rt": "9de5290ce15d906a13cb3b27fae03411b16297ee5e91440440254d558f337b42",
+      "src/laws.rt": "876fb1a52502a378b7d287a5d0f5c91068d94dcbbed12b0c0ac8fedcc4c2437b",
+      "src/lib.rt": "c3a447118d21e7adfaf45b80ab9c0bbc6f75657c0155fe763e2ed2b017487c34"
+    }
+  },
+  "requireCore": true,
+  "readBack": {
+    "functions": 8,
+    "equations": 8,
+    "confirmed": 8,
+    "unread": [],
+    "outside": [],
+    "checkedBy": {
+      "waiting": "core",
+      "review": "core",
+      "before": "core",
+      "matches": "core",
+      "to_ledger": "core",
+      "complete": "core",
+      "advance": "core",
+      "hit": "core"
+    },
+    "laws": 12,
+    "lawsCheckedBy": {
+      "hidden_question": "core",
+      "bury_update": "core",
+      "tie": "core",
+      "order": "core",
+      "changed_plan": "core",
+      "changed_version": "core",
+      "changed_question": "core",
+      "second_writer": "core",
+      "torn_record": "core",
+      "equal_revision": "core",
+      "bottom_edge": "core",
+      "below": "core"
+    },
+    "fallback": [],
+    "expanded": []
+  },
+  "sourceProof": {
+    "status": "unproved-allowed",
+    "laws": "MutantLaws.bend",
+    "proof": null,
+    "allowUnprovedLaws": true
+  },
+  "omittedGenerics": [],
+  "antt": {
+    "spec": {
+      "ok": true,
+      "declarations": 10,
+      "verdict": "accepted"
+    },
+    "source": {
+      "kernel": "kernel.bend",
+      "laws": "MutantLaws.bend",
+      "checkedSpec": true,
+      "checkedLaws": true,
+      "summary": "compared specs/Lib.antt and law statements against kernel.bend and MutantLaws.bend as written by bend2rattle."
+    },
+    "trust": {
+      "nativeExtensions": [
+        "nat"
+      ],
+      "nativeUsed": [
+        "Prim.Native.Nat.compare",
+        "Prim.Native.Nat.ℕ",
+        "Prim.Native.Nat.◌%◌",
+        "Prim.Native.Nat.◌*◌",
+        "Prim.Native.Nat.◌+◌",
+        "Prim.Native.Nat.◌-◌"
+      ],
+      "cacheUsed": false,
+      "axioms": [],
+      "holes": 0
+    },
+    "laws": [
+      {
+        "name": "hidden_question",
+        "declName": "law-hidden_question",
+        "status": "proved"
+      },
+      {
+        "name": "bury_update",
+        "declName": "law-bury_update",
+        "status": "proved"
+      },
+      {
+        "name": "tie",
+        "declName": "law-tie",
+        "status": "proved"
+      },
+      {
+        "name": "order",
+        "declName": "law-order",
+        "status": "proved"
+      },
+      {
+        "name": "changed_plan",
+        "declName": "law-changed_plan",
+        "status": "proved"
+      },
+      {
+        "name": "changed_version",
+        "declName": "law-changed_version",
+        "status": "proved"
+      },
+      {
+        "name": "changed_question",
+        "declName": "law-changed_question",
+        "status": "proved"
+      },
+      {
+        "name": "second_writer",
+        "declName": "law-second_writer",
+        "status": "proved"
+      },
+      {
+        "name": "torn_record",
+        "declName": "law-torn_record",
+        "status": "proved"
+      },
+      {
+        "name": "equal_revision",
+        "declName": "law-equal_revision",
+        "status": "proved"
+      },
+      {
+        "name": "bottom_edge",
+        "declName": "law-bottom_edge",
+        "status": "proved"
+      },
+      {
+        "name": "below",
+        "declName": "law-below",
+        "status": "proved"
+      }
+    ],
+    "theorems": []
+  },
+  "coverage": [
+    {
+      "law": "hidden_question",
+      "declaration": "law-hidden_question",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "bury_update",
+      "declaration": "law-bury_update",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "tie",
+      "declaration": "law-tie",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "order",
+      "declaration": "law-order",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "changed_plan",
+      "declaration": "law-changed_plan",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "changed_version",
+      "declaration": "law-changed_version",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "changed_question",
+      "declaration": "law-changed_question",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "second_writer",
+      "declaration": "law-second_writer",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "torn_record",
+      "declaration": "law-torn_record",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "equal_revision",
+      "declaration": "law-equal_revision",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "bottom_edge",
+      "declaration": "law-bottom_edge",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "below",
+      "declaration": "law-below",
+      "readBack": "core",
+      "proof": "generated"
+    }
+  ],
+  "clients": [],
+  "clientsManifestSha256": null,
+  "mutations": {
+    "planSha256": "b9246740a291427d47e3c1254bee7b9b7aa755206f0f42090e2ccae858a391be",
+    "results": [
+      {
+        "name": "hide-question",
+        "target": {
+          "kind": "law",
+          "law": "hidden_question"
+        },
+        "kernelSha256": "155133eaa8655fea98d7cec3dec3a005a602e8b208ba60b047ca18dd876e50c6",
+        "specSha256": "842188572fa53d33f2b5a96f5a0d4bc0b242a3c3edba2193e9176b84b741dbe4",
+        "refuted": [
+          {
+            "name": "hidden_question",
+            "declName": "law-hidden_question",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.waiting false true ≡ true`"
+          }
+        ]
+      },
+      {
+        "name": "reverse-unread",
+        "target": {
+          "kind": "law",
+          "law": "bury_update"
+        },
+        "kernelSha256": "1d59ff32c68713e524000bdbacf5f6a1b0e24f3102de600632452771e3fe6232",
+        "specSha256": "077845b59718fb15f02e2627d3e729e1d235babb106bed674c9b67e4a9f2d6dd",
+        "refuted": [
+          {
+            "name": "bury_update",
+            "declName": "law-bury_update",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.review 4 3 ≡ true`"
+          }
+        ]
+      },
+      {
+        "name": "flip-ties",
+        "target": {
+          "kind": "law",
+          "law": "tie"
+        },
+        "kernelSha256": "911ec6db85883f31fbb0775ffa46f0f4183bb2cb6cc276ec977a853ae6a73a61",
+        "specSha256": "557a10466109813a930e3f142244985f05ab984c8f1d5891089cfa5f5f4e339e",
+        "refuted": [
+          {
+            "name": "tie",
+            "declName": "law-tie",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.before 7 7 ≡ true`"
+          }
+        ]
+      },
+      {
+        "name": "oldest-first",
+        "target": {
+          "kind": "law",
+          "law": "order"
+        },
+        "kernelSha256": "c368d42c134092c2d14423bccd6129b133a766eac3b5bbb9c37b8f86ec8199bf",
+        "specSha256": "a4ac3969625b5fba389ecdeeec61e27b5b8c7b5e7690287d117772cbf17182e6",
+        "refuted": [
+          {
+            "name": "order",
+            "declName": "law-order",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.before 8 7 ≡ true`"
+          }
+        ]
+      },
+      {
+        "name": "ignore-seal",
+        "target": {
+          "kind": "law",
+          "law": "changed_plan"
+        },
+        "kernelSha256": "bd85a0ded4a65c814b6e3d8264d6cfb7f5598706e9987b4051324d36a774b16e",
+        "specSha256": "64c7ad1fd93141dd59100a32a8a38e1711298ff3b493964d7b42671cf93d3167",
+        "refuted": [
+          {
+            "name": "changed_plan",
+            "declName": "law-changed_plan",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.matches 2 2 2 41 42 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "ignore-update",
+        "target": {
+          "kind": "law",
+          "law": "changed_version"
+        },
+        "kernelSha256": "a2b2fab9b8d38af0c7ef046051887ef52173e84c35d9cd4fa4addd07b94f1470",
+        "specSha256": "376f06fc85645c7640db01c506505492a493570d46991d36cd39ad81d20701d2",
+        "refuted": [
+          {
+            "name": "changed_version",
+            "declName": "law-changed_version",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.matches 2 2 3 41 41 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "ignore-question",
+        "target": {
+          "kind": "law",
+          "law": "changed_question"
+        },
+        "kernelSha256": "8c3cccff3b71ee763c26cf607df808bdd297630203a03f4f73bb74a7822cfd25",
+        "specSha256": "f3da69cfd27206c90f1319eba241cfc43d46a7c6b7122e95947799543072a227",
+        "refuted": [
+          {
+            "name": "changed_question",
+            "declName": "law-changed_question",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.matches 2 3 2 41 41 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "two-writers",
+        "target": {
+          "kind": "law",
+          "law": "second_writer"
+        },
+        "kernelSha256": "594c882e3fba08d8942f559ef7ec00a55f86d0d0fdde7d79a1c67d7299cbd30c",
+        "specSha256": "5fc6a7c311e1909692d8abe9dc86c712d632f116cf947eec4e1b7a501fe29c16",
+        "refuted": [
+          {
+            "name": "second_writer",
+            "declName": "law-second_writer",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.to_ledger true ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "read-torn-tail",
+        "target": {
+          "kind": "law",
+          "law": "torn_record"
+        },
+        "kernelSha256": "c14909067bcee5a887d05ec6cdcbbb59683e3886f2a565c71a9b6dcd07735811",
+        "specSha256": "bd71fa4a34f1777a0371637e1d9e2a7133835282365b77fe43a5c07f1b17fb9d",
+        "refuted": [
+          {
+            "name": "torn_record",
+            "declName": "law-torn_record",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.complete 6 true ≡ 5`"
+          }
+        ]
+      },
+      {
+        "name": "replace-on-tie",
+        "target": {
+          "kind": "law",
+          "law": "equal_revision"
+        },
+        "kernelSha256": "5854a01883c94e38ae057b7f42d527c98acde159c352fde26bd8cec1fbb89940",
+        "specSha256": "0bf8ae823e64a9a0eff3298039e84ebea61e23f1b9bacea5ab3e3080c467dd9d",
+        "refuted": [
+          {
+            "name": "equal_revision",
+            "declName": "law-equal_revision",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.advance 5 5 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "miss-last-row",
+        "target": {
+          "kind": "law",
+          "law": "bottom_edge"
+        },
+        "kernelSha256": "74c5ee100f8ad2364b15b31e1f0079824264ce49f09322c328f0251479d43ba5",
+        "specSha256": "5dd52f06c9618b9f59356718cedc66dc4e203203133204f8d5eaa4c9b35b20b6",
+        "refuted": [
+          {
+            "name": "bottom_edge",
+            "declName": "law-bottom_edge",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.hit 4 5 5 ≡ true`"
+          }
+        ]
+      },
+      {
+        "name": "tap-next-row",
+        "target": {
+          "kind": "law",
+          "law": "below"
+        },
+        "kernelSha256": "d57bff87fd733507fd7bad8b31adc9581df7f0ca7b0c012995996dac518ac942",
+        "specSha256": "69f49373860bcdead8485703b5d9b99031eda5181beb0824ab17ae1393c56f3f",
+        "refuted": [
+          {
+            "name": "below",
+            "declName": "law-below",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.hit 4 5 6 ≡ false`"
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": null,
+  "wasm": {
+    "binary": "not-requested"
+  },
+  "rattle": "not-run",
+  "binaryEquivalence": "not-proved"
+}

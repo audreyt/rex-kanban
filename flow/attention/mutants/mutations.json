@@ -1,0 +1,12 @@
+{
+  "format":"b2r-mutations-v1",
+  "mutations":[
+    {"name":"approve-by-position","find":"String.eq(key, target)","replace":"True{}","expect":{"law":"different_row"}},
+    {"name":"use-refreshed-button","find":"current(rev, live)","replace":"True{}","expect":{"law":"refreshed_under_finger"}},
+    {"name":"accept-older-ack","find":"Nat.is_eq(requested, live)","replace":"Nat.is_le(requested, live)","expect":{"law":"intervening_report"}},
+    {"name":"coalesce-updates","find":"1n+rev","replace":"rev","expect":{"law":"same_tick"}},
+    {"name":"restart-on-replay","find":"case True{}: Skip{}","replace":"case True{}: Apply{}","expect":{"law":"restored_receipt"}},
+    {"name":"plot-gap-as-zero","find":"Measured{n}, Unknown{}","replace":"Measured{n}, Measured{0n}","expect":{"law":"missing_is_not_zero"}},
+    {"name":"sample-past-disconnect","find":"Nat.is_le(hi,last)","replace":"Nat.is_le(lo,last)","expect":{"law":"partial_is_not_whole"}}
+  ]
+}

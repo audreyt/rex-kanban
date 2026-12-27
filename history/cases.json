@@ -1,0 +1,10 @@
+[
+  {"fn":"retry","args":[false,false,false],"expected":false},
+  {"fn":"retry","args":[false,true,false],"expected":false},
+  {"fn":"retry","args":[true,false,false],"expected":true},
+  {"fn":"retry","args":[true,true,false],"expected":true},
+  {"fn":"retry","args":[false,false,true],"expected":false},
+  {"fn":"retry","args":[false,true,true],"expected":true},
+  {"fn":"retry","args":[true,false,true],"expected":false},
+  {"fn":"retry","args":[true,true,true],"expected":true}
+]

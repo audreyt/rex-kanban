@@ -1,0 +1,734 @@
+{
+  "format": "b2r-assurance-v1",
+  "status": "passed",
+  "version": "0.5.0",
+  "locks": {
+    "bend": "f9980ebf605852713f254bcccb91d940c60353cbcf688b428688f6acce98199c",
+    "antt": "2832934509e015345ae8c21aa5ea875a745a9de821c8239d8ce543def8666a55"
+  },
+  "translation": {
+    "kernel": "kernel.bend",
+    "crateName": "terminal_rules",
+    "status": "matches-fresh-translation",
+    "bendInputs": {
+      "kernel.bend": "1162a9d44c987fa7b9a24511680d149c864e5ac7d5068fb2d8373aa30572a456",
+      "LAWS.bend": "dce39cb078a38b967a47ce675fb205313342bee328c975896d18b59376d06395"
+    },
+    "sourceInputs": {
+      "kernel": {
+        "path": "kernel.bend",
+        "sha256": "1162a9d44c987fa7b9a24511680d149c864e5ac7d5068fb2d8373aa30572a456"
+      },
+      "laws": {
+        "path": "LAWS.bend",
+        "sha256": "dce39cb078a38b967a47ce675fb205313342bee328c975896d18b59376d06395"
+      }
+    },
+    "files": {
+      "BUILD.bazel": "4b92a844fea63f0b20a2cc84481eb5d33a0de97084bf0ce2f1f0008da14687a4",
+      "bend2rattle.manifest.json": "9e36fa73dfe8bd7cfb7890a4991c686af155ce2495556be344c56211976a30ad",
+      "proofs/Lib.antt": "ee4db89b3b70b43fd8c857d58236667cc2fe5f614f5fd278756f329d8ff49ee7",
+      "roundtrip/Back.bend": "e71b9934c1f3236bad903e8ed6f965e25f50ddd8837eac835b06786c280870a9",
+      "roundtrip/LawsCore.bend": "35bf98d769c47388c123e2d408190f8b7c15c1a1b28ae2e719d17ebf55d2d97a",
+      "roundtrip/Original.bend": "1162a9d44c987fa7b9a24511680d149c864e5ac7d5068fb2d8373aa30572a456",
+      "roundtrip/bin.bend": "6aef990fc51db18e5393215e083f5c54ea3dc28eb55bdcd56f006fee08367168",
+      "specs/Lib.antt": "2253a82f6e8c7a68492a97fe479ee16035f25fca377ff26a3ac622a168f5caa1",
+      "src/kernel.rt": "9de5290ce15d906a13cb3b27fae03411b16297ee5e91440440254d558f337b42",
+      "src/laws.rt": "97d72702deab6dac37b2b542e43dde4704c1903973e359334f1166c538006f5d",
+      "src/lib.rt": "c3a447118d21e7adfaf45b80ab9c0bbc6f75657c0155fe763e2ed2b017487c34",
+      "wasm/batch.js": "a4987df0ebb15d96a7326bfe56b7d3216775c4c9f538cb9137baf8a289c8abd6",
+      "wasm/host.js": "1f19d7ca8bf6b24ac34707a9cb6f0daab8e69b3c55b30c49ef3514a49ac93876",
+      "wasm/index.d.ts": "38e923c0138046d91bf3ef293c81bd3187dd58f27f45143f5909942118ba0226",
+      "wasm/index.js": "99b162df469297a91fecb62ac2abcd3d7555ec08fa9dcfabda9c05737cc347d5",
+      "wasm/kernel.rs": "a8d259b11b65e54d2ce7eb49db9006312cac52b03f2acb260b03d55e5fda2ce6",
+      "wasm/lib.rs": "b1c198002954b67c505cf89fb2e80f6096c7ea23502f589d49ec0c832090597e"
+    }
+  },
+  "requireCore": true,
+  "readBack": {
+    "functions": 8,
+    "equations": 8,
+    "confirmed": 8,
+    "unread": [],
+    "outside": [],
+    "checkedBy": {
+      "waiting": "core",
+      "review": "core",
+      "before": "core",
+      "matches": "core",
+      "to_ledger": "core",
+      "complete": "core",
+      "advance": "core",
+      "hit": "core"
+    },
+    "laws": 11,
+    "lawsCheckedBy": {
+      "question_wins": "core",
+      "unread_report": "core",
+      "stable_tie": "core",
+      "newer_first": "core",
+      "answer_bound": "core",
+      "different_seal": "core",
+      "one_writer": "core",
+      "partial_tail": "core",
+      "same_revision": "core",
+      "last_row": "core",
+      "outside_row": "core"
+    },
+    "fallback": [],
+    "expanded": []
+  },
+  "sourceProof": {
+    "status": "unproved-allowed",
+    "laws": "LAWS.bend",
+    "proof": null,
+    "allowUnprovedLaws": true
+  },
+  "omittedGenerics": [],
+  "antt": {
+    "spec": {
+      "ok": true,
+      "declarations": 10,
+      "verdict": "accepted"
+    },
+    "source": {
+      "kernel": "kernel.bend",
+      "laws": "LAWS.bend",
+      "checkedSpec": true,
+      "checkedLaws": true,
+      "summary": "compared specs/Lib.antt and law statements against kernel.bend and LAWS.bend as written by bend2rattle."
+    },
+    "trust": {
+      "nativeExtensions": [
+        "nat"
+      ],
+      "nativeUsed": [
+        "Prim.Native.Nat.compare",
+        "Prim.Native.Nat.ℕ",
+        "Prim.Native.Nat.◌%◌",
+        "Prim.Native.Nat.◌*◌",
+        "Prim.Native.Nat.◌+◌",
+        "Prim.Native.Nat.◌-◌"
+      ],
+      "cacheUsed": false,
+      "axioms": [],
+      "holes": 0
+    },
+    "laws": [
+      {
+        "name": "question_wins",
+        "declName": "law-question_wins",
+        "status": "proved"
+      },
+      {
+        "name": "unread_report",
+        "declName": "law-unread_report",
+        "status": "proved"
+      },
+      {
+        "name": "stable_tie",
+        "declName": "law-stable_tie",
+        "status": "proved"
+      },
+      {
+        "name": "newer_first",
+        "declName": "law-newer_first",
+        "status": "proved"
+      },
+      {
+        "name": "answer_bound",
+        "declName": "law-answer_bound",
+        "status": "proved"
+      },
+      {
+        "name": "different_seal",
+        "declName": "law-different_seal",
+        "status": "proved"
+      },
+      {
+        "name": "one_writer",
+        "declName": "law-one_writer",
+        "status": "proved"
+      },
+      {
+        "name": "partial_tail",
+        "declName": "law-partial_tail",
+        "status": "proved"
+      },
+      {
+        "name": "same_revision",
+        "declName": "law-same_revision",
+        "status": "proved"
+      },
+      {
+        "name": "last_row",
+        "declName": "law-last_row",
+        "status": "proved"
+      },
+      {
+        "name": "outside_row",
+        "declName": "law-outside_row",
+        "status": "proved"
+      }
+    ],
+    "theorems": []
+  },
+  "coverage": [
+    {
+      "law": "question_wins",
+      "declaration": "law-question_wins",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "unread_report",
+      "declaration": "law-unread_report",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "stable_tie",
+      "declaration": "law-stable_tie",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "newer_first",
+      "declaration": "law-newer_first",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "answer_bound",
+      "declaration": "law-answer_bound",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "different_seal",
+      "declaration": "law-different_seal",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "one_writer",
+      "declaration": "law-one_writer",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "partial_tail",
+      "declaration": "law-partial_tail",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "same_revision",
+      "declaration": "law-same_revision",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "last_row",
+      "declaration": "law-last_row",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "outside_row",
+      "declaration": "law-outside_row",
+      "readBack": "core",
+      "proof": "generated"
+    }
+  ],
+  "clients": [],
+  "clientsManifestSha256": null,
+  "mutations": null,
+  "comparison": {
+    "casesSha256": "ce386c0e0cc36531cb73161bd9878c974d44ee3e1e90e707d58d0cc573eb8319",
+    "results": [
+      {
+        "fn": "waiting",
+        "args": [
+          false,
+          true
+        ],
+        "expected": true,
+        "argTypes": [
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "waiting",
+        "args": [
+          true,
+          false
+        ],
+        "expected": true,
+        "argTypes": [
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "waiting",
+        "args": [
+          false,
+          false
+        ],
+        "expected": false,
+        "argTypes": [
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "review",
+        "args": [
+          4,
+          3
+        ],
+        "expected": true,
+        "argTypes": [
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "review",
+        "args": [
+          4,
+          4
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "before",
+        "args": [
+          7,
+          7
+        ],
+        "expected": true,
+        "argTypes": [
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "before",
+        "args": [
+          8,
+          7
+        ],
+        "expected": true,
+        "argTypes": [
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "before",
+        "args": [
+          6,
+          7
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "matches",
+        "args": [
+          2,
+          2,
+          2,
+          41,
+          42
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "matches",
+        "args": [
+          2,
+          2,
+          2,
+          41,
+          41
+        ],
+        "expected": true,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "matches",
+        "args": [
+          2,
+          3,
+          2,
+          41,
+          41
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "matches",
+        "args": [
+          2,
+          2,
+          3,
+          41,
+          41
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "to_ledger",
+        "args": [
+          true
+        ],
+        "expected": false,
+        "argTypes": [
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "to_ledger",
+        "args": [
+          false
+        ],
+        "expected": true,
+        "argTypes": [
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "complete",
+        "args": [
+          6,
+          true
+        ],
+        "expected": 5,
+        "argTypes": [
+          "Nat",
+          "Bool"
+        ],
+        "resultType": "Nat",
+        "native": 5,
+        "rust": 5,
+        "wasm": 5,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "complete",
+        "args": [
+          6,
+          false
+        ],
+        "expected": 6,
+        "argTypes": [
+          "Nat",
+          "Bool"
+        ],
+        "resultType": "Nat",
+        "native": 6,
+        "rust": 6,
+        "wasm": 6,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "advance",
+        "args": [
+          5,
+          5
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "advance",
+        "args": [
+          5,
+          6
+        ],
+        "expected": true,
+        "argTypes": [
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "advance",
+        "args": [
+          5,
+          4
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "hit",
+        "args": [
+          4,
+          5,
+          4
+        ],
+        "expected": true,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "hit",
+        "args": [
+          4,
+          5,
+          5
+        ],
+        "expected": true,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "hit",
+        "args": [
+          4,
+          5,
+          6
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "hit",
+        "args": [
+          4,
+          5,
+          3
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      }
+    ]
+  },
+  "wasm": {
+    "sha256": "71bba1bed46086db3eb0f5bd82b760ae236762c64cf2dd81506a1d6c9e638f92",
+    "exported": [
+      "waiting",
+      "review",
+      "before",
+      "matches",
+      "to_ledger",
+      "complete",
+      "advance",
+      "hit"
+    ],
+    "leftOut": [],
+    "gpuExecution": "not-tested"
+  },
+  "rattle": "not-run",
+  "binaryEquivalence": "not-proved"
+}

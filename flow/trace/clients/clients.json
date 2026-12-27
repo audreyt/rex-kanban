@@ -1,0 +1,18 @@
+{
+  "format": "b2r-clients-v1",
+  "modules": [
+    {
+      "file": "path.antt",
+      "theorems": [
+        "erase_exact", "one_less", "Occurs", "fresh_cons", "Connected", "Witness",
+        "Residue", "advance", "untouched", "terminal", "walk_path", "trace_path",
+        "witness_complete", "trace_complete"
+      ]
+    }
+  ],
+  "bindings": [
+    {"file":"path.antt", "theorem":"erase_exact", "law":"erase_exact"},
+    {"file":"path.antt", "theorem":"one_less", "law":"one_less"},
+    {"file":"path.antt", "theorem":"trace_complete", "law":"trace_complete"}
+  ]
+}

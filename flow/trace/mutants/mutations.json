@@ -1,0 +1,23 @@
+{
+  "format": "b2r-mutations-v1",
+  "mutations": [
+    {
+      "name": "report-visited-card-as-missing",
+      "find": "case _: Cycle{key,past}",
+      "replace": "case _: Missing{key,past}",
+      "expect": {"law": "closes_mutual_wait"}
+    },
+    {
+      "name": "treat-dangling-key-as-actionable",
+      "find": "case Absent{}: Missing{key,past}",
+      "replace": "case Absent{}: Action{key,past}",
+      "expect": {"law": "names_missing_key"}
+    },
+    {
+      "name": "drop-route-to-action",
+      "find": "case _ Free{}: Action{k,past}",
+      "replace": "case _ Free{}: Action{k,Nil{}}",
+      "expect": {"law": "path_to_action"}
+    }
+  ]
+}

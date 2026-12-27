@@ -1,0 +1,115 @@
+-- SPDX-License-Identifier: CC0-1.0
+from specs use
+    Link, Absent, Free, Needs, Board, Empty, Leaf, Fork, ListNat, NilNat, ConNat,
+    Trail, Action, Missing, Cycle, Exhausted, left_of, seek, lookup, cut, erase,
+    size, finish, walk, trace, complete
+from Prim.Native.Nat use ℕ, zero, suc, ◌+◌
+from native.Bool use eqb
+from std.Bool use Bool, true, false, cond
+from std.Logic use inl, inr, ◌⊎◌, ◌≢◌
+from std.Path use refl, ◌≡◌
+
+-- Both directory lemmas are bound at the signatures of the Bend laws.
+pub erase_exact : (tree : Board) (k q : ℕ) →
+    lookup (erase tree k) q ≡ cond (eqb k q) Absent (lookup tree q)
+unfolding lookup erase seek left_of cut
+erase_exact Empty k q = grind
+erase_exact (Leaf i v) k q = grind
+erase_exact (Fork s a b) k q = grind (erase_exact a k q, erase_exact b k q)
+
+pub one_less : (tree : Board) (k j : ℕ) → lookup tree k ≡ Needs j →
+    size tree ≡ size (erase tree k) + 1
+unfolding lookup erase seek left_of cut
+one_less Empty k j hit = grind
+one_less (Leaf i v) k j hit = grind
+one_less (Fork s a b) k j hit = grind (one_less a k j, one_less b k j)
+
+-- Constructive occurrence in the strict prefix, not a cycle flag.
+abbrev pub Occurs : ℕ → ListNat → Type 0
+Occurs k NilNat = ⊥
+Occurs k (ConNat x xs) = (x ≡ k) ⊎ Occurs k xs
+
+pub fresh_cons : (k q : ℕ) (xs : ListNat) → k ≢ q → ¬ Occurs q xs → ¬ Occurs q (ConNat k xs)
+fresh_cons k q xs different fresh (inl same) = different same
+fresh_cons k q xs different fresh (inr old) = fresh old
+
+mod _ (board : Board) (start : ℕ) where
+  -- ConNat stores the immediate predecessor first. Every predecessor is
+  -- new at its step and its edge is in the ORIGINAL, unmodified board.
+  abbrev pub Connected : ListNat → ℕ → Type 0
+  Connected NilNat k = start ≡ k
+  Connected (ConNat x xs) k = Connected xs x × ((¬ Occurs x xs) × (lookup board x ≡ Needs k))
+
+  abbrev pub Witness : Trail → Type 0
+  Witness (Action k xs)  = Connected xs k × ((¬ Occurs k xs) × (lookup board k ≡ Free))
+  Witness (Missing k xs) = Connected xs k × ((¬ Occurs k xs) × (lookup board k ≡ Absent))
+  Witness (Cycle k xs)   = Connected xs k × Occurs k xs
+  Witness Exhausted      = ⊥
+
+  -- Exactly the keys already traversed have been removed.
+  abbrev pub Residue : Board → ListNat → ℕ → Type 0
+  Residue live xs q =
+    (Occurs q xs × ((lookup live q ≡ Absent) × (lookup board q ≢ Absent))) ⊎
+    ((¬ Occurs q xs) × (lookup live q ≡ lookup board q))
+
+  pub advance : (live : Board) (xs : ListNat) (k j q : ℕ) (same : Bool) →
+    eqb k q ≡ same → lookup board k ≡ Needs j → Residue live xs q →
+    Residue (erase live k) (ConNat k xs) q
+  advance live xs k j q true e edge old =
+    inl (inl grind, (grind (erase_exact live k q), λ absent. grind))
+  advance live xs k j q false e edge (inl (seen, (gone, listed))) =
+    inl (inr seen, (grind (erase_exact live k q), listed))
+  advance live xs k j q false e edge (inr (fresh, same)) =
+    inr (fresh_cons k q xs grind fresh, grind (erase_exact live k q))
+
+  pub untouched : (live : Board) (xs : ListNat) (k : ℕ) (v : Link) →
+    lookup live k ≡ v → v ≢ Absent → Residue live xs k →
+    (¬ Occurs k xs) × (lookup board k ≡ v)
+  untouched live xs k v hit listed (inl (seen, (gone, old))) = absurd (listed grind)
+  untouched live xs k v hit listed (inr (fresh, same)) = (fresh, grind)
+
+  pub terminal : (live : Board) (xs : ListNat) (k : ℕ) (v : Link) →
+    lookup board k ≡ v → lookup live k ≡ Absent → Connected xs k →
+    Residue live xs k → Witness (finish v k xs)
+  unfolding finish
+  terminal live xs k Absent e none path (inl (seen, (gone, listed))) = absurd (listed e)
+  terminal live xs k Absent e none path (inr (fresh, same)) = (path, (fresh, e))
+  terminal live xs k Free e none path (inl (seen, old)) = (path, seen)
+  terminal live xs k Free e none path (inr (fresh, same)) = absurd grind
+  terminal live xs k (Needs j) e none path (inl (seen, old)) = (path, seen)
+  terminal live xs k (Needs j) e none path (inr (fresh, same)) = absurd grind
+
+  pub walk_path : (n : ℕ) (live : Board) (xs : ListNat) (k : ℕ) (v : Link) →
+    size live ≡ n → lookup live k ≡ v → Connected xs k →
+    ((q : ℕ) → Residue live xs q) → Witness (walk n live board k xs v)
+  unfolding walk
+  walk_path zero live xs k Absent count hit path inv =
+    terminal live xs k (lookup board k) refl hit path (inv k)
+  walk_path zero live xs k Free count hit path inv =
+    (path, untouched live xs k Free hit (λ bad. grind) (inv k))
+  walk_path zero live xs k (Needs j) count hit path inv =
+    omega (one_less live k j hit)
+  walk_path (suc n) live xs k Absent count hit path inv =
+    terminal live xs k (lookup board k) refl hit path (inv k)
+  walk_path (suc n) live xs k Free count hit path inv =
+    (path, untouched live xs k Free hit (λ bad. grind) (inv k))
+  walk_path (suc n) live xs k (Needs j) count hit path inv =
+    let step = untouched live xs k (Needs j) hit (λ bad. grind) (inv k) in
+    walk_path n (erase live k) (ConNat k xs) j (lookup (erase live k) j)
+      (omega (one_less live k j hit)) refl (path, step)
+      (λ q. advance live xs k j q (eqb k q) refl step.1 (inv q))
+
+  pub trace_path : Witness (trace board start)
+  unfolding trace
+  trace_path = walk_path (size board) board NilNat start (lookup board start)
+    refl refl refl (λ q. inr ((λ bad. bad), refl))
+
+  pub witness_complete : (t : Trail) → Witness t → complete t ≡ true
+  unfolding complete
+  witness_complete (Action k xs) w = refl
+  witness_complete (Missing k xs) w = refl
+  witness_complete (Cycle k xs) w = refl
+  witness_complete Exhausted w = absurd w
+
+  pub trace_complete : complete (trace board start) ≡ true
+  trace_complete = witness_complete (trace board start) trace_path
