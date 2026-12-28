@@ -1,0 +1,81 @@
+{
+  "format": "b2r-mutations-v1",
+  "mutations": [
+    {
+      "name": "hide-waiting",
+      "find": "case True{}: Waiting{}",
+      "replace": "case True{}: DoneLane{}",
+      "expect": {
+        "law": "waits_even_when_done"
+      }
+    },
+    {
+      "name": "drop-working-card",
+      "find": "Five{a,b,c,More{r,d},e}",
+      "replace": "Five{a,b,c,d,e}",
+      "expect": {
+        "law": "working_card_not_lost"
+      }
+    },
+    {
+      "name": "reverse-equal-waits",
+      "find": "Bool.not(Nat.is_lt(stamp(h), stamp(r)))",
+      "replace": "Nat.is_lt(stamp(r), stamp(h))",
+      "expect": {
+        "law": "tie_order"
+      }
+    },
+    {
+      "name": "close-stay-one-tick-late",
+      "find": "Nat.is_lt(t, leave)",
+      "replace": "Nat.is_le(t, leave)",
+      "expect": {
+        "law": "leave_not_occupied"
+      }
+    },
+    {
+      "name": "net-wip-hides-handoff",
+      "find": "def crossings(xs: Stays, +low: Nat, +high: Nat, +entering: Bool) -> Nat:\n  match xs:\n    case NoStay{}: 0n\n    case Stay{e,l,rest}: Nat.add(crossed(e,l,low,high,entering), crossings(rest,low,high,entering))",
+      "replace": "def crossings(+xs: Stays, +low: Nat, +high: Nat, +entering: Bool) -> Nat:\n  Nat.sub(wip(xs,Bool.pick(Nat,entering,high,low)),wip(xs,Bool.pick(Nat,entering,low,high)))",
+      "expect": {"law":"handoff_counts_both"}
+    },
+    {
+      "name": "ignore-window-start",
+      "find": "Nat.max(enter, low)",
+      "replace": "enter",
+      "expect": {
+        "law": "clipped_not_whole"
+      }
+    },
+    {
+      "name": "accept-future-snapshot",
+      "find": "Nat.is_le(as_of, now)",
+      "replace": "True{}",
+      "expect": {
+        "law": "not_live_from_future"
+      }
+    },
+    {
+      "name": "hide-unfinished-edge",
+      "find": "case False{}: Con{key, rest}",
+      "replace": "case False{}: rest",
+      "expect": {
+        "law": "actual_blocker"
+      }
+    },
+    {
+      "name": "lose-between-sample-area",
+      "find": "Nat.sub(elapsed(e,l,high), elapsed(e,l,low))",
+      "replace": "0n",
+      "expect": {
+        "law": "nonzero_between_samples"
+      }
+    },
+    {
+      "name": "pretend-missing-card-is-done",
+      "find": "case Listed{d}: d\n    case MissingKey{}: False{}",
+      "replace": "case Listed{d}: d\n    case MissingKey{}: True{}",
+      "expect": {"law":"missing_key_blocks"}
+    }
+  ]
+}

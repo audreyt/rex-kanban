@@ -1,0 +1,71 @@
+{
+  "format": "b2r-mutations-v1",
+  "mutations": [
+    {
+      "name": "agent-answers-yes",
+      "find": "case EkAnswerYes{}: ChOwner{}",
+      "replace": "case EkAnswerYes{}: ChAgent{}",
+      "expect": { "law": "agent_no_yes" }
+    },
+    {
+      "name": "agent-answers-no",
+      "find": "case EkAnswerNo{}: ChOwner{}",
+      "replace": "case EkAnswerNo{}: ChAgent{}",
+      "expect": { "law": "agent_no_no" }
+    },
+    {
+      "name": "agent-forges-note",
+      "find": "case EkOwnerNote{}: ChOwner{}",
+      "replace": "case EkOwnerNote{}: ChAgent{}",
+      "expect": { "law": "agent_no_note" }
+    },
+    {
+      "name": "agent-marks-seen",
+      "find": "case EkSeen{}: ChOwner{}",
+      "replace": "case EkSeen{}: ChAgent{}",
+      "expect": { "law": "agent_no_seen" }
+    },
+    {
+      "name": "agent-dismisses",
+      "find": "case EkDismiss{}: ChOwner{}",
+      "replace": "case EkDismiss{}: ChAgent{}",
+      "expect": { "law": "agent_no_dismiss" }
+    },
+    {
+      "name": "agent-stops",
+      "find": "case EkStop{}: ChOwner{}",
+      "replace": "case EkStop{}: ChAgent{}",
+      "expect": { "law": "agent_no_stop" }
+    },
+    {
+      "name": "agent-governs",
+      "find": "case EkGovern{}: ChOwner{}",
+      "replace": "case EkGovern{}: ChAgent{}",
+      "expect": { "law": "agent_no_govern" }
+    },
+    {
+      "name": "invert-clearance",
+      "find": "case ChOwner{} ChAgent{}: False{}",
+      "replace": "case ChOwner{} ChAgent{}: True{}",
+      "expect": { "law": "owner_above_agent" }
+    },
+    {
+      "name": "bypass-admits",
+      "find": "record_kind(admits(ch, k), k, p)",
+      "replace": "record_kind(True{}, k, p)",
+      "expect": { "law": "unadmitted_noop" }
+    },
+    {
+      "name": "agent-lowers-board-floor",
+      "find": "risk_join(board_floor, risk_join(card_floor, agent_kind))",
+      "replace": "risk_join(card_floor, agent_kind)",
+      "expect": { "law": "board_floor_kept" }
+    },
+    {
+      "name": "agent-lowers-card-floor",
+      "find": "risk_join(board_floor, risk_join(card_floor, agent_kind))",
+      "replace": "risk_join(board_floor, agent_kind)",
+      "expect": { "law": "card_floor_kept" }
+    }
+  ]
+}

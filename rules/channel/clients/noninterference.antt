@@ -1,0 +1,42 @@
+-- SPDX-License-Identifier: CC0-1.0
+from specs use
+    Channel, EventKind, OwnerProjection, Step, Trace,
+    ChAgent, ChOwner, EkWork, EkAnswerYes, EkAnswerNo, EkOwnerNote, EkSeen, EkDismiss, EkStop, EkGovern,
+    Proj, Arrive, End, More,
+    leq, required, admits, record_kind, apply_step, run_trace, agent_only, owner_subtrace
+from std.Path use ◌≡◌
+from std.Bool use true, false
+
+pub agent_step_noop : (p : OwnerProjection) (k : EventKind) →
+    apply_step p (Arrive ChAgent k) ≡ p
+unfolding apply_step admits required leq record_kind
+agent_step_noop (Proj a c sn dm st r) EkWork = grind
+agent_step_noop (Proj a c sn dm st r) EkAnswerYes = grind
+agent_step_noop (Proj a c sn dm st r) EkAnswerNo = grind
+agent_step_noop (Proj a c sn dm st r) EkOwnerNote = grind
+agent_step_noop (Proj a c sn dm st r) EkSeen = grind
+agent_step_noop (Proj a c sn dm st r) EkDismiss = grind
+agent_step_noop (Proj a c sn dm st r) EkStop = grind
+agent_step_noop (Proj a c sn dm st r) EkGovern = grind
+
+pub agent_trace_noninterference : (xs : Trace) (p : OwnerProjection) →
+    agent_only xs ≡ true →
+    run_trace xs p ≡ p
+unfolding run_trace agent_only
+agent_trace_noninterference End p h = grind
+agent_trace_noninterference (More (Arrive ChAgent k) t) p h =
+  let step : apply_step p (Arrive ChAgent k) ≡ p = agent_step_noop p k in
+  let rest : run_trace t p ≡ p = agent_trace_noninterference t p h in
+  grind
+agent_trace_noninterference (More (Arrive ChOwner k) t) p h = grind
+
+pub noninterference_erase_agent : (xs : Trace) (p : OwnerProjection) →
+    run_trace xs p ≡ run_trace (owner_subtrace xs) p
+unfolding run_trace owner_subtrace
+noninterference_erase_agent End p = grind
+noninterference_erase_agent (More (Arrive ChAgent k) t) p =
+  let step : apply_step p (Arrive ChAgent k) ≡ p = agent_step_noop p k in
+  let rest : run_trace t p ≡ run_trace (owner_subtrace t) p = noninterference_erase_agent t p in
+  grind
+noninterference_erase_agent (More (Arrive ChOwner k) t) p =
+  noninterference_erase_agent t (apply_step p (Arrive ChOwner k))

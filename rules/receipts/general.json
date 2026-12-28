@@ -11,44 +11,44 @@
     "crateName": "terminal_rules",
     "status": "matches-fresh-translation",
     "bendInputs": {
-      "kernel.bend": "1162a9d44c987fa7b9a24511680d149c864e5ac7d5068fb2d8373aa30572a456",
-      "LAWS.bend": "dce39cb078a38b967a47ce675fb205313342bee328c975896d18b59376d06395"
+      "kernel.bend": "40623158cfe120f0172b3fe7229f1aeba0614fde7cd3b6d3d3cd9150acb5af8e",
+      "LAWS.bend": "71b38d6552b62b85207ec24ed1b7f5270d8d192104b302563e9ebe0c4728a410"
     },
     "sourceInputs": {
       "kernel": {
         "path": "kernel.bend",
-        "sha256": "1162a9d44c987fa7b9a24511680d149c864e5ac7d5068fb2d8373aa30572a456"
+        "sha256": "40623158cfe120f0172b3fe7229f1aeba0614fde7cd3b6d3d3cd9150acb5af8e"
       },
       "laws": {
         "path": "LAWS.bend",
-        "sha256": "dce39cb078a38b967a47ce675fb205313342bee328c975896d18b59376d06395"
+        "sha256": "71b38d6552b62b85207ec24ed1b7f5270d8d192104b302563e9ebe0c4728a410"
       }
     },
     "files": {
       "BUILD.bazel": "4b92a844fea63f0b20a2cc84481eb5d33a0de97084bf0ce2f1f0008da14687a4",
-      "bend2rattle.manifest.json": "9e36fa73dfe8bd7cfb7890a4991c686af155ce2495556be344c56211976a30ad",
-      "proofs/Lib.antt": "ee4db89b3b70b43fd8c857d58236667cc2fe5f614f5fd278756f329d8ff49ee7",
-      "roundtrip/Back.bend": "e71b9934c1f3236bad903e8ed6f965e25f50ddd8837eac835b06786c280870a9",
-      "roundtrip/LawsCore.bend": "35bf98d769c47388c123e2d408190f8b7c15c1a1b28ae2e719d17ebf55d2d97a",
-      "roundtrip/Original.bend": "1162a9d44c987fa7b9a24511680d149c864e5ac7d5068fb2d8373aa30572a456",
+      "bend2rattle.manifest.json": "f5ef5e954b08967ecd6de6dae583e79af56125336d02f44a4b9f5e4567a03e44",
+      "proofs/Lib.antt": "80279d488b162a67239ef3366e3b818de8687a94246d180acb1d21fe5cacc191",
+      "roundtrip/Back.bend": "ac52c6cf60fe38eeae3231945260bb0f85395c485090aa1165325566807ecf66",
+      "roundtrip/LawsCore.bend": "b6bff82d5a5e33717f057b8fc6f585afbe122c4b037b815714ac7df631473d1c",
+      "roundtrip/Original.bend": "40623158cfe120f0172b3fe7229f1aeba0614fde7cd3b6d3d3cd9150acb5af8e",
       "roundtrip/bin.bend": "6aef990fc51db18e5393215e083f5c54ea3dc28eb55bdcd56f006fee08367168",
-      "specs/Lib.antt": "2253a82f6e8c7a68492a97fe479ee16035f25fca377ff26a3ac622a168f5caa1",
-      "src/kernel.rt": "9de5290ce15d906a13cb3b27fae03411b16297ee5e91440440254d558f337b42",
-      "src/laws.rt": "97d72702deab6dac37b2b542e43dde4704c1903973e359334f1166c538006f5d",
+      "specs/Lib.antt": "8cbc31b7a67baf590ea25b2085100687b92bad3f1cf460aa1ff09d59c9bfdc3e",
+      "src/kernel.rt": "9b6939baa1b930af44c1776792cde46ce6b753da1052225030eb47c73abea434",
+      "src/laws.rt": "6419831dbade16b5c4fa6065977674d93c447b30f56ddc2a8c24d9169eb4ca17",
       "src/lib.rt": "c3a447118d21e7adfaf45b80ab9c0bbc6f75657c0155fe763e2ed2b017487c34",
       "wasm/batch.js": "a4987df0ebb15d96a7326bfe56b7d3216775c4c9f538cb9137baf8a289c8abd6",
       "wasm/host.js": "1f19d7ca8bf6b24ac34707a9cb6f0daab8e69b3c55b30c49ef3514a49ac93876",
-      "wasm/index.d.ts": "38e923c0138046d91bf3ef293c81bd3187dd58f27f45143f5909942118ba0226",
-      "wasm/index.js": "99b162df469297a91fecb62ac2abcd3d7555ec08fa9dcfabda9c05737cc347d5",
-      "wasm/kernel.rs": "a8d259b11b65e54d2ce7eb49db9006312cac52b03f2acb260b03d55e5fda2ce6",
-      "wasm/lib.rs": "b1c198002954b67c505cf89fb2e80f6096c7ea23502f589d49ec0c832090597e"
+      "wasm/index.d.ts": "dd8650d4a923afd8bdd64144648863453dcb224af16b42fb6028371e6768092c",
+      "wasm/index.js": "4e2b21f90ea9a5fea5a4086d5ce3cf133a50dd9cf720ca31dbd0467118bea7c8",
+      "wasm/kernel.rs": "5c97c2b75c7b0262c7c41e5faf00c3076da3a052c1846411e147160c8f67f1c4",
+      "wasm/lib.rs": "1319ac457ff945dacd637c735e9f3573dc5db8f2bb48032ea4da7a78fb0521f8"
     }
   },
   "requireCore": true,
   "readBack": {
-    "functions": 8,
-    "equations": 8,
-    "confirmed": 8,
+    "functions": 11,
+    "equations": 11,
+    "confirmed": 11,
     "unread": [],
     "outside": [],
     "checkedBy": {
@@ -56,12 +56,15 @@
       "review": "core",
       "before": "core",
       "matches": "core",
+      "matches_view": "core",
       "to_ledger": "core",
+      "writer": "core",
       "complete": "core",
       "advance": "core",
-      "hit": "core"
+      "hit": "core",
+      "settled": "core"
     },
-    "laws": 11,
+    "laws": 16,
     "lawsCheckedBy": {
       "question_wins": "core",
       "unread_report": "core",
@@ -69,11 +72,16 @@
       "newer_first": "core",
       "answer_bound": "core",
       "different_seal": "core",
-      "one_writer": "core",
+      "different_card_rev": "core",
+      "different_context": "core",
+      "writer_requires_lock": "core",
+      "follower_cannot_write": "core",
       "partial_tail": "core",
       "same_revision": "core",
       "last_row": "core",
-      "outside_row": "core"
+      "outside_row": "core",
+      "change_cooldown_blocks_early": "core",
+      "change_cooldown_allows_after": "core"
     },
     "fallback": [],
     "expanded": []
@@ -88,7 +96,7 @@
   "antt": {
     "spec": {
       "ok": true,
-      "declarations": 10,
+      "declarations": 13,
       "verdict": "accepted"
     },
     "source": {
@@ -146,8 +154,23 @@
         "status": "proved"
       },
       {
-        "name": "one_writer",
-        "declName": "law-one_writer",
+        "name": "different_card_rev",
+        "declName": "law-different_card_rev",
+        "status": "proved"
+      },
+      {
+        "name": "different_context",
+        "declName": "law-different_context",
+        "status": "proved"
+      },
+      {
+        "name": "writer_requires_lock",
+        "declName": "law-writer_requires_lock",
+        "status": "proved"
+      },
+      {
+        "name": "follower_cannot_write",
+        "declName": "law-follower_cannot_write",
         "status": "proved"
       },
       {
@@ -168,6 +191,16 @@
       {
         "name": "outside_row",
         "declName": "law-outside_row",
+        "status": "proved"
+      },
+      {
+        "name": "change_cooldown_blocks_early",
+        "declName": "law-change_cooldown_blocks_early",
+        "status": "proved"
+      },
+      {
+        "name": "change_cooldown_allows_after",
+        "declName": "law-change_cooldown_allows_after",
         "status": "proved"
       }
     ],
@@ -211,8 +244,26 @@
       "proof": "generated"
     },
     {
-      "law": "one_writer",
-      "declaration": "law-one_writer",
+      "law": "different_card_rev",
+      "declaration": "law-different_card_rev",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "different_context",
+      "declaration": "law-different_context",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "writer_requires_lock",
+      "declaration": "law-writer_requires_lock",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "follower_cannot_write",
+      "declaration": "law-follower_cannot_write",
       "readBack": "core",
       "proof": "generated"
     },
@@ -239,13 +290,25 @@
       "declaration": "law-outside_row",
       "readBack": "core",
       "proof": "generated"
+    },
+    {
+      "law": "change_cooldown_blocks_early",
+      "declaration": "law-change_cooldown_blocks_early",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "change_cooldown_allows_after",
+      "declaration": "law-change_cooldown_allows_after",
+      "readBack": "core",
+      "proof": "generated"
     }
   ],
   "clients": [],
   "clientsManifestSha256": null,
   "mutations": null,
   "comparison": {
-    "casesSha256": "ce386c0e0cc36531cb73161bd9878c974d44ee3e1e90e707d58d0cc573eb8319",
+    "casesSha256": "66e298915745c4ec34363419f40e4ec1fd64f3656e705d4360d437d080c5e4a3",
     "results": [
       {
         "fn": "waiting",
@@ -500,6 +563,105 @@
         "wasmBackend": "wasm/index.wasm"
       },
       {
+        "fn": "matches_view",
+        "args": [
+          2,
+          2,
+          2,
+          41,
+          41,
+          3,
+          3,
+          9,
+          9
+        ],
+        "expected": true,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "matches_view",
+        "args": [
+          2,
+          2,
+          2,
+          41,
+          41,
+          3,
+          4,
+          9,
+          9
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "matches_view",
+        "args": [
+          2,
+          2,
+          2,
+          41,
+          41,
+          3,
+          3,
+          9,
+          10
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
         "fn": "to_ledger",
         "args": [
           true
@@ -711,20 +873,107 @@
         "nativeBackend": "bend-c",
         "rustBackend": "rustc-projection",
         "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "settled",
+        "args": [
+          1200,
+          1000,
+          3000
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "settled",
+        "args": [
+          3999,
+          1000,
+          3000
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "settled",
+        "args": [
+          4000,
+          1000,
+          3000
+        ],
+        "expected": true,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "settled",
+        "args": [
+          999,
+          1000,
+          0
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
       }
     ]
   },
   "wasm": {
-    "sha256": "71bba1bed46086db3eb0f5bd82b760ae236762c64cf2dd81506a1d6c9e638f92",
+    "sha256": "0a69a3b9a037fff19f7448945bcbc3282833b1c2b08ef3ae47b43a9528a41f18",
     "exported": [
       "waiting",
       "review",
       "before",
       "matches",
+      "matches_view",
       "to_ledger",
+      "writer",
       "complete",
       "advance",
-      "hit"
+      "hit",
+      "settled"
     ],
     "leftOut": [],
     "gpuExecution": "not-tested"

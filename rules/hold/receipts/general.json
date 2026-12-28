@@ -1,0 +1,1450 @@
+{
+  "format": "b2r-assurance-v1",
+  "status": "passed",
+  "version": "0.5.0",
+  "locks": {
+    "bend": "f9980ebf605852713f254bcccb91d940c60353cbcf688b428688f6acce98199c",
+    "antt": "2832934509e015345ae8c21aa5ea875a745a9de821c8239d8ce543def8666a55"
+  },
+  "translation": {
+    "kernel": "kernel.bend",
+    "crateName": "hold_rules",
+    "status": "matches-fresh-translation",
+    "bendInputs": {
+      "kernel.bend": "248cc4e26b50e4f6db2103c84e17d542f77141cf85b642bbbdd49794c770c1fa",
+      "LAWS.bend": "f75e7c67067533be6d87d66761a16680bb730ca64200a9114448227e0b89e229"
+    },
+    "sourceInputs": {
+      "kernel": {
+        "path": "kernel.bend",
+        "sha256": "248cc4e26b50e4f6db2103c84e17d542f77141cf85b642bbbdd49794c770c1fa"
+      },
+      "laws": {
+        "path": "LAWS.bend",
+        "sha256": "f75e7c67067533be6d87d66761a16680bb730ca64200a9114448227e0b89e229"
+      }
+    },
+    "files": {
+      "BUILD.bazel": "69a1be060d0b5ecb9a289918662195c884bf5448ad2cf8780f8b9051df728453",
+      "bend2rattle.manifest.json": "b0deb4d9e52c7fa2f964712d137592557b26b2c7d047d979017a2e1b3646ff2c",
+      "proofs/Invariants.antt": "8fa9a1f87ca0bb4224b598dbe120269e6dffde1115eff19508fd598b6a74acc6",
+      "proofs/Lib.antt": "6f01af7716ccb0bb31b77fdee2db4a6dbbabc153dbc2aca6d89d37d6af240827",
+      "roundtrip/Back.bend": "6d41cf5d07bee932e8fd3b91418543fb6eb0df263f00c991134731ce4d0276dd",
+      "roundtrip/LawsCore.bend": "4c354a6002746644eac9f4f38fc4da908b12e1c7e8475082852474f1b15300ee",
+      "roundtrip/Original.bend": "248cc4e26b50e4f6db2103c84e17d542f77141cf85b642bbbdd49794c770c1fa",
+      "roundtrip/bin.bend": "6aef990fc51db18e5393215e083f5c54ea3dc28eb55bdcd56f006fee08367168",
+      "specs/Lib.antt": "41f35adffe8346855f4f5514ca8172bf0be2f94675553c9305232a6153678e1d",
+      "src/kernel.rt": "ba990b6530d44dbab1cc4c93b4bb61c80b1a33865ec70c0d5e4fafed532d9305",
+      "src/laws.rt": "16c72954091f6ba20a2137e61edab9c041432b27f56dc93b9d099e8224a67474",
+      "src/lib.rt": "c3a447118d21e7adfaf45b80ab9c0bbc6f75657c0155fe763e2ed2b017487c34"
+    }
+  },
+  "requireCore": true,
+  "readBack": {
+    "functions": 25,
+    "equations": 107,
+    "confirmed": 107,
+    "unread": [],
+    "outside": [],
+    "checkedBy": {
+      "op_needs_hold": "core",
+      "is_direct": "core",
+      "is_held": "core",
+      "is_refused": "core",
+      "sig_disposition": "core",
+      "display_complete": "core",
+      "min_hold_ms": "core",
+      "effective_delay": "core",
+      "elapsed_ok": "core",
+      "receive": "core",
+      "mark_shown_if": "core",
+      "mark_shown": "core",
+      "withdraw": "core",
+      "restart": "core",
+      "commit_if": "core",
+      "commit": "core",
+      "is_effective": "core",
+      "due_on_tick": "core",
+      "is_withdrawn": "core",
+      "is_active": "core",
+      "hold_inv": "core",
+      "not_shown_yet": "core",
+      "apply_step": "core",
+      "run_hold": "core",
+      "has_valid_show": "core"
+    },
+    "laws": 22,
+    "lawsCheckedBy": {
+      "passkey_cli_always_refused": "core",
+      "passkey_without_nonce_refused": "core",
+      "passkey_sensitive_never_direct": "core",
+      "passkey_web_sensitive_holds": "core",
+      "web_without_nonce_refused": "core",
+      "ssh_cli_direct": "core",
+      "min_delay_enforced": "core",
+      "no_tty_never_shown": "core",
+      "clipped_never_shown": "core",
+      "receive_not_effective": "core",
+      "commit_unshown_denied": "core",
+      "commit_before_delay_denied": "core",
+      "commit_below_min_delay_denied": "core",
+      "commit_at_delay_effective": "core",
+      "due_despite_waiting": "core",
+      "never_early_on_tick": "core",
+      "withdrawn_is_final": "core",
+      "withdraw_pending_final": "core",
+      "withdraw_shown_final": "core",
+      "restart_shown_final": "core",
+      "unshown_trace_never_effective": "core",
+      "effective_implies_full_delay": "core"
+    },
+    "fallback": [],
+    "expanded": []
+  },
+  "sourceProof": {
+    "status": "unproved-allowed",
+    "laws": "LAWS.bend",
+    "proof": null,
+    "allowUnprovedLaws": true
+  },
+  "omittedGenerics": [],
+  "antt": {
+    "spec": {
+      "ok": true,
+      "declarations": 36,
+      "verdict": "accepted"
+    },
+    "source": {
+      "kernel": "kernel.bend",
+      "laws": "LAWS.bend",
+      "checkedSpec": true,
+      "checkedLaws": true,
+      "summary": "compared specs/Lib.antt and law statements against kernel.bend and LAWS.bend as written by bend2rattle."
+    },
+    "trust": {
+      "nativeExtensions": [
+        "nat"
+      ],
+      "nativeUsed": [
+        "Prim.Native.Nat.compare",
+        "Prim.Native.Nat.ℕ",
+        "Prim.Native.Nat.◌%◌",
+        "Prim.Native.Nat.◌*◌",
+        "Prim.Native.Nat.◌+◌",
+        "Prim.Native.Nat.◌-◌"
+      ],
+      "cacheUsed": false,
+      "axioms": [],
+      "holes": 0
+    },
+    "laws": [
+      {
+        "name": "passkey_cli_always_refused",
+        "declName": "law-passkey_cli_always_refused",
+        "status": "proved"
+      },
+      {
+        "name": "passkey_without_nonce_refused",
+        "declName": "law-passkey_without_nonce_refused",
+        "status": "proved"
+      },
+      {
+        "name": "passkey_sensitive_never_direct",
+        "declName": "law-passkey_sensitive_never_direct",
+        "status": "proved"
+      },
+      {
+        "name": "passkey_web_sensitive_holds",
+        "declName": "law-passkey_web_sensitive_holds",
+        "status": "proved"
+      },
+      {
+        "name": "web_without_nonce_refused",
+        "declName": "law-web_without_nonce_refused",
+        "status": "proved"
+      },
+      {
+        "name": "ssh_cli_direct",
+        "declName": "law-ssh_cli_direct",
+        "status": "proved"
+      },
+      {
+        "name": "min_delay_enforced",
+        "declName": "law-min_delay_enforced",
+        "status": "proved"
+      },
+      {
+        "name": "no_tty_never_shown",
+        "declName": "law-no_tty_never_shown",
+        "status": "proved"
+      },
+      {
+        "name": "clipped_never_shown",
+        "declName": "law-clipped_never_shown",
+        "status": "proved"
+      },
+      {
+        "name": "receive_not_effective",
+        "declName": "law-receive_not_effective",
+        "status": "proved"
+      },
+      {
+        "name": "commit_unshown_denied",
+        "declName": "law-commit_unshown_denied",
+        "status": "proved"
+      },
+      {
+        "name": "commit_before_delay_denied",
+        "declName": "law-commit_before_delay_denied",
+        "status": "proved"
+      },
+      {
+        "name": "commit_below_min_delay_denied",
+        "declName": "law-commit_below_min_delay_denied",
+        "status": "proved"
+      },
+      {
+        "name": "commit_at_delay_effective",
+        "declName": "law-commit_at_delay_effective",
+        "status": "proved"
+      },
+      {
+        "name": "due_despite_waiting",
+        "declName": "law-due_despite_waiting",
+        "status": "proved"
+      },
+      {
+        "name": "never_early_on_tick",
+        "declName": "law-never_early_on_tick",
+        "status": "proved"
+      },
+      {
+        "name": "withdrawn_is_final",
+        "declName": "law-withdrawn_is_final",
+        "status": "proved"
+      },
+      {
+        "name": "withdraw_pending_final",
+        "declName": "law-withdraw_pending_final",
+        "status": "proved"
+      },
+      {
+        "name": "withdraw_shown_final",
+        "declName": "law-withdraw_shown_final",
+        "status": "proved"
+      },
+      {
+        "name": "restart_shown_final",
+        "declName": "law-restart_shown_final",
+        "status": "proved"
+      },
+      {
+        "name": "unshown_trace_never_effective",
+        "declName": "law-unshown_trace_never_effective",
+        "status": "proved"
+      },
+      {
+        "name": "effective_implies_full_delay",
+        "declName": "law-effective_implies_full_delay",
+        "status": "proved"
+      }
+    ],
+    "theorems": [
+      {
+        "name": "or_false_l",
+        "declName": "or_false_l",
+        "status": "proved",
+        "file": "history.antt"
+      },
+      {
+        "name": "or_false_r",
+        "declName": "or_false_r",
+        "status": "proved",
+        "file": "history.antt"
+      },
+      {
+        "name": "step_keeps_withdrawn",
+        "declName": "step_keeps_withdrawn",
+        "status": "proved",
+        "file": "history.antt"
+      },
+      {
+        "name": "withdrawn_is_final",
+        "declName": "withdrawn_is_final",
+        "status": "proved",
+        "file": "history.antt"
+      },
+      {
+        "name": "withdraw_pending_final",
+        "declName": "withdraw_pending_final",
+        "status": "proved",
+        "file": "history.antt"
+      },
+      {
+        "name": "withdraw_shown_final",
+        "declName": "withdraw_shown_final",
+        "status": "proved",
+        "file": "history.antt"
+      },
+      {
+        "name": "restart_shown_final",
+        "declName": "restart_shown_final",
+        "status": "proved",
+        "file": "history.antt"
+      },
+      {
+        "name": "step_keeps_unshown",
+        "declName": "step_keeps_unshown",
+        "status": "proved",
+        "file": "history.antt"
+      },
+      {
+        "name": "trace_keeps_unshown",
+        "declName": "trace_keeps_unshown",
+        "status": "proved",
+        "file": "history.antt"
+      },
+      {
+        "name": "unshown_not_effective",
+        "declName": "unshown_not_effective",
+        "status": "proved",
+        "file": "history.antt"
+      },
+      {
+        "name": "unshown_trace_never_effective",
+        "declName": "unshown_trace_never_effective",
+        "status": "proved",
+        "file": "history.antt"
+      },
+      {
+        "name": "show_preserves_inv",
+        "declName": "show_preserves_inv",
+        "status": "proved",
+        "file": "history.antt"
+      },
+      {
+        "name": "commit_preserves_inv",
+        "declName": "commit_preserves_inv",
+        "status": "proved",
+        "file": "history.antt"
+      },
+      {
+        "name": "step_preserves_inv",
+        "declName": "step_preserves_inv",
+        "status": "proved",
+        "file": "history.antt"
+      },
+      {
+        "name": "trace_preserves_inv",
+        "declName": "trace_preserves_inv",
+        "status": "proved",
+        "file": "history.antt"
+      },
+      {
+        "name": "effective_implies_full_delay",
+        "declName": "effective_implies_full_delay",
+        "status": "proved",
+        "file": "history.antt"
+      }
+    ]
+  },
+  "coverage": [
+    {
+      "law": "passkey_cli_always_refused",
+      "declaration": "law-passkey_cli_always_refused",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "passkey_without_nonce_refused",
+      "declaration": "law-passkey_without_nonce_refused",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "passkey_sensitive_never_direct",
+      "declaration": "law-passkey_sensitive_never_direct",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "passkey_web_sensitive_holds",
+      "declaration": "law-passkey_web_sensitive_holds",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "web_without_nonce_refused",
+      "declaration": "law-web_without_nonce_refused",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "ssh_cli_direct",
+      "declaration": "law-ssh_cli_direct",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "min_delay_enforced",
+      "declaration": "law-min_delay_enforced",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "no_tty_never_shown",
+      "declaration": "law-no_tty_never_shown",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "clipped_never_shown",
+      "declaration": "law-clipped_never_shown",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "receive_not_effective",
+      "declaration": "law-receive_not_effective",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "commit_unshown_denied",
+      "declaration": "law-commit_unshown_denied",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "commit_before_delay_denied",
+      "declaration": "law-commit_before_delay_denied",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "commit_below_min_delay_denied",
+      "declaration": "law-commit_below_min_delay_denied",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "commit_at_delay_effective",
+      "declaration": "law-commit_at_delay_effective",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "due_despite_waiting",
+      "declaration": "law-due_despite_waiting",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "never_early_on_tick",
+      "declaration": "law-never_early_on_tick",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "withdrawn_is_final",
+      "declaration": "law-withdrawn_is_final",
+      "readBack": "core",
+      "proof": {
+        "file": "history.antt",
+        "theorem": "withdrawn_is_final",
+        "law": "withdrawn_is_final"
+      }
+    },
+    {
+      "law": "withdraw_pending_final",
+      "declaration": "law-withdraw_pending_final",
+      "readBack": "core",
+      "proof": {
+        "file": "history.antt",
+        "theorem": "withdraw_pending_final",
+        "law": "withdraw_pending_final"
+      }
+    },
+    {
+      "law": "withdraw_shown_final",
+      "declaration": "law-withdraw_shown_final",
+      "readBack": "core",
+      "proof": {
+        "file": "history.antt",
+        "theorem": "withdraw_shown_final",
+        "law": "withdraw_shown_final"
+      }
+    },
+    {
+      "law": "restart_shown_final",
+      "declaration": "law-restart_shown_final",
+      "readBack": "core",
+      "proof": {
+        "file": "history.antt",
+        "theorem": "restart_shown_final",
+        "law": "restart_shown_final"
+      }
+    },
+    {
+      "law": "unshown_trace_never_effective",
+      "declaration": "law-unshown_trace_never_effective",
+      "readBack": "core",
+      "proof": {
+        "file": "history.antt",
+        "theorem": "unshown_trace_never_effective",
+        "law": "unshown_trace_never_effective"
+      }
+    },
+    {
+      "law": "effective_implies_full_delay",
+      "declaration": "law-effective_implies_full_delay",
+      "readBack": "core",
+      "proof": {
+        "file": "history.antt",
+        "theorem": "effective_implies_full_delay",
+        "law": "effective_implies_full_delay"
+      }
+    }
+  ],
+  "clients": [
+    {
+      "file": "history.antt",
+      "sha256": "3cc25694955de6427424b9af3ffe9ded874d647556c0ba9748e0fee48ce3de9e",
+      "theorems": [
+        "or_false_l",
+        "or_false_r",
+        "step_keeps_withdrawn",
+        "withdrawn_is_final",
+        "withdraw_pending_final",
+        "withdraw_shown_final",
+        "restart_shown_final",
+        "step_keeps_unshown",
+        "trace_keeps_unshown",
+        "unshown_not_effective",
+        "unshown_trace_never_effective",
+        "show_preserves_inv",
+        "commit_preserves_inv",
+        "step_preserves_inv",
+        "trace_preserves_inv",
+        "effective_implies_full_delay"
+      ]
+    }
+  ],
+  "clientsManifestSha256": "80483eab727b7eee0468681550e7764d2da36328d073d25576d7ff04b8a8fec7",
+  "mutations": null,
+  "comparison": {
+    "casesSha256": "890f6f39e9ad10a4907b5450f287365fbe4d267fd6d6c73a92bcfa6c7d476b82",
+    "results": [
+      {
+        "fn": "probe_due",
+        "args": [
+          true,
+          10,
+          5000,
+          5009
+        ],
+        "expected": false,
+        "argTypes": [
+          "Bool",
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_due",
+        "args": [
+          true,
+          10,
+          5000,
+          5010
+        ],
+        "expected": true,
+        "argTypes": [
+          "Bool",
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_due",
+        "args": [
+          false,
+          10,
+          5000,
+          5009
+        ],
+        "expected": false,
+        "argTypes": [
+          "Bool",
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_due",
+        "args": [
+          false,
+          10,
+          5000,
+          5010
+        ],
+        "expected": true,
+        "argTypes": [
+          "Bool",
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_disp",
+        "args": [
+          0,
+          false,
+          true,
+          false
+        ],
+        "expected": 0,
+        "argTypes": [
+          "Nat",
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Nat",
+        "native": 0,
+        "rust": 0,
+        "wasm": 0,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_disp",
+        "args": [
+          0,
+          false,
+          true,
+          true
+        ],
+        "expected": 0,
+        "argTypes": [
+          "Nat",
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Nat",
+        "native": 0,
+        "rust": 0,
+        "wasm": 0,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_disp",
+        "args": [
+          2,
+          false,
+          true,
+          false
+        ],
+        "expected": 0,
+        "argTypes": [
+          "Nat",
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Nat",
+        "native": 0,
+        "rust": 0,
+        "wasm": 0,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_disp",
+        "args": [
+          3,
+          false,
+          true,
+          false
+        ],
+        "expected": 0,
+        "argTypes": [
+          "Nat",
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Nat",
+        "native": 0,
+        "rust": 0,
+        "wasm": 0,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_disp",
+        "args": [
+          4,
+          false,
+          true,
+          false
+        ],
+        "expected": 0,
+        "argTypes": [
+          "Nat",
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Nat",
+        "native": 0,
+        "rust": 0,
+        "wasm": 0,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_disp",
+        "args": [
+          0,
+          true,
+          true,
+          false
+        ],
+        "expected": 0,
+        "argTypes": [
+          "Nat",
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Nat",
+        "native": 0,
+        "rust": 0,
+        "wasm": 0,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_disp",
+        "args": [
+          0,
+          true,
+          true,
+          true
+        ],
+        "expected": 2,
+        "argTypes": [
+          "Nat",
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Nat",
+        "native": 2,
+        "rust": 2,
+        "wasm": 2,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_disp",
+        "args": [
+          1,
+          true,
+          true,
+          true
+        ],
+        "expected": 1,
+        "argTypes": [
+          "Nat",
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Nat",
+        "native": 1,
+        "rust": 1,
+        "wasm": 1,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_disp",
+        "args": [
+          2,
+          true,
+          true,
+          true
+        ],
+        "expected": 2,
+        "argTypes": [
+          "Nat",
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Nat",
+        "native": 2,
+        "rust": 2,
+        "wasm": 2,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_disp",
+        "args": [
+          3,
+          true,
+          true,
+          true
+        ],
+        "expected": 2,
+        "argTypes": [
+          "Nat",
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Nat",
+        "native": 2,
+        "rust": 2,
+        "wasm": 2,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_disp",
+        "args": [
+          4,
+          true,
+          true,
+          true
+        ],
+        "expected": 2,
+        "argTypes": [
+          "Nat",
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Nat",
+        "native": 2,
+        "rust": 2,
+        "wasm": 2,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_disp",
+        "args": [
+          0,
+          false,
+          false,
+          false
+        ],
+        "expected": 1,
+        "argTypes": [
+          "Nat",
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Nat",
+        "native": 1,
+        "rust": 1,
+        "wasm": 1,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_disp",
+        "args": [
+          0,
+          true,
+          false,
+          false
+        ],
+        "expected": 0,
+        "argTypes": [
+          "Nat",
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Nat",
+        "native": 0,
+        "rust": 0,
+        "wasm": 0,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_delay",
+        "args": [
+          0
+        ],
+        "expected": 5000,
+        "argTypes": [
+          "Nat"
+        ],
+        "resultType": "Nat",
+        "native": 5000,
+        "rust": 5000,
+        "wasm": 5000,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_delay",
+        "args": [
+          4999
+        ],
+        "expected": 5000,
+        "argTypes": [
+          "Nat"
+        ],
+        "resultType": "Nat",
+        "native": 5000,
+        "rust": 5000,
+        "wasm": 5000,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_delay",
+        "args": [
+          5000
+        ],
+        "expected": 5000,
+        "argTypes": [
+          "Nat"
+        ],
+        "resultType": "Nat",
+        "native": 5000,
+        "rust": 5000,
+        "wasm": 5000,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_delay",
+        "args": [
+          300000
+        ],
+        "expected": 300000,
+        "argTypes": [
+          "Nat"
+        ],
+        "resultType": "Nat",
+        "native": 300000,
+        "rust": 300000,
+        "wasm": 300000,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_elapsed",
+        "args": [
+          5010,
+          10,
+          5000
+        ],
+        "expected": true,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_elapsed",
+        "args": [
+          5009,
+          10,
+          5000
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_elapsed",
+        "args": [
+          9,
+          10,
+          5000
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_flow",
+        "args": [
+          10,
+          5000,
+          15,
+          true,
+          true,
+          12,
+          23,
+          false,
+          false,
+          5015
+        ],
+        "expected": true,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_flow",
+        "args": [
+          10,
+          5000,
+          15,
+          true,
+          true,
+          12,
+          23,
+          false,
+          false,
+          5014
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_flow",
+        "args": [
+          10,
+          0,
+          15,
+          true,
+          true,
+          12,
+          23,
+          false,
+          false,
+          15
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_flow",
+        "args": [
+          10,
+          0,
+          15,
+          true,
+          true,
+          12,
+          23,
+          false,
+          false,
+          5015
+        ],
+        "expected": true,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_flow",
+        "args": [
+          10,
+          5000,
+          15,
+          true,
+          false,
+          12,
+          23,
+          false,
+          false,
+          99999
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_flow",
+        "args": [
+          10,
+          5000,
+          15,
+          true,
+          true,
+          40,
+          23,
+          false,
+          false,
+          99999
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_flow",
+        "args": [
+          10,
+          5000,
+          15,
+          false,
+          true,
+          12,
+          23,
+          false,
+          false,
+          99999
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_flow",
+        "args": [
+          10,
+          5000,
+          15,
+          true,
+          true,
+          12,
+          23,
+          true,
+          false,
+          99999
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_flow",
+        "args": [
+          10,
+          5000,
+          15,
+          true,
+          true,
+          12,
+          23,
+          false,
+          true,
+          99999
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat",
+          "Nat",
+          "Bool",
+          "Bool",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "probe_reopen_after_withdraw",
+        "args": [
+          10,
+          5000,
+          15,
+          6000
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      }
+    ],
+    "harness": {
+      "path": "probe.bend",
+      "sha256": "4b9a4d11c35cef58d19956ecceb99a0e57e4aa96997c8b4e9255d092fe5c50a5",
+      "kernelSha256": "248cc4e26b50e4f6db2103c84e17d542f77141cf85b642bbbdd49794c770c1fa",
+      "bendInputs": {
+        "probe.bend": "4b9a4d11c35cef58d19956ecceb99a0e57e4aa96997c8b4e9255d092fe5c50a5",
+        "kernel.bend": "248cc4e26b50e4f6db2103c84e17d542f77141cf85b642bbbdd49794c770c1fa"
+      },
+      "files": {
+        "BUILD.bazel": "d2c128d977710fa8c33dbcee7d5a59c832cf46d29a5d34d69db4332b88d3a2ee",
+        "bend2rattle.manifest.json": "ca1c16594cd327d23de2ae34a6e4da70ab441e490d7517419d6b00509ad43a06",
+        "proofs/Lib.antt": "9c95ca3c0d5837e37a792506dac52ac3ccf908fd972c4cc31f3f63184f557300",
+        "roundtrip/Back.bend": "c58317a1cee4b3a6cf369dac6da75a18766a10ed180abc7927f46d6ea3cb88e7",
+        "roundtrip/Original.bend": "4b9a4d11c35cef58d19956ecceb99a0e57e4aa96997c8b4e9255d092fe5c50a5",
+        "roundtrip/bin.bend": "6aef990fc51db18e5393215e083f5c54ea3dc28eb55bdcd56f006fee08367168",
+        "roundtrip/kernel.bend": "248cc4e26b50e4f6db2103c84e17d542f77141cf85b642bbbdd49794c770c1fa",
+        "specs/Lib.antt": "257879a62f3f0b0f24ed03227a4af09fa0e5e2f603150268c4f6f4e6c8abf6b7",
+        "src/kernel.rt": "d955a0fc91d2df89baa676d8fb3443fd0afa0d81267ea58dd347385140969c87",
+        "src/lib.rt": "ef0fa7e39ac138a8b342ebb00fb96a8d753c3ef602c59196320a23c2620b664a",
+        "wasm/batch.js": "a4987df0ebb15d96a7326bfe56b7d3216775c4c9f538cb9137baf8a289c8abd6",
+        "wasm/host.js": "1f19d7ca8bf6b24ac34707a9cb6f0daab8e69b3c55b30c49ef3514a49ac93876",
+        "wasm/index.d.ts": "5ccea3fae9bcfe4ae4d1a8669d9cebc576f8cfcf117c52a0d46c412b3969b8ee",
+        "wasm/index.js": "81ed578a2a167bf1e7f0dd0bb5e5b857a2c6c3b5f67008e86b284c1c68fb4d83",
+        "wasm/kernel.rs": "624f4dc61b140bab8491ad3e5fdef9d9b854ac635c53cc1e6c96fab74b21dde3",
+        "wasm/lib.rs": "df50db9c894f4f8ec492bce7a0e16804ff14a140ba4246d5bb6f1bd90a5d9c8b"
+      },
+      "wasmSha256": "bcb57b11024645aaa90b44762612be2dc8d293ad1a565c005b6cd7e8af5ee956"
+    }
+  },
+  "wasm": {
+    "sha256": "bcb57b11024645aaa90b44762612be2dc8d293ad1a565c005b6cd7e8af5ee956",
+    "exported": [
+      "probe_due",
+      "op_of",
+      "fmt_of",
+      "key_of",
+      "disp_code",
+      "probe_disp",
+      "maybe_show",
+      "maybe_withdraw",
+      "maybe_restart",
+      "probe_flow",
+      "probe_elapsed",
+      "probe_delay",
+      "probe_reopen_after_withdraw"
+    ],
+    "leftOut": [],
+    "gpuExecution": "not-tested"
+  },
+  "rattle": "not-run",
+  "binaryEquivalence": "not-proved"
+}

@@ -200,6 +200,48 @@ def read_nat(s: String) -> Maybe<&2, Nat>:
     case SCon{c, t}:
       read_nat_go(SCon{c, t}, Some{0n})
 
+def trim_zeros(s: String) -> String:
+  match s:
+    case SCon{Chr{48}, SCon{c, t}}: trim_zeros(SCon{c, t})
+    case other: other
+
+def str_len_u32(s: String, acc: U32) -> U32:
+  match s:
+    case SNil{}: acc
+    case SCon{_, t}: str_len_u32(t, U32.add(acc, 1))
+
+def lex_le(a: String, b: String) -> Bool:
+  match a b:
+    case SNil{} _: True{}
+    case SCon{_, _} SNil{}: False{}
+    case SCon{Chr{+x}, at} SCon{Chr{+y}, bt}:
+      Bool.pick(Bool, U32.is_lt(x, y), True{},
+        Bool.pick(Bool, U32.is_eq(x, y), lex_le(at, bt), False{}))
+
+def all_digits(s: String) -> Bool:
+  match s:
+    case SNil{}: True{}
+    case SCon{Chr{+x}, t}:
+      Bool.and(Bool.and(U32.is_le(48, x), U32.is_le(x, 57)), all_digits(t))
+
+def fits_u48_str(s: String) -> Bool:
+  match s:
+    case SNil{}: False{}
+    case SCon{c, t}:
+      +raw : String = SCon{c, t}
+      +tr = trim_zeros(raw)
+      +n = str_len_u32(tr, 0)
+      Bool.and(all_digits(raw),
+        Bool.or(U32.is_lt(n, 15), Bool.and(U32.is_eq(n, 15), lex_le(tr, "281474976710650"))))
+
+def read_nat_48_if(ok: Bool, s: String) -> Maybe<&2, Nat>:
+  match ok:
+    case True{}: read_nat(s)
+    case False{}: None{}
+
+def read_nat_48(+s: String) -> Maybe<&2, Nat>:
+  read_nat_48_if(fits_u48_str(s), s)
+
 def show_bool(b: Bool) -> String:
   match b:
     case True{}:

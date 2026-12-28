@@ -1,0 +1,5 @@
+{
+  "format": "b2r-clients-v1",
+  "modules": [{"file": "coverage.antt", "theorems": ["missed", "complete_requires_draw"]}],
+  "bindings": [{"file": "coverage.antt", "theorem": "complete_requires_draw", "law": "every_drawn_line"}]
+}

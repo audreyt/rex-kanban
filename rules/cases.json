@@ -11,6 +11,9 @@
   {"fn":"matches","args":[2,2,2,41,41],"expected":true},
   {"fn":"matches","args":[2,3,2,41,41],"expected":false},
   {"fn":"matches","args":[2,2,3,41,41],"expected":false},
+  {"fn":"matches_view","args":[2,2,2,41,41,3,3,9,9],"expected":true},
+  {"fn":"matches_view","args":[2,2,2,41,41,3,4,9,9],"expected":false},
+  {"fn":"matches_view","args":[2,2,2,41,41,3,3,9,10],"expected":false},
   {"fn":"to_ledger","args":[true],"expected":false},
   {"fn":"to_ledger","args":[false],"expected":true},
   {"fn":"complete","args":[6,true],"expected":5},
@@ -21,5 +24,9 @@
   {"fn":"hit","args":[4,5,4],"expected":true},
   {"fn":"hit","args":[4,5,5],"expected":true},
   {"fn":"hit","args":[4,5,6],"expected":false},
-  {"fn":"hit","args":[4,5,3],"expected":false}
+  {"fn":"hit","args":[4,5,3],"expected":false},
+  {"fn":"settled","args":[1200,1000,3000],"expected":false},
+  {"fn":"settled","args":[3999,1000,3000],"expected":false},
+  {"fn":"settled","args":[4000,1000,3000],"expected":true},
+  {"fn":"settled","args":[999,1000,0],"expected":false}
 ]

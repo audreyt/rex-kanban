@@ -146,15 +146,22 @@ type TermEvent is Data:
   TeYes{}
   TeNo{}
   TeDismiss{}
+  TeCancelHold{}
+  TeStop{}
   TeQuit{}
   TeTap{x: Nat, y: Nat}
   TeScrollUp{}
   TeScrollDown{}
+  TePageUp{}
+  TePageDown{}
+  TeTop{}
+  TeBottom{}
 
 type InpState is Data:
   IsNorm{}
   IsEsc{}
   IsCsi{}
+  IsCsiNum{num: Nat}
   IsSgr{part: Nat, b: Nat, x: Nat, y: Nat}
 
 type InpOut is Data:
@@ -186,6 +193,12 @@ def parse_sgr(+part: Nat, +b: Nat, +x: Nat, +y: Nat, +c: U32) -> InpOut:
         Bool.pick(InpOut, U32.is_eq(c, 109), InpOut{IsNorm{}, TeNone{}},
           InpOut{IsNorm{}, TeNone{}}))))
 
+def parse_norm_more(+c: U32) -> InpOut:
+  Bool.pick(InpOut, U32.is_eq(c, 32), InpOut{IsNorm{}, TePageDown{}},
+    Bool.pick(InpOut, U32.is_eq(c, 71), InpOut{IsNorm{}, TeBottom{}},
+      Bool.pick(InpOut, U32.is_eq(c, 103), InpOut{IsNorm{}, TeTop{}},
+        InpOut{IsNorm{}, TeNone{}})))
+
 def parse_norm(+c: U32) -> InpOut:
   Bool.pick(InpOut, U32.is_eq(c, 27), InpOut{IsEsc{}, TeNone{}},
     Bool.pick(InpOut, U32.is_eq(c, 3), InpOut{IsNorm{}, TeQuit{}},
@@ -195,8 +208,30 @@ def parse_norm(+c: U32) -> InpOut:
             Bool.pick(InpOut, U32.is_eq(c, 107), InpOut{IsNorm{}, TeUp{}},
               Bool.pick(InpOut, U32.is_eq(c, 121), InpOut{IsNorm{}, TeYes{}},
                 Bool.pick(InpOut, U32.is_eq(c, 100), InpOut{IsNorm{}, TeDismiss{}},
-                  Bool.pick(InpOut, Bool.or(U32.is_eq(c, 98), U32.is_eq(c, 127)), InpOut{IsNorm{}, TeBack{}},
-                    InpOut{IsNorm{}, TeNone{}})))))))))
+                  Bool.pick(InpOut, U32.is_eq(c, 120), InpOut{IsNorm{}, TeCancelHold{}},
+                    Bool.pick(InpOut, U32.is_eq(c, 83), InpOut{IsNorm{}, TeStop{}},
+                      Bool.pick(InpOut, Bool.or(U32.is_eq(c, 98), U32.is_eq(c, 127)), InpOut{IsNorm{}, TeBack{}},
+                        parse_norm_more(c))))))))))))
+
+def parse_csi_num(+num: Nat, +c: U32) -> InpOut:
+  +d = U32.sub(c, 48)
+  Bool.pick(InpOut, U32.is_lt(d, 10),
+    InpOut{IsCsiNum{Nat.add(Nat.mul(num, 10n), U32.to_nat(d))}, TeNone{}},
+    Bool.pick(InpOut, U32.is_eq(c, 126),
+      Bool.pick(InpOut, Nat.is_eq(num, 5n), InpOut{IsNorm{}, TePageUp{}},
+        Bool.pick(InpOut, Nat.is_eq(num, 6n), InpOut{IsNorm{}, TePageDown{}},
+          InpOut{IsNorm{}, TeNone{}})),
+      InpOut{IsNorm{}, TeNone{}}))
+
+def parse_csi(+c: U32) -> InpOut:
+  +d = U32.sub(c, 48)
+  Bool.pick(InpOut, U32.is_eq(c, 60), InpOut{IsSgr{0n, 0n, 0n, 0n}, TeNone{}},
+    Bool.pick(InpOut, U32.is_eq(c, 65), InpOut{IsNorm{}, TeUp{}},
+      Bool.pick(InpOut, U32.is_eq(c, 66), InpOut{IsNorm{}, TeDown{}},
+        Bool.pick(InpOut, U32.is_eq(c, 72), InpOut{IsNorm{}, TeTop{}},
+          Bool.pick(InpOut, U32.is_eq(c, 70), InpOut{IsNorm{}, TeBottom{}},
+            Bool.pick(InpOut, U32.is_lt(d, 10), InpOut{IsCsiNum{U32.to_nat(d)}, TeNone{}},
+              InpOut{IsNorm{}, TeNone{}}))))))
 
 def parse_byte(st: InpState, +c: U32) -> InpOut:
   match st:
@@ -206,8 +241,8 @@ def parse_byte(st: InpState, +c: U32) -> InpOut:
       Bool.pick(InpOut, U32.is_eq(c, 91), InpOut{IsCsi{}, TeNone{}},
         Bool.pick(InpOut, U32.is_eq(c, 27), InpOut{IsNorm{}, TeBack{}}, InpOut{IsNorm{}, TeBack{}}))
     case IsCsi{}:
-      Bool.pick(InpOut, U32.is_eq(c, 60), InpOut{IsSgr{0n, 0n, 0n, 0n}, TeNone{}},
-        Bool.pick(InpOut, U32.is_eq(c, 65), InpOut{IsNorm{}, TeUp{}},
-          Bool.pick(InpOut, U32.is_eq(c, 66), InpOut{IsNorm{}, TeDown{}}, InpOut{IsNorm{}, TeNone{}})))
+      parse_csi(c)
+    case IsCsiNum{num}:
+      parse_csi_num(num, c)
     case IsSgr{part, b, x, y}:
       parse_sgr(part, b, x, y, c)

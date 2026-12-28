@@ -1,0 +1,21 @@
+{
+  "format": "b2r-mutations-v1",
+  "mutations": [
+    {"name":"unattended-timer","find":"Bool.and(pressed, Bool.and(current,","replace":"Bool.and(True{}, Bool.and(current,","expect":{"law":"no_input"}},
+    {"name":"stale-timer-key","find":"Bool.and(pressed, Bool.and(current,","replace":"Bool.and(pressed, Bool.and(True{},","expect":{"law":"stale_key"}},
+    {"name":"lose-context","find":"context ++ fields","replace":"fields","expect":{"law":"full_text"}},
+    {"name":"count-clipped","find":"Bool.and(fits, Bool.and","replace":"Bool.and(True{}, Bool.and","expect":{"law":"edge"}},
+    {"name":"skip-window","find":"Nat.is_le(top, seen)","replace":"True{}","expect":{"law":"gap"}},
+    {"name":"early-confirm","find":"Nat.is_le(total, seen)","replace":"True{}","expect":{"law":"stale"}},
+    {"name":"duplicate-target","find":"Bool.not(Bool.and(active, same))","replace":"True{}","expect":{"law":"unique"}},
+    {"name":"retain-copy","find":"Bool.and(active, Bool.not(same))","replace":"active","expect":{"law":"withdraw"}},
+    {"name":"merge-id-spaces","find":"case True{}: Writer{id}","replace":"case True{}: External{id}","expect":{"law":"separate"}},
+    {"name":"pool-devices","find":"Bool.pick(Nat, phone, phone_count, desktop_count)","replace":"Nat.add(phone_count,desktop_count)","expect":{"law":"desktop"}},
+    {"name":"omit-owner","find":"Bool.and(owner, Bool.not","replace":"Bool.and(True{}, Bool.not","expect":{"law":"owner"}},
+    {"name":"miss-change","find":"Bool.and(changed, present)","replace":"False{}","expect":{"law":"signer"}},
+    {"name":"legacy-allowed","find":"Bool.not(legacy_port)","replace":"True{}","expect":{"law":"private_endpoint"}},
+    {"name":"reply-only","find":"Bool.or(choice, Bool.or(reply, legacy))","replace":"Bool.or(reply, legacy)","expect":{"law":"choice"}},
+    {"name":"ignore-rollback","find":"Nat.is_le(prior, now)","replace":"True{}","expect":{"law":"clock"}},
+    {"name":"count-sleep","find":"Nat.is_le(delta, 2000n)","replace":"True{}","expect":{"law":"pause"}}
+  ]
+}

@@ -1,0 +1,1129 @@
+{
+  "format": "b2r-assurance-v1",
+  "status": "passed",
+  "version": "0.5.0",
+  "locks": {
+    "bend": "f9980ebf605852713f254bcccb91d940c60353cbcf688b428688f6acce98199c",
+    "antt": "2832934509e015345ae8c21aa5ea875a745a9de821c8239d8ce543def8666a55"
+  },
+  "translation": {
+    "kernel": "kernel.bend",
+    "crateName": "review",
+    "status": "matches-fresh-translation",
+    "bendInputs": {
+      "kernel.bend": "10abc855a7479e9519bbd9ed5152fee4ac49390ac14031c4609f01de3dffc6f8",
+      "LAWS.bend": "239bb5fd56c8d2fac9c360e4acad1765195e742ed1dd956d96d03ec6dab1c924"
+    },
+    "sourceInputs": {
+      "kernel": {
+        "path": "kernel.bend",
+        "sha256": "10abc855a7479e9519bbd9ed5152fee4ac49390ac14031c4609f01de3dffc6f8"
+      },
+      "laws": {
+        "path": "LAWS.bend",
+        "sha256": "239bb5fd56c8d2fac9c360e4acad1765195e742ed1dd956d96d03ec6dab1c924"
+      }
+    },
+    "files": {
+      "BUILD.bazel": "42205898e1228b16e752345a7de98b702abc7527d2801b7563d3132d4c21ae67",
+      "bend2rattle.manifest.json": "829999e3dd012dcb98263dd398666151afdda3b84bd079345569a04d86f5dffe",
+      "proofs/Invariants.antt": "70c960a69125b605010a6dcbbe10bb159e323eed3d99340449545a56938e03d9",
+      "proofs/Lib.antt": "3eee1dfc8fba983b5a2f5dd0bc82ad7a6c4cfc8b62314dfe7a09fd8cf9805fc9",
+      "roundtrip/Back.bend": "d82a764b7f1cf397c1c3df74b906b4cff3d46d14b25ad0aa9cc37fdd9cdf8279",
+      "roundtrip/LawsCore.bend": "40c312dd47e135f6cd9050904893054649eac7c0679c1c1e3ef4dcf1b43c0a31",
+      "roundtrip/Original.bend": "10abc855a7479e9519bbd9ed5152fee4ac49390ac14031c4609f01de3dffc6f8",
+      "roundtrip/bin.bend": "6aef990fc51db18e5393215e083f5c54ea3dc28eb55bdcd56f006fee08367168",
+      "roundtrip/bin_lemmas.bend": "bdf028972757d78993d4a3d84067369b7d58f505a0160d8bb808cd82d9be4841",
+      "roundtrip/law_limit_lemmas.bend": "695ae6dd85654f850a88b3e4c474194d8675b1b501ad9ea118b3ba59bb1bb02c",
+      "roundtrip/u32_lemmas.bend": "83611e521dcc80b89bb3706d899a0982b6f6ee4116948a57ba1f891c197ce2ba",
+      "roundtrip/word_lemmas.bend": "5d961f9ddf20a844ebefc92d7e2f375340bd583855a89eab6b3666c64a5f5f6d",
+      "specs/Lib.antt": "acfef8200cb96a64d928f5502bd62a51d6df914f07b98b91b3db55f13622f041",
+      "src/kernel.rt": "d05dc1e673767b830463ec50859cb7a7e29d1a6d1fb9ed1e7666bfe2fe8cf2c0",
+      "src/laws.rt": "2abfb78b6aafcf211a8e157d696a15f8ba00923e7c84c72acea365032c4f5d70",
+      "src/lib.rt": "c3a447118d21e7adfaf45b80ab9c0bbc6f75657c0155fe763e2ed2b017487c34",
+      "wasm/batch.js": "a4987df0ebb15d96a7326bfe56b7d3216775c4c9f538cb9137baf8a289c8abd6",
+      "wasm/host.js": "1f19d7ca8bf6b24ac34707a9cb6f0daab8e69b3c55b30c49ef3514a49ac93876",
+      "wasm/index.d.ts": "cbfc3443bcf27f09d77894be591b4da4e4fe7e6668dcd8cba118f1aaeb5d6736",
+      "wasm/index.js": "89f900c7d125d97ccf0ca3b2db3ffce19881570939488f7b80fa323160237c5d",
+      "wasm/kernel.rs": "2cee5b0f013685b40d7380381ff1040e05c77b00bfbb1e9bf794505748ddeb26",
+      "wasm/lib.rs": "087ed953bfb042752a752ecabf860669fbf36ff09b77c5b5b1d72970788d1ef9"
+    }
+  },
+  "requireCore": true,
+  "readBack": {
+    "functions": 26,
+    "equations": 43,
+    "confirmed": 43,
+    "unread": [],
+    "outside": [],
+    "checkedBy": {
+      "String_append": "core",
+      "document": "core",
+      "count_lines": "core",
+      "advance": "core",
+      "complete": "core",
+      "start_timer": "core",
+      "coverage": "core",
+      "includes": "core",
+      "can_confirm": "core",
+      "space": "core",
+      "allowed": "core",
+      "Char_is_eq": "core",
+      "String_eq": "core",
+      "same_receipt": "core",
+      "writer_slot": "core",
+      "clock_ok": "core",
+      "available": "core",
+      "remains": "core",
+      "cancel_all": "core",
+      "any_live": "core",
+      "stream_slot": "core",
+      "trusted": "core",
+      "warn_signers": "core",
+      "sync_signers": "core",
+      "phone_ready": "core",
+      "is_answer": "core"
+    },
+    "laws": 24,
+    "lawsCheckedBy": {
+      "unattended_never_starts": "core",
+      "timer_requires_complete_view": "core",
+      "no_clipping": "core",
+      "jump_does_not_advance": "core",
+      "missed_line": "core",
+      "incomplete": "core",
+      "every_drawn_line": "core",
+      "writer_namespace": "core",
+      "writer_unaffected": "core",
+      "clock_rollback": "core",
+      "sleep_gap": "core",
+      "one_live_target": "core",
+      "cancel_every_copy": "core",
+      "cancel_leaves_other": "core",
+      "continuous_progress": "core",
+      "writer_only": "core",
+      "desktop_independent": "core",
+      "phone_independent": "core",
+      "shared_write_refused": "core",
+      "foreign_refused": "core",
+      "changed_signer_snapshot": "core",
+      "removed_signer_snapshot": "core",
+      "no_implicit_tcp": "core",
+      "choice_registers": "core"
+    },
+    "fallback": [],
+    "expanded": []
+  },
+  "sourceProof": {
+    "status": "unproved-allowed",
+    "laws": "LAWS.bend",
+    "proof": null,
+    "allowUnprovedLaws": true
+  },
+  "omittedGenerics": [],
+  "antt": {
+    "spec": {
+      "ok": true,
+      "declarations": 46,
+      "verdict": "accepted"
+    },
+    "source": {
+      "kernel": "kernel.bend",
+      "laws": "LAWS.bend",
+      "checkedSpec": true,
+      "checkedLaws": true,
+      "summary": "compared specs/Lib.antt and law statements against kernel.bend and LAWS.bend as written by bend2rattle."
+    },
+    "trust": {
+      "nativeExtensions": [
+        "nat"
+      ],
+      "nativeUsed": [
+        "Prim.Native.Nat.compare",
+        "Prim.Native.Nat.ℕ",
+        "Prim.Native.Nat.◌%◌",
+        "Prim.Native.Nat.◌*◌",
+        "Prim.Native.Nat.◌+◌",
+        "Prim.Native.Nat.◌-◌"
+      ],
+      "cacheUsed": false,
+      "axioms": [],
+      "holes": 0
+    },
+    "laws": [
+      {
+        "name": "unattended_never_starts",
+        "declName": "law-unattended_never_starts",
+        "status": "proved"
+      },
+      {
+        "name": "timer_requires_complete_view",
+        "declName": "law-timer_requires_complete_view",
+        "status": "proved"
+      },
+      {
+        "name": "no_clipping",
+        "declName": "law-no_clipping",
+        "status": "proved"
+      },
+      {
+        "name": "jump_does_not_advance",
+        "declName": "law-jump_does_not_advance",
+        "status": "proved"
+      },
+      {
+        "name": "missed_line",
+        "declName": "law-missed_line",
+        "status": "proved"
+      },
+      {
+        "name": "incomplete",
+        "declName": "law-incomplete",
+        "status": "proved"
+      },
+      {
+        "name": "every_drawn_line",
+        "declName": "law-every_drawn_line",
+        "status": "proved"
+      },
+      {
+        "name": "writer_namespace",
+        "declName": "law-writer_namespace",
+        "status": "proved"
+      },
+      {
+        "name": "writer_unaffected",
+        "declName": "law-writer_unaffected",
+        "status": "proved"
+      },
+      {
+        "name": "clock_rollback",
+        "declName": "law-clock_rollback",
+        "status": "proved"
+      },
+      {
+        "name": "sleep_gap",
+        "declName": "law-sleep_gap",
+        "status": "proved"
+      },
+      {
+        "name": "one_live_target",
+        "declName": "law-one_live_target",
+        "status": "proved"
+      },
+      {
+        "name": "cancel_every_copy",
+        "declName": "law-cancel_every_copy",
+        "status": "proved"
+      },
+      {
+        "name": "cancel_leaves_other",
+        "declName": "law-cancel_leaves_other",
+        "status": "proved"
+      },
+      {
+        "name": "continuous_progress",
+        "declName": "law-continuous_progress",
+        "status": "proved"
+      },
+      {
+        "name": "writer_only",
+        "declName": "law-writer_only",
+        "status": "proved"
+      },
+      {
+        "name": "desktop_independent",
+        "declName": "law-desktop_independent",
+        "status": "proved"
+      },
+      {
+        "name": "phone_independent",
+        "declName": "law-phone_independent",
+        "status": "proved"
+      },
+      {
+        "name": "shared_write_refused",
+        "declName": "law-shared_write_refused",
+        "status": "proved"
+      },
+      {
+        "name": "foreign_refused",
+        "declName": "law-foreign_refused",
+        "status": "proved"
+      },
+      {
+        "name": "changed_signer_snapshot",
+        "declName": "law-changed_signer_snapshot",
+        "status": "proved"
+      },
+      {
+        "name": "removed_signer_snapshot",
+        "declName": "law-removed_signer_snapshot",
+        "status": "proved"
+      },
+      {
+        "name": "no_implicit_tcp",
+        "declName": "law-no_implicit_tcp",
+        "status": "proved"
+      },
+      {
+        "name": "choice_registers",
+        "declName": "law-choice_registers",
+        "status": "proved"
+      }
+    ],
+    "theorems": [
+      {
+        "name": "missed",
+        "declName": "missed",
+        "status": "proved",
+        "file": "coverage.antt"
+      },
+      {
+        "name": "complete_requires_draw",
+        "declName": "complete_requires_draw",
+        "status": "proved",
+        "file": "coverage.antt"
+      }
+    ]
+  },
+  "coverage": [
+    {
+      "law": "unattended_never_starts",
+      "declaration": "law-unattended_never_starts",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "timer_requires_complete_view",
+      "declaration": "law-timer_requires_complete_view",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "no_clipping",
+      "declaration": "law-no_clipping",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "jump_does_not_advance",
+      "declaration": "law-jump_does_not_advance",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "missed_line",
+      "declaration": "law-missed_line",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "incomplete",
+      "declaration": "law-incomplete",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "every_drawn_line",
+      "declaration": "law-every_drawn_line",
+      "readBack": "core",
+      "proof": {
+        "file": "coverage.antt",
+        "theorem": "complete_requires_draw",
+        "law": "every_drawn_line"
+      }
+    },
+    {
+      "law": "writer_namespace",
+      "declaration": "law-writer_namespace",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "writer_unaffected",
+      "declaration": "law-writer_unaffected",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "clock_rollback",
+      "declaration": "law-clock_rollback",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "sleep_gap",
+      "declaration": "law-sleep_gap",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "one_live_target",
+      "declaration": "law-one_live_target",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "cancel_every_copy",
+      "declaration": "law-cancel_every_copy",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "cancel_leaves_other",
+      "declaration": "law-cancel_leaves_other",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "continuous_progress",
+      "declaration": "law-continuous_progress",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "writer_only",
+      "declaration": "law-writer_only",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "desktop_independent",
+      "declaration": "law-desktop_independent",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "phone_independent",
+      "declaration": "law-phone_independent",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "shared_write_refused",
+      "declaration": "law-shared_write_refused",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "foreign_refused",
+      "declaration": "law-foreign_refused",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "changed_signer_snapshot",
+      "declaration": "law-changed_signer_snapshot",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "removed_signer_snapshot",
+      "declaration": "law-removed_signer_snapshot",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "no_implicit_tcp",
+      "declaration": "law-no_implicit_tcp",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "choice_registers",
+      "declaration": "law-choice_registers",
+      "readBack": "core",
+      "proof": "generated"
+    }
+  ],
+  "clients": [
+    {
+      "file": "coverage.antt",
+      "sha256": "5e0496d2b78961eab4f823fde456759bf7b5cc133d751d8ad2ba34e64598ec4d",
+      "theorems": [
+        "missed",
+        "complete_requires_draw"
+      ]
+    }
+  ],
+  "clientsManifestSha256": "7eac533d2754b031b1da968fa643f7247f4c8c9c4d65db3a0a7b3522a5c048ed",
+  "mutations": null,
+  "comparison": {
+    "casesSha256": "005fbda0cbdb2c3c204429ed05843329aae83d2724d3d0c8efdce3f485d649ee",
+    "results": [
+      {
+        "fn": "start_timer",
+        "args": [
+          false,
+          true,
+          1,
+          1,
+          true
+        ],
+        "expected": false,
+        "argTypes": [
+          "Bool",
+          "Bool",
+          "Nat",
+          "Nat",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "start_timer",
+        "args": [
+          true,
+          true,
+          1,
+          1,
+          true
+        ],
+        "expected": true,
+        "argTypes": [
+          "Bool",
+          "Bool",
+          "Nat",
+          "Nat",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "start_timer",
+        "args": [
+          true,
+          true,
+          101,
+          100,
+          true
+        ],
+        "expected": false,
+        "argTypes": [
+          "Bool",
+          "Bool",
+          "Nat",
+          "Nat",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "start_timer",
+        "args": [
+          true,
+          false,
+          101,
+          101,
+          true
+        ],
+        "expected": false,
+        "argTypes": [
+          "Bool",
+          "Bool",
+          "Nat",
+          "Nat",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "advance",
+        "args": [
+          0,
+          0,
+          9
+        ],
+        "expected": 9,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Nat",
+        "native": 9,
+        "rust": 9,
+        "wasm": 9,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "advance",
+        "args": [
+          9,
+          10,
+          20
+        ],
+        "expected": 9,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Nat",
+        "native": 9,
+        "rust": 9,
+        "wasm": 9,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "advance",
+        "args": [
+          9,
+          9,
+          20
+        ],
+        "expected": 20,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Nat",
+        "native": 20,
+        "rust": 20,
+        "wasm": 20,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "advance",
+        "args": [
+          9,
+          2,
+          7
+        ],
+        "expected": 9,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Nat",
+        "native": 9,
+        "rust": 9,
+        "wasm": 9,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "complete",
+        "args": [
+          10,
+          10,
+          true
+        ],
+        "expected": true,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "complete",
+        "args": [
+          10,
+          10,
+          false
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "complete",
+        "args": [
+          10,
+          9,
+          true
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "complete",
+        "args": [
+          0,
+          0,
+          true
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "available",
+        "args": [
+          true,
+          true
+        ],
+        "expected": false,
+        "argTypes": [
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "remains",
+        "args": [
+          true,
+          false
+        ],
+        "expected": true,
+        "argTypes": [
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "remains",
+        "args": [
+          true,
+          true
+        ],
+        "expected": false,
+        "argTypes": [
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "clock_ok",
+        "args": [
+          90,
+          120,
+          30
+        ],
+        "expected": true,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "clock_ok",
+        "args": [
+          90,
+          80,
+          30
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "clock_ok",
+        "args": [
+          90,
+          10000,
+          30
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "clock_ok",
+        "args": [
+          90,
+          5090,
+          5000
+        ],
+        "expected": false,
+        "argTypes": [
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "stream_slot",
+        "args": [
+          false,
+          0,
+          12,
+          1
+        ],
+        "expected": true,
+        "argTypes": [
+          "Bool",
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "stream_slot",
+        "args": [
+          true,
+          12,
+          0,
+          1
+        ],
+        "expected": true,
+        "argTypes": [
+          "Bool",
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "stream_slot",
+        "args": [
+          true,
+          0,
+          0,
+          6
+        ],
+        "expected": false,
+        "argTypes": [
+          "Bool",
+          "Nat",
+          "Nat",
+          "Nat"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "trusted",
+        "args": [
+          false,
+          false,
+          false
+        ],
+        "expected": false,
+        "argTypes": [
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "trusted",
+        "args": [
+          true,
+          true,
+          false
+        ],
+        "expected": false,
+        "argTypes": [
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "trusted",
+        "args": [
+          true,
+          false,
+          true
+        ],
+        "expected": false,
+        "argTypes": [
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "trusted",
+        "args": [
+          true,
+          false,
+          false
+        ],
+        "expected": true,
+        "argTypes": [
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "warn_signers",
+        "args": [
+          true,
+          true
+        ],
+        "expected": true,
+        "argTypes": [
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "phone_ready",
+        "args": [
+          true,
+          false
+        ],
+        "expected": true,
+        "argTypes": [
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "phone_ready",
+        "args": [
+          true,
+          true
+        ],
+        "expected": false,
+        "argTypes": [
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": false,
+        "rust": false,
+        "wasm": false,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      },
+      {
+        "fn": "is_answer",
+        "args": [
+          true,
+          false,
+          false
+        ],
+        "expected": true,
+        "argTypes": [
+          "Bool",
+          "Bool",
+          "Bool"
+        ],
+        "resultType": "Bool",
+        "native": true,
+        "rust": true,
+        "wasm": true,
+        "nativeBackend": "bend-c",
+        "rustBackend": "rustc-projection",
+        "wasmBackend": "wasm/index.wasm"
+      }
+    ]
+  },
+  "wasm": {
+    "sha256": "9dacf64dbff3eaad6a0a53b2ebb07ecd05da43707adde74d0c8b868361bc8e6a",
+    "exported": [
+      "document",
+      "count_lines",
+      "advance",
+      "complete",
+      "start_timer",
+      "coverage",
+      "includes",
+      "can_confirm",
+      "space",
+      "allowed",
+      "same_receipt",
+      "writer_slot",
+      "clock_ok",
+      "available",
+      "remains",
+      "cancel_all",
+      "any_live",
+      "stream_slot",
+      "trusted",
+      "warn_signers",
+      "sync_signers",
+      "phone_ready",
+      "is_answer"
+    ],
+    "leftOut": [],
+    "gpuExecution": "not-tested"
+  },
+  "rattle": "not-run",
+  "binaryEquivalence": "not-proved"
+}

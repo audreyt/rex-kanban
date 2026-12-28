@@ -1,0 +1,606 @@
+{
+  "format": "b2r-assurance-v1",
+  "status": "passed",
+  "version": "0.5.0",
+  "locks": {
+    "bend": "f9980ebf605852713f254bcccb91d940c60353cbcf688b428688f6acce98199c",
+    "antt": "2832934509e015345ae8c21aa5ea875a745a9de821c8239d8ce543def8666a55"
+  },
+  "translation": {
+    "kernel": "kernel.bend",
+    "crateName": "review",
+    "status": "matches-fresh-translation",
+    "bendInputs": {
+      "kernel.bend": "10abc855a7479e9519bbd9ed5152fee4ac49390ac14031c4609f01de3dffc6f8",
+      "MutantLaws.bend": "9c760526977a1d119ca8b52cbe890c90661c3133a2e9a413a8caab3fede902ef"
+    },
+    "sourceInputs": {
+      "kernel": {
+        "path": "kernel.bend",
+        "sha256": "10abc855a7479e9519bbd9ed5152fee4ac49390ac14031c4609f01de3dffc6f8"
+      },
+      "laws": {
+        "path": "MutantLaws.bend",
+        "sha256": "9c760526977a1d119ca8b52cbe890c90661c3133a2e9a413a8caab3fede902ef"
+      }
+    },
+    "files": {
+      "BUILD.bazel": "42205898e1228b16e752345a7de98b702abc7527d2801b7563d3132d4c21ae67",
+      "bend2rattle.manifest.json": "dcbceb7fa30e370b5f2edb0eecc4622d62deef2bc3a266d23d347657946eb420",
+      "proofs/Invariants.antt": "70c960a69125b605010a6dcbbe10bb159e323eed3d99340449545a56938e03d9",
+      "proofs/Lib.antt": "e18bf4cc505dd7dd4f79481a82aabebb82e2c70549ff7cb2b75992d865a3395e",
+      "roundtrip/Back.bend": "69d5aa4a2f92459c93a33c2338eb655ae38e7ecc99b5f048452e0253c28ed668",
+      "roundtrip/LawsCore.bend": "7b723be106f6f2679be1ae5124202443e6706b77156dbb0645cbb21b0d875687",
+      "roundtrip/Original.bend": "10abc855a7479e9519bbd9ed5152fee4ac49390ac14031c4609f01de3dffc6f8",
+      "roundtrip/bin.bend": "6aef990fc51db18e5393215e083f5c54ea3dc28eb55bdcd56f006fee08367168",
+      "roundtrip/bin_lemmas.bend": "bdf028972757d78993d4a3d84067369b7d58f505a0160d8bb808cd82d9be4841",
+      "roundtrip/bin_spec.bend": "4a9ca9ebbf5444ce7286ce256232bba09a6752b8ebd8278e8cbdd078addb6929",
+      "roundtrip/u32_lemmas.bend": "83611e521dcc80b89bb3706d899a0982b6f6ee4116948a57ba1f891c197ce2ba",
+      "roundtrip/word_lemmas.bend": "5d961f9ddf20a844ebefc92d7e2f375340bd583855a89eab6b3666c64a5f5f6d",
+      "specs/Lib.antt": "e1d1b09a01aa51fc34ff87bac2113c383a37e0894b0626ce3a24ad1d3d9f2b6d",
+      "src/kernel.rt": "ff4f1c30afc02faaca16087c50a2f96e8ea588ebfb917e58c83d777714e084ef",
+      "src/laws.rt": "c41027b90d6030ab0da727bc199a39fe80a7cad890e58676e0ca5800d146b0a4",
+      "src/lib.rt": "c3a447118d21e7adfaf45b80ab9c0bbc6f75657c0155fe763e2ed2b017487c34"
+    }
+  },
+  "requireCore": true,
+  "readBack": {
+    "functions": 26,
+    "equations": 43,
+    "confirmed": 43,
+    "unread": [],
+    "outside": [],
+    "checkedBy": {
+      "String_append": "core",
+      "document": "core",
+      "count_lines": "core",
+      "advance": "core",
+      "complete": "core",
+      "start_timer": "core",
+      "coverage": "core",
+      "includes": "core",
+      "can_confirm": "core",
+      "space": "core",
+      "allowed": "core",
+      "Char_is_eq": "core",
+      "String_eq": "core",
+      "same_receipt": "core",
+      "writer_slot": "core",
+      "clock_ok": "core",
+      "available": "core",
+      "remains": "core",
+      "cancel_all": "core",
+      "any_live": "core",
+      "stream_slot": "core",
+      "trusted": "core",
+      "warn_signers": "core",
+      "sync_signers": "core",
+      "phone_ready": "core",
+      "is_answer": "core"
+    },
+    "laws": 16,
+    "lawsCheckedBy": {
+      "full_text": "core",
+      "edge": "core",
+      "gap": "core",
+      "stale": "core",
+      "unique": "core",
+      "withdraw": "core",
+      "separate": "core",
+      "desktop": "core",
+      "owner": "core",
+      "signer": "core",
+      "no_input": "core",
+      "stale_key": "core",
+      "private_endpoint": "core",
+      "choice": "core",
+      "clock": "core",
+      "pause": "core"
+    },
+    "fallback": [],
+    "expanded": []
+  },
+  "sourceProof": {
+    "status": "unproved-allowed",
+    "laws": "MutantLaws.bend",
+    "proof": null,
+    "allowUnprovedLaws": true
+  },
+  "omittedGenerics": [],
+  "antt": {
+    "spec": {
+      "ok": true,
+      "declarations": 48,
+      "verdict": "accepted"
+    },
+    "source": {
+      "kernel": "kernel.bend",
+      "laws": "MutantLaws.bend",
+      "checkedSpec": true,
+      "checkedLaws": true,
+      "summary": "compared specs/Lib.antt and law statements against kernel.bend and MutantLaws.bend as written by bend2rattle."
+    },
+    "trust": {
+      "nativeExtensions": [
+        "nat"
+      ],
+      "nativeUsed": [
+        "Prim.Native.Nat.compare",
+        "Prim.Native.Nat.ℕ",
+        "Prim.Native.Nat.◌%◌",
+        "Prim.Native.Nat.◌*◌",
+        "Prim.Native.Nat.◌+◌",
+        "Prim.Native.Nat.◌-◌"
+      ],
+      "cacheUsed": false,
+      "axioms": [],
+      "holes": 0
+    },
+    "laws": [
+      {
+        "name": "full_text",
+        "declName": "law-full_text",
+        "status": "proved"
+      },
+      {
+        "name": "edge",
+        "declName": "law-edge",
+        "status": "proved"
+      },
+      {
+        "name": "gap",
+        "declName": "law-gap",
+        "status": "proved"
+      },
+      {
+        "name": "stale",
+        "declName": "law-stale",
+        "status": "proved"
+      },
+      {
+        "name": "unique",
+        "declName": "law-unique",
+        "status": "proved"
+      },
+      {
+        "name": "withdraw",
+        "declName": "law-withdraw",
+        "status": "proved"
+      },
+      {
+        "name": "separate",
+        "declName": "law-separate",
+        "status": "proved"
+      },
+      {
+        "name": "desktop",
+        "declName": "law-desktop",
+        "status": "proved"
+      },
+      {
+        "name": "owner",
+        "declName": "law-owner",
+        "status": "proved"
+      },
+      {
+        "name": "signer",
+        "declName": "law-signer",
+        "status": "proved"
+      },
+      {
+        "name": "no_input",
+        "declName": "law-no_input",
+        "status": "proved"
+      },
+      {
+        "name": "stale_key",
+        "declName": "law-stale_key",
+        "status": "proved"
+      },
+      {
+        "name": "private_endpoint",
+        "declName": "law-private_endpoint",
+        "status": "proved"
+      },
+      {
+        "name": "choice",
+        "declName": "law-choice",
+        "status": "proved"
+      },
+      {
+        "name": "clock",
+        "declName": "law-clock",
+        "status": "proved"
+      },
+      {
+        "name": "pause",
+        "declName": "law-pause",
+        "status": "proved"
+      }
+    ],
+    "theorems": []
+  },
+  "coverage": [
+    {
+      "law": "full_text",
+      "declaration": "law-full_text",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "edge",
+      "declaration": "law-edge",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "gap",
+      "declaration": "law-gap",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "stale",
+      "declaration": "law-stale",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "unique",
+      "declaration": "law-unique",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "withdraw",
+      "declaration": "law-withdraw",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "separate",
+      "declaration": "law-separate",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "desktop",
+      "declaration": "law-desktop",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "owner",
+      "declaration": "law-owner",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "signer",
+      "declaration": "law-signer",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "no_input",
+      "declaration": "law-no_input",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "stale_key",
+      "declaration": "law-stale_key",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "private_endpoint",
+      "declaration": "law-private_endpoint",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "choice",
+      "declaration": "law-choice",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "clock",
+      "declaration": "law-clock",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "pause",
+      "declaration": "law-pause",
+      "readBack": "core",
+      "proof": "generated"
+    }
+  ],
+  "clients": [],
+  "clientsManifestSha256": null,
+  "mutations": {
+    "planSha256": "ac10cf3065435051b69df98605bc9bdf6fcdaa1a63a1b8373ec567474ea22c1e",
+    "results": [
+      {
+        "name": "unattended-timer",
+        "target": {
+          "kind": "law",
+          "law": "no_input"
+        },
+        "kernelSha256": "249d9dec1c5e44996137d5304f889ecc5a013a96e3e73890a47dadd727340ac5",
+        "specSha256": "80d5709d94c85c82c99f34eb1c6c1b77d08c38fcae303da715cf45ca5fa851fd",
+        "refuted": [
+          {
+            "name": "no_input",
+            "declName": "law-no_input",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.start_timer false true 1 1 true ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "stale-timer-key",
+        "target": {
+          "kind": "law",
+          "law": "stale_key"
+        },
+        "kernelSha256": "54b325c4d820ea41b1fb41510610ab735828e0064b4bac4352670f1a39fa545c",
+        "specSha256": "cdc2f66d9c6832acbd9bfb2cb15b5224f9c913e439545b9a4a1a44a141cfc672",
+        "refuted": [
+          {
+            "name": "stale_key",
+            "declName": "law-stale_key",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.start_timer true false 1 1 true ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "lose-context",
+        "target": {
+          "kind": "law",
+          "law": "full_text"
+        },
+        "kernelSha256": "2b4ec234e90a80e602cd379bc0326ba58825bebb9b8131e2367d3e279160b9a9",
+        "specSha256": "3a00d8cf8d694209f266707f4325854afd4ac5e2e49bf8a507ccb20e20fa2906",
+        "refuted": [
+          {
+            "name": "full_text",
+            "declName": "law-full_text",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.document specs.lit_abc specs.lit_def ≡ specs.lit_abcdef`"
+          }
+        ]
+      },
+      {
+        "name": "count-clipped",
+        "target": {
+          "kind": "law",
+          "law": "edge"
+        },
+        "kernelSha256": "39fd51a73e76cdc11ceb6a39644a3ef5c8d548ad175d97062370718736d7194f",
+        "specSha256": "1d077deaf7c8a7005ff667968e3899e10e39ae72710e55b0f505951272f0b499",
+        "refuted": [
+          {
+            "name": "edge",
+            "declName": "law-edge",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.complete 12 12 false ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "skip-window",
+        "target": {
+          "kind": "law",
+          "law": "gap"
+        },
+        "kernelSha256": "1976dc4fd47d4d0d3b5f54b40e4bd0faac23dd1bdbf671ff5b29a6935f79b5c5",
+        "specSha256": "368fec5239daf3519fa6313cea7d22e8e845615621395579f57eb32a44dc863c",
+        "refuted": [
+          {
+            "name": "gap",
+            "declName": "law-gap",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.advance 1 3 5 ≡ 1`"
+          }
+        ]
+      },
+      {
+        "name": "early-confirm",
+        "target": {
+          "kind": "law",
+          "law": "stale"
+        },
+        "kernelSha256": "a89ebd16fb99a90b4aaa7182afaf697e92390071063827901aa463d8d5ceb06f",
+        "specSha256": "663a2be103366ffe782e5d34bc3ec44da451486cd5064e05f9aa21aeab61a7d6",
+        "refuted": [
+          {
+            "name": "stale",
+            "declName": "law-stale",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.complete 5 1 true ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "duplicate-target",
+        "target": {
+          "kind": "law",
+          "law": "unique"
+        },
+        "kernelSha256": "477b21593f10ebeb1df18949e1937d2d32df01f91add58a8f8baafd6a95f1f36",
+        "specSha256": "5bca31801fe876bba6908ca968457ba0a857c9dfd49e89af89122b7d2158bd8a",
+        "refuted": [
+          {
+            "name": "unique",
+            "declName": "law-unique",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.available true true ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "retain-copy",
+        "target": {
+          "kind": "law",
+          "law": "withdraw"
+        },
+        "kernelSha256": "cab554c27087c1eaaed88d19f4f18316e2d4780067719b8367984b15aa88ca35",
+        "specSha256": "c7b2fb4d66d6caf7e768837a9796653b685377f7083d6712f81698f867591231",
+        "refuted": [
+          {
+            "name": "withdraw",
+            "declName": "law-withdraw",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.any_live (specs.cancel_all (specs.ConBool true (specs.ConBool true specs.NilBool))) ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "merge-id-spaces",
+        "target": {
+          "kind": "law",
+          "law": "separate"
+        },
+        "kernelSha256": "ec05838a3ea903068198245d039526a90bc992011ad60848d081221210e5d31d",
+        "specSha256": "1e58b6435da56e3663eb3e2300599b65630d10270383c32f1347718aadb3fb3c",
+        "refuted": [
+          {
+            "name": "separate",
+            "declName": "law-separate",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.allowed (specs.space specs.lit_id true) ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "pool-devices",
+        "target": {
+          "kind": "law",
+          "law": "desktop"
+        },
+        "kernelSha256": "596bcd62bb3becf0a16625b7106e7a62a91fed8e7374a86042476f89b55da88f",
+        "specSha256": "f0b6f73c7e19de464529e083eb8eccd3faab67799cce599689d18ee44bbf0a73",
+        "refuted": [
+          {
+            "name": "desktop",
+            "declName": "law-desktop",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.stream_slot false 1 12 0 ≡ true`"
+          }
+        ]
+      },
+      {
+        "name": "omit-owner",
+        "target": {
+          "kind": "law",
+          "law": "owner"
+        },
+        "kernelSha256": "c36910e057aa8908caea19fe657e554f59e3872dabea2ff570f069692af65ced",
+        "specSha256": "16a33fe88f8fbb4befb5aad3b0e40bed97f4d05699017d5eee25259623d8a71e",
+        "refuted": [
+          {
+            "name": "owner",
+            "declName": "law-owner",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.trusted false false false ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "miss-change",
+        "target": {
+          "kind": "law",
+          "law": "signer"
+        },
+        "kernelSha256": "2f1942f34230dc10f143e2c6cfe1ef9db5d24fe719f5513b6c21bc3e26da230b",
+        "specSha256": "56f045901ae446db9cbcdf9365a7b86bbc315f0a43a8f0424e875d0218b771d6",
+        "refuted": [
+          {
+            "name": "signer",
+            "declName": "law-signer",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.sync_signers specs.lit_first specs.lit_second ≡ true`"
+          }
+        ]
+      },
+      {
+        "name": "legacy-allowed",
+        "target": {
+          "kind": "law",
+          "law": "private_endpoint"
+        },
+        "kernelSha256": "685abbfe0ce58a13f9dfffc3fd87b3efa29b6468871af08ff3e81baca0465b65",
+        "specSha256": "27dc5b8e8395ba7193f45a9dab354f4d1a589cd07fbb5ca379a50979f41b0b21",
+        "refuted": [
+          {
+            "name": "private_endpoint",
+            "declName": "law-private_endpoint",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.phone_ready true true ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "reply-only",
+        "target": {
+          "kind": "law",
+          "law": "choice"
+        },
+        "kernelSha256": "603e46af2cb9731c98954d6a76d659577de8ffacfde4c19eaa423ad9cc4a7bb8",
+        "specSha256": "818a0386cc57dd0ac621755250669412e9cc2c7f9d5815cae3cb714b66b2efaf",
+        "refuted": [
+          {
+            "name": "choice",
+            "declName": "law-choice",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.is_answer true false false ≡ true`"
+          }
+        ]
+      },
+      {
+        "name": "ignore-rollback",
+        "target": {
+          "kind": "law",
+          "law": "clock"
+        },
+        "kernelSha256": "3bab5653aecfd1db5d71451f2f732276694e314eda2d6a54315b421dfc2240c9",
+        "specSha256": "95b2c6bb6e6089e037f3a29c011e6c7bd8f04b3c17753ec26671bb9dfd15c4c7",
+        "refuted": [
+          {
+            "name": "clock",
+            "declName": "law-clock",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.clock_ok 100 99 1 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "count-sleep",
+        "target": {
+          "kind": "law",
+          "law": "pause"
+        },
+        "kernelSha256": "dfd34144f72f5795f75562d5929ee2bf18a51423ab64c9cb9d871e9e01f01220",
+        "specSha256": "bb061523457a2a5585ec0020fd9ccc05c4164fdacdbd5abe8b88ce246181266f",
+        "refuted": [
+          {
+            "name": "pause",
+            "declName": "law-pause",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.clock_ok 100 4100 4000 ≡ false`"
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": null,
+  "wasm": {
+    "binary": "not-requested"
+  },
+  "rattle": "not-run",
+  "binaryEquivalence": "not-proved"
+}

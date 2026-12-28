@@ -100,10 +100,13 @@ def follow_read_only(input: Role.Input) -> {Role.writes_ledger(Role.effect(Role.
     case Role.PollFiles{}: {==}
     case Role.KeyAction{AC.ActNone{_}}: {==}
     case Role.KeyAction{AC.ActQuit{}}: {==}
+    case Role.KeyAction{AC.ActOpen{_, _}}: {==}
     case Role.KeyAction{AC.ActSeen{_, _}}: {==}
     case Role.KeyAction{AC.ActApprove{_, _, _}}: {==}
     case Role.KeyAction{AC.ActDecline{_, _, _}}: {==}
     case Role.KeyAction{AC.ActDismiss{_, _}}: {==}
+    case Role.KeyAction{AC.ActCancelHold{_, _}}: {==}
+    case Role.KeyAction{AC.ActStop{_}}: {==}
 
 def complete_lines(+home: +List<String>, n: Nat, +acc: F.FoldAcc) ->
   {F.fold_lines(List.drop(&2, String, home, n), F.fold_lines(List.take(&2, String, home, n), acc)) == F.fold_lines(home, acc) : F.FoldAcc}:

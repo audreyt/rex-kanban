@@ -1,0 +1,44 @@
+{
+  "format": "b2r-clients-v1",
+  "modules": [
+    {
+      "file": "history.antt",
+      "theorems": [
+        "len_prune_le",
+        "len_trim_le",
+        "len_remove_le",
+        "len_mint_entries_le",
+        "len_mint_pool_le",
+        "pool_bounded_go",
+        "pool_size_bounded",
+        "all_below_mono",
+        "all_below_prune",
+        "all_below_trim",
+        "all_below_remove",
+        "all_below_mint_entries",
+        "mint_pool_valid",
+        "mint_pool_next_lt",
+        "lookup_prune_unissued",
+        "lookup_trim_unissued",
+        "lookup_remove_unissued",
+        "lookup_remove_self",
+        "lookup_mint_entries_unissued",
+        "mint_pool_keeps_unissued",
+        "below_means_unissued",
+        "live_implies_below_case",
+        "live_implies_below",
+        "forgotten_stays_absent",
+        "accepted_implies_below_case",
+        "accepted_implies_below",
+        "one_use",
+        "restart_denies_old_live",
+        "stranger_pool_isolated"
+      ]
+    }
+  ],
+  "bindings": [
+    { "file": "history.antt", "theorem": "pool_size_bounded", "law": "pool_size_bounded" },
+    { "file": "history.antt", "theorem": "forgotten_stays_absent", "law": "forgotten_stays_absent" },
+    { "file": "history.antt", "theorem": "stranger_pool_isolated", "law": "stranger_pool_isolated" }
+  ]
+}

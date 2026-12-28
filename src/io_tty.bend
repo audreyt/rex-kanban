@@ -2,35 +2,7 @@
 import Base
 import ./osc.bend as OS
 import ./io_sys.bend as IS
-
-# Thin /dev/tty raw-mode, terminal size, and single-byte reader thread helpers.
-
-# stty reads its controlling device on stdin on both BSD and GNU systems.
-# The shell program is constant; the saved setting is a literal argv element.
-def stty(args: List<String>) -> IO(String):
-  do IO<String>:
-    r : Result<&1, &1, U32 & String, U32 & (String & String)> <-
-      Process.run("sh", Con{"-c", Con{"exec stty \"$@\" </dev/tty", Con{"kanban-stty", args}}}, "", 1024, 2000)
-    return IS.proc_stdout_or(r, "")
-
-def stty_get() -> IO(String):
-  stty(Con{"-g", Nil{}})
-
-def stty_raw() -> IO(Unit):
-  do IO<Unit>:
-    String <- stty(Con{"raw", Con{"-echo", Nil{}}})
-    return Unit{}
-
-def stty_restore_if(empty: Bool, saved: String) -> IO(Unit):
-  match empty:
-    case True{}: IO.pure(Unit, Unit{})
-    case False{}:
-      do IO<Unit>:
-        String <- stty(Con{saved, Nil{}})
-        return Unit{}
-
-def stty_restore(+saved: String) -> IO(Unit):
-  stty_restore_if(String.is_empty(saved), saved)
+import ./native.bend as N
 
 def clamp_min(+v: Nat, +lo: Nat) -> Nat:
   Bool.pick(Nat, Nat.is_lt(v, lo), lo, v)
@@ -38,15 +10,15 @@ def clamp_min(+v: Nat, +lo: Nat) -> Nat:
 type TermSize is Data:
   TSize{cols: Nat, rows: Nat}
 
-def parse_size(+out: String) -> TermSize:
-  r = clamp_min(IS.parse_nat_or(IS.first_tok(out), 24n), 4n)
-  c = clamp_min(IS.parse_nat_or(IS.first_tok(IS.drop_tok(out)), 80n), 16n)
+def unpack_size(+packed: U32) -> TermSize:
+  c = U32.to_nat(U32.div(packed, 65536))
+  r = U32.to_nat(U32.mod(packed, 65536))
   TSize{c, r}
 
 def term_size() -> IO(TermSize):
   do IO<TermSize>:
-    out : String <- stty(Con{"size", Nil{}})
-    return parse_size(out)
+    r : Result<&1, &1, U32 & String, U32> <- N.tty_size_packed()
+    return unpack_size(IS.res_u32_or(r, 0))
 
 def initial_size(tty: Bool) -> IO(TermSize):
   match tty:
@@ -94,25 +66,33 @@ def spawn_tty_opened(r: Result<&1, &1, U32 & String, File>, ch: Chan(U32)) -> IO
         IO.spawn(Unit, tty_reader(100000000n, f, ch))
         return True{}
 
+def spawn_tty_if(is_tty: Bool, ch: Chan(U32)) -> IO(Bool):
+  match is_tty:
+    case False{}: IO.pure(Bool, False{})
+    case True{}:
+      do IO<Bool>:
+        r : Result<&1, &1, U32 & String, File> <- File.open("/dev/tty", "r")
+        spawn_tty_opened(r, ch)
+
 def spawn_tty_reader(ch: Chan(U32)) -> IO(Bool):
   do IO<Bool>:
-    r : Result<&1, &1, U32 & String, File> <- File.open("/dev/tty", "r")
-    spawn_tty_opened(r, ch)
+    st : Result<&1, &1, U32 & String, U32> <- N.stdout_is_tty()
+    spawn_tty_if(U32.is_eq(IS.res_u32_or(st, 0), 1), ch)
 
 def enter_tty_if(has_tty: Bool) -> IO(String):
   match has_tty:
     case False{}: IO.pure(String, "")
     case True{}:
       do IO<String>:
-        saved : String <- stty_get()
-        stty_raw()
+        Result<&1, &1, U32 & String, U32> <- N.tty_raw(1)
         IS.emit_out(OS.tui_enter())
-        return saved
+        return "raw"
 
-def leave_tty_if(has_tty: Bool, saved: String) -> IO(Unit):
+def leave_tty_if(has_tty: Bool, _saved: String) -> IO(Unit):
   match has_tty:
     case False{}: IO.pure(Unit, Unit{})
     case True{}:
       do IO<Unit>:
         IS.emit_out(OS.tui_leave())
-        stty_restore(saved)
+        Result<&1, &1, U32 & String, U32> <- N.tty_raw(0)
+        return Unit{}

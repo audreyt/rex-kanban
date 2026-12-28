@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: CC0-1.0
 import Base
 import ../core/kernel.bend as K
+import ../rules/channel/kernel.bend as Ch
 import ./codec.bend as C
 import ./codec_parse.bend as CP
 import ./model.bend as M
@@ -29,6 +30,12 @@ def un_some(dflt: C.LedgerEvent, m: Maybe<&2, C.LedgerEvent>) -> C.LedgerEvent:
 def some_inj(+a: C.LedgerEvent, +b: C.LedgerEvent, e: {Some{a} == Some{b} : Maybe<&2, C.LedgerEvent>}) -> {a == b : C.LedgerEvent}:
   Equal.cong(Maybe<&2, C.LedgerEvent>, C.LedgerEvent, m => un_some(a, m), Some{a}, Some{b}, e)
 
+def admit_ts_ans(b: Bool, +now: Nat, eid: String, q: Nat, sl: Nat, ch: String, sg: Bool, +ev: C.LedgerEvent,
+  h: {Bool.pick(Maybe<&2, C.LedgerEvent>, Bool.not(Ch.admits(Ch.ChAgent{}, Bool.pick(Ch.EventKind, b, Ch.EkAnswerYes{}, Ch.EkAnswerNo{}))), None{}, Some{C.EvAnswer{now, eid, q, sl, ch, sg}}) == Some{ev} : Maybe<&2, C.LedgerEvent>}) -> {IG.ev_ts(ev) == now : Nat}:
+  match b h:
+    case True{} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
+    case False{} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
+
 def admit_ts_m(+now: Nat, mev: Maybe<&2, C.LedgerEvent>, +ev: C.LedgerEvent,
   ok: {IG.admit_parsed(now, mev) == Some{ev} : Maybe<&2, C.LedgerEvent>}) -> {IG.ev_ts(ev) == now : Nat}:
   match mev ok:
@@ -36,7 +43,10 @@ def admit_ts_m(+now: Nat, mev: Maybe<&2, C.LedgerEvent>, +ev: C.LedgerEvent,
     case Some{ev0} h:
       match ev0 h:
         case C.EvSetup{_, _, _} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
-        case C.EvAnswer{_, _, _, _, _, True{}} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
+        case C.EvBoardId{_, _, _} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
+        case C.EvOwnerNote{_, _, _, _, _, _, _} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
+        case C.EvAnswer{_, eid, q, sl, +ch, +sg} h0:
+          admit_ts_ans(Bool.or(sg, String.eq(ch, "yes")), now, eid, q, sl, ch, sg, ev, h0)
         case C.EvRenew{_, _, _} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
         case C.EvResume{_, _} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
         case C.EvClockReset{_, _, _} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
@@ -47,16 +57,15 @@ def admit_ts_m(+now: Nat, mev: Maybe<&2, C.LedgerEvent>, +ev: C.LedgerEvent,
           Equal.sym(Nat, now, IG.ev_ts(ev), Equal.cong(C.LedgerEvent, Nat, IG.ev_ts, C.EvAsk{now, eid, jk, kd, ti, bd, dt, rc, wh, mw, cs}, ev, some_inj(C.EvAsk{now, eid, jk, kd, ti, bd, dt, rc, wh, mw, cs}, ev, h0)))
         case C.EvReplace{_, eid, oq, kd, ti, bd, dt, rc, wh, mw, cs} h0:
           Equal.sym(Nat, now, IG.ev_ts(ev), Equal.cong(C.LedgerEvent, Nat, IG.ev_ts, C.EvReplace{now, eid, oq, kd, ti, bd, dt, rc, wh, mw, cs}, ev, some_inj(C.EvReplace{now, eid, oq, kd, ti, bd, dt, rc, wh, mw, cs}, ev, h0)))
-        case C.EvAnswer{_, eid, q, sl, ch, False{}} h0:
-          Equal.sym(Nat, now, IG.ev_ts(ev), Equal.cong(C.LedgerEvent, Nat, IG.ev_ts, C.EvAnswer{now, eid, q, sl, ch, False{}}, ev, some_inj(C.EvAnswer{now, eid, q, sl, ch, False{}}, ev, h0)))
-        case C.EvDismiss{_, eid, q} h0:
-          Equal.sym(Nat, now, IG.ev_ts(ev), Equal.cong(C.LedgerEvent, Nat, IG.ev_ts, C.EvDismiss{now, eid, q}, ev, some_inj(C.EvDismiss{now, eid, q}, ev, h0)))
-        case C.EvWithdraw{_, eid, q, r} h0:
-          Equal.sym(Nat, now, IG.ev_ts(ev), Equal.cong(C.LedgerEvent, Nat, IG.ev_ts, C.EvWithdraw{now, eid, q, r}, ev, some_inj(C.EvWithdraw{now, eid, q, r}, ev, h0)))
-        case C.EvSeen{_, eid, jk} h0:
-          Equal.sym(Nat, now, IG.ev_ts(ev), Equal.cong(C.LedgerEvent, Nat, IG.ev_ts, C.EvSeen{now, eid, jk}, ev, some_inj(C.EvSeen{now, eid, jk}, ev, h0)))
-        case C.EvStop{_, eid} h0:
-          Equal.sym(Nat, now, IG.ev_ts(ev), Equal.cong(C.LedgerEvent, Nat, IG.ev_ts, C.EvStop{now, eid}, ev, some_inj(C.EvStop{now, eid}, ev, h0)))
+        case C.EvDismiss{_, _, _} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
+        case C.EvWithdraw{_, _, _, _} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
+        case C.EvSeen{_, _, _} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
+        case C.EvStop{_, _} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
+        case C.EvPolicy{_, _, _, _, _} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
+        case C.EvHoldStart{_, _, _, _, _, _, _, _, _} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
+        case C.EvHoldShown{_, _, _, _, _, _} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
+        case C.EvHoldCancel{_, _, _, _} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
+        case C.EvHoldCommit{_, _, _} bad: A.absurd({IG.ev_ts(ev) == now : Nat}, none_ne_some(ev, bad))
 
 def prove_inbox_kanban_time(now: Nat, line: String, ev: C.LedgerEvent,
   ok: {IG.admit_inbox(now, line) == Some{ev} : Maybe<&2, C.LedgerEvent>}) -> {IG.ev_ts(ev) == now : Nat}:
@@ -66,11 +75,12 @@ def admit_stamp_eq(now: Nat, ev: C.LedgerEvent, t1: Nat, t2: Nat) ->
   {IG.admit_parsed(now, Some{IG.stamp_ev(t1, ev)}) == IG.admit_parsed(now, Some{IG.stamp_ev(t2, ev)}) : Maybe<&2, C.LedgerEvent>}:
   match ev:
     case C.EvSetup{_, _, _}: {==}
+    case C.EvBoardId{_, _, _}: {==}
+    case C.EvOwnerNote{_, _, _, _, _, _, _}: {==}
     case C.EvJob{_, _, _, _, _, _, _, _}: {==}
     case C.EvAsk{_, _, _, _, _, _, _, _, _, _, _}: {==}
     case C.EvReplace{_, _, _, _, _, _, _, _, _, _, _}: {==}
-    case C.EvAnswer{_, _, _, _, _, True{}}: {==}
-    case C.EvAnswer{_, _, _, _, _, False{}}: {==}
+    case C.EvAnswer{_, _, _, _, _, _}: {==}
     case C.EvDismiss{_, _, _}: {==}
     case C.EvWithdraw{_, _, _, _}: {==}
     case C.EvSeen{_, _, _}: {==}
@@ -79,6 +89,11 @@ def admit_stamp_eq(now: Nat, ev: C.LedgerEvent, t1: Nat, t2: Nat) ->
     case C.EvRenew{_, _, _}: {==}
     case C.EvClockReset{_, _, _}: {==}
     case C.EvReject{_, _, _}: {==}
+    case C.EvPolicy{_, _, _, _, _}: {==}
+    case C.EvHoldStart{_, _, _, _, _, _, _, _, _}: {==}
+    case C.EvHoldShown{_, _, _, _, _, _}: {==}
+    case C.EvHoldCancel{_, _, _, _}: {==}
+    case C.EvHoldCommit{_, _, _}: {==}
 
 def prove_inbox_ignores_ts(+now: Nat, +ev: C.LedgerEvent, +t1: Nat, +t2: Nat) ->
   {IG.admit_inbox(now, C.format_line(IG.stamp_ev(t1, ev))) == IG.admit_inbox(now, C.format_line(IG.stamp_ev(t2, ev))) : Maybe<&2, C.LedgerEvent>}:

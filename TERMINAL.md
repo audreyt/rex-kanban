@@ -1,6 +1,9 @@
 # rex-kanban in 38 columns
 
-These are text captures from a private test server running a synthetic board.
+These are earlier text captures from a private test server running a synthetic board.
+They illustrate navigation, not the current approval screen. The writer now
+frames the signed text between `[BEGIN]` and `[END]`, marks continuations
+with `>`, and requires **H** after full display to start a web hold.
 The same cards appear in English and Traditional Chinese; switching languages
 does not rewrite what a script posted. Only color and trailing spaces are removed.
 

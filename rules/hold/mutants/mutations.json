@@ -1,0 +1,107 @@
+{
+  "format": "b2r-mutations-v1",
+  "mutations": [
+    {
+      "name": "skip-due-when-waiting",
+      "find": "case True{}: is_effective(commit(HShown{s,d},now))",
+      "replace": "case True{}: False{}",
+      "expect": { "law": "waiting_does_not_block_m" }
+    },
+    {
+      "name": "early-when-waiting",
+      "find": "case True{}: is_effective(commit(HShown{s,d},now))",
+      "replace": "case True{}: True{}",
+      "expect": { "law": "waiting_does_not_hurry_m" }
+    },
+    {
+      "name": "passkey-cli-direct",
+      "find": "case _ FmtCli{} KeyPasskey{} _: DispRefuse{}",
+      "replace": "case _ FmtCli{} KeyPasskey{} _: DispDirect{}",
+      "expect": { "law": "passkey_cli_refused_m" }
+    },
+    {
+      "name": "passkey-without-nonce-hold",
+      "find": "case _ FmtWeb{} _ False{}: DispRefuse{}",
+      "replace": "case _ FmtWeb{} _ False{}: DispHold{}",
+      "expect": { "law": "passkey_no_nonce_m" }
+    },
+    {
+      "name": "passkey-web-skip-hold",
+      "find": "case _ FmtWeb{} _ True{}: DispHold{}",
+      "replace": "case _ FmtWeb{} _ True{}: DispDirect{}",
+      "expect": { "law": "passkey_web_yes_holds_m" }
+    },
+    {
+      "name": "passkey-renew-skip-hold",
+      "find": "case OpNo{} FmtWeb{} _ True{}: DispDirect{}",
+      "replace": "case OpNo{} FmtWeb{} _ True{}: DispDirect{}\n    case OpRenew{} FmtWeb{} _ True{}: DispDirect{}",
+      "expect": { "law": "passkey_web_renew_holds_m" }
+    },
+    {
+      "name": "drop-min-delay-floor",
+      "find": "Bool.pick(Nat, Nat.is_lt(requested, min_hold_ms()), min_hold_ms(), requested)",
+      "replace": "requested",
+      "expect": { "law": "min_delay_m" }
+    },
+    {
+      "name": "show-without-tty",
+      "find": "Bool.and(tty, Bool.and(Nat.is_lt(0n, total), Nat.is_le(total, bottom)))",
+      "replace": "Bool.and(Nat.is_lt(0n, total), Nat.is_le(total, bottom))",
+      "expect": { "law": "no_tty_shown_m" }
+    },
+    {
+      "name": "show-clipped-text",
+      "find": "Nat.is_le(total, bottom)",
+      "replace": "True{}",
+      "expect": { "law": "clipped_shown_m" }
+    },
+    {
+      "name": "receive-immediate-effective",
+      "find": "case HNone{}: HPending{now, effective_delay(delay)}",
+      "replace": "case HNone{}: HEffective{0n, effective_delay(delay), now}",
+      "expect": { "law": "receive_not_effective_m" }
+    },
+    {
+      "name": "commit-without-show",
+      "find": "case HShown{+s, +d}: commit_if(Bool.and(Nat.is_le(min_hold_ms(), d), elapsed_ok(now, s, d)), s, d, now)",
+      "replace": "case HPending{r, d}: HEffective{r, d, now}\n    case HShown{+s, +d}: commit_if(Bool.and(Nat.is_le(min_hold_ms(), d), elapsed_ok(now, s, d)), s, d, now)",
+      "expect": { "law": "commit_unshown_m" }
+    },
+    {
+      "name": "commit-before-delay",
+      "find": "Nat.is_le(delay, Nat.sub(now, shown_at))",
+      "replace": "True{}",
+      "expect": { "law": "commit_early_m" }
+    },
+    {
+      "name": "commit-clock-rollback",
+      "find": "Nat.is_le(shown_at, now)",
+      "replace": "True{}",
+      "expect": { "law": "commit_rollback_m" }
+    },
+    {
+      "name": "commit-ignore-min-delay",
+      "find": "Bool.and(Nat.is_le(min_hold_ms(), d), elapsed_ok(now, s, d))",
+      "replace": "elapsed_ok(now, s, d)",
+      "expect": { "law": "commit_below_min_m" }
+    },
+    {
+      "name": "reopen-withdrawn",
+      "find": "case HNone{}: HPending{now, effective_delay(delay)}\n    case other: other",
+      "replace": "case HNone{}: HPending{now, effective_delay(delay)}\n    case HWithdrawn{}: HPending{now, effective_delay(delay)}\n    case other: other",
+      "expect": { "law": "reopen_withdrawn_m" }
+    },
+    {
+      "name": "ignore-withdraw-shown",
+      "find": "case HShown{_, _}: HWithdrawn{}\n    case other: other\n\ndef restart",
+      "replace": "case HShown{s, d}: HShown{s, d}\n    case other: other\n\ndef restart",
+      "expect": { "law": "withdraw_shown_m" }
+    },
+    {
+      "name": "survive-restart-shown",
+      "find": "def restart(st: HoldState) -> HoldState:\n  match st:\n    case HPending{_, _}: HWithdrawn{}\n    case HShown{_, _}: HWithdrawn{}",
+      "replace": "def restart(st: HoldState) -> HoldState:\n  match st:\n    case HPending{_, _}: HWithdrawn{}\n    case HShown{s, d}: HShown{s, d}",
+      "expect": { "law": "restart_shown_m" }
+    }
+  ]
+}

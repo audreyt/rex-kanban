@@ -1,0 +1,24 @@
+-- SPDX-License-Identifier: CC0-1.0
+from specs use Windows, End, Draw, ListText, b2r_in_ListText, advance, coverage,
+    includes, count_lines, can_confirm, complete
+from Prim.Native.Nat use ℕ
+from native.Bool use leb, ltb
+from std.Path use ◌≡◌
+from std.Bool use Bool, true, false
+
+pub missed : (xs : Windows) (i seen : ℕ) → leb seen i ≡ true →
+    includes xs i ≡ false → leb (coverage xs seen) i ≡ true
+unfolding includes coverage advance
+missed End i seen prior absent = grind
+missed (Draw top bottom rest) i seen prior absent =
+  let step : leb (advance seen top bottom) i ≡ true = grind in
+  let tail : includes rest i ≡ false = grind in
+  missed rest i (advance seen top bottom) step tail
+
+pub complete_requires_draw : (xs : Windows) (seen i : ℕ) (rows : ListText) (fits : Bool) →
+    b2r_in_ListText rows ≡ true → leb seen i ≡ true →
+    ltb i (count_lines rows) ≡ true → includes xs i ≡ false →
+    can_confirm xs seen rows fits ≡ false
+unfolding can_confirm complete
+complete_requires_draw xs seen i rows fits valid prior inside absent =
+  grind (missed xs i seen prior absent)

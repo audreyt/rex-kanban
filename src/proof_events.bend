@@ -141,6 +141,38 @@ def prove_codec_roundtrip(ev: C.LedgerEvent) -> {CP.parse_line(C.format_line(ev)
       e2 = bind_nat_f(sun, ".", s0 => r => C.fin_ev(r, C.EvSetup{ts, eid, s0}))
       Equal.trans(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(C.EvSetup{ts, eid, sun})),
         CP.parse_setup(ts, eid, C.f_nat(sun, ".")), Some{C.EvSetup{ts, eid, sun}}, e1, e2)
+    case C.EvBoardId{+ts, +eid, +bid}:
+      e1 = parse_f_head("board", ts, eid, C.f_str(bid, "."), {==})
+      e2 = bind_str_f(bid, ".", b0 => r => C.fin_ev(r, C.EvBoardId{ts, eid, b0}))
+      Equal.trans(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(C.EvBoardId{ts, eid, bid})),
+        CP.parse_board_id(ts, eid, C.f_str(bid, ".")), Some{C.EvBoardId{ts, eid, bid}}, e1, e2)
+    case C.EvOwnerNote{+ts, +eid, +k, +ti, +par, +src, +bd}:
+      +b = C.f_str(k, C.f_str(ti, C.f_str(par, C.f_str(src, C.f_str(bd, ".")))))
+      +r1 = C.f_str(ti, C.f_str(par, C.f_str(src, C.f_str(bd, "."))))
+      +r2 = C.f_str(par, C.f_str(src, C.f_str(bd, ".")))
+      +r3 = C.f_str(src, C.f_str(bd, "."))
+      +r4 = C.f_str(bd, ".")
+      %Equal.sym(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(C.EvOwnerNote{ts, eid, k, ti, par, src, bd})),
+        CP.parse_owner_note(ts, eid, b), parse_f_head("note", ts, eid, b, {==})) :
+        {_ == Some{C.EvOwnerNote{ts, eid, k, ti, par, src, bd}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, String>, C.pull_str(b), C.POk{k, r1}, PN.pull_f_str(k, r1)) :
+        {CP.bind_str(_, k0 => s1 => CP.bind_str(C.pull_str(s1), ti0 => s2 => CP.bind_str(C.pull_str(s2), par0 => s3 =>
+          CP.bind_str(C.pull_str(s3), src0 => s4 => CP.bind_str(C.pull_str(s4), bd0 => r =>
+            C.fin_ev(r, C.EvOwnerNote{ts, eid, k0, ti0, par0, src0, bd0})))))) == Some{C.EvOwnerNote{ts, eid, k, ti, par, src, bd}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, String>, C.pull_str(r1), C.POk{ti, r2}, PN.pull_f_str(ti, r2)) :
+        {CP.bind_str(_, ti0 => s2 => CP.bind_str(C.pull_str(s2), par0 => s3 =>
+          CP.bind_str(C.pull_str(s3), src0 => s4 => CP.bind_str(C.pull_str(s4), bd0 => r =>
+            C.fin_ev(r, C.EvOwnerNote{ts, eid, k, ti0, par0, src0, bd0}))))) == Some{C.EvOwnerNote{ts, eid, k, ti, par, src, bd}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, String>, C.pull_str(r2), C.POk{par, r3}, PN.pull_f_str(par, r3)) :
+        {CP.bind_str(_, par0 => s3 => CP.bind_str(C.pull_str(s3), src0 => s4 =>
+          CP.bind_str(C.pull_str(s4), bd0 => r =>
+            C.fin_ev(r, C.EvOwnerNote{ts, eid, k, ti, par0, src0, bd0})))) == Some{C.EvOwnerNote{ts, eid, k, ti, par, src, bd}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, String>, C.pull_str(r3), C.POk{src, r4}, PN.pull_f_str(src, r4)) :
+        {CP.bind_str(_, src0 => s4 => CP.bind_str(C.pull_str(s4), bd0 => r =>
+            C.fin_ev(r, C.EvOwnerNote{ts, eid, k, ti, par, src0, bd0}))) == Some{C.EvOwnerNote{ts, eid, k, ti, par, src, bd}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, String>, C.pull_str(r4), C.POk{bd, "."}, PN.pull_f_str(bd, ".")) :
+        {CP.bind_str(_, bd0 => r => C.fin_ev(r, C.EvOwnerNote{ts, eid, k, ti, par, src, bd0})) == Some{C.EvOwnerNote{ts, eid, k, ti, par, src, bd}} : Maybe<&2, C.LedgerEvent>}
+      {==}
     case C.EvJob{+ts, +eid, +k, +nm, +st, +ask, +rep, +nxt}:
       +b = C.f_str(k, C.f_str(nm, C.f_str(st, C.f_str(ask, C.f_str(rep, C.f_str(nxt, "."))))))
       Equal.trans(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(C.EvJob{ts, eid, k, nm, st, ask, rep, nxt})),
@@ -243,3 +275,73 @@ def prove_codec_roundtrip(ev: C.LedgerEvent) -> {CP.parse_line(C.format_line(ev)
         CP.parse_reject(ts, eid, C.f_str(rsn, ".")), Some{C.EvReject{ts, eid, rsn}},
         parse_f_head("reject", ts, eid, C.f_str(rsn, "."), {==}),
         bind_str_f(rsn, ".", r0 => r => C.fin_ev(r, C.EvReject{ts, eid, r0})))
+    case C.EvPolicy{+ts, +eid, +sc, +k, +lv}:
+      +b = C.f_str(sc, C.f_str(k, C.f_str(lv, ".")))
+      %Equal.sym(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(C.EvPolicy{ts, eid, sc, k, lv})),
+        CP.parse_policy(ts, eid, b), parse_f_head("policy", ts, eid, b, {==})) :
+        {_ == Some{C.EvPolicy{ts, eid, sc, k, lv}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, String>, C.pull_str(b), C.POk{sc, C.f_str(k, C.f_str(lv, "."))}, PN.pull_f_str(sc, C.f_str(k, C.f_str(lv, ".")))) :
+        {CP.bind_str(_, sc0 => s1 => CP.bind_str(C.pull_str(s1), k0 => s2 => CP.bind_str(C.pull_str(s2), lv0 => r => C.fin_ev(r, C.EvPolicy{ts, eid, sc0, k0, lv0})))) == Some{C.EvPolicy{ts, eid, sc, k, lv}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, String>, C.pull_str(C.f_str(k, C.f_str(lv, "."))), C.POk{k, C.f_str(lv, ".")}, PN.pull_f_str(k, C.f_str(lv, "."))) :
+        {CP.bind_str(_, k0 => s2 => CP.bind_str(C.pull_str(s2), lv0 => r => C.fin_ev(r, C.EvPolicy{ts, eid, sc, k0, lv0}))) == Some{C.EvPolicy{ts, eid, sc, k, lv}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, String>, C.pull_str(C.f_str(lv, ".")), C.POk{lv, "."}, PN.pull_f_str(lv, ".")) :
+        {CP.bind_str(_, lv0 => r => C.fin_ev(r, C.EvPolicy{ts, eid, sc, k, lv0})) == Some{C.EvPolicy{ts, eid, sc, k, lv}} : Maybe<&2, C.LedgerEvent>}
+      {==}
+    case C.EvHoldStart{+ts, +eid, +op, +q, +sl, +rev, +ctx, +dly, +txt}:
+      +r6 = C.f_str(txt, ".")
+      +r5 = C.f_nat(dly, r6)
+      +r4 = C.f_str(ctx, r5)
+      +r3 = C.f_nat(rev, r4)
+      +r2 = C.f_nat(sl, r3)
+      +r1 = C.f_nat(q, r2)
+      +b = C.f_str(op, r1)
+      %Equal.sym(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(C.EvHoldStart{ts, eid, op, q, sl, rev, ctx, dly, txt})),
+        CP.parse_hold_start(ts, eid, b), parse_f_head("hold_start", ts, eid, b, {==})) :
+        {_ == Some{C.EvHoldStart{ts, eid, op, q, sl, rev, ctx, dly, txt}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, String>, C.pull_str(b), C.POk{op, r1}, PN.pull_f_str(op, r1)) :
+        {CP.bind_str(_, op0 => s0 => CP.bind_nat(C.pull_nat(s0), q0 => s1 => CP.bind_nat(C.pull_nat(s1), sl0 => s2 => CP.bind_nat(C.pull_nat(s2), rev0 => s3 => CP.bind_str(C.pull_str(s3), ctx0 => s4 => CP.bind_nat(C.pull_nat(s4), dly0 => s5 => CP.bind_str(C.pull_str(s5), txt0 => r => C.fin_ev(r, C.EvHoldStart{ts, eid, op0, q0, sl0, rev0, ctx0, dly0, txt0})))))))) == Some{C.EvHoldStart{ts, eid, op, q, sl, rev, ctx, dly, txt}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, Nat>, C.pull_nat(r1), C.POk{q, r2}, PN.pull_f_nat(q, r2)) :
+        {CP.bind_nat(_, q0 => s1 => CP.bind_nat(C.pull_nat(s1), sl0 => s2 => CP.bind_nat(C.pull_nat(s2), rev0 => s3 => CP.bind_str(C.pull_str(s3), ctx0 => s4 => CP.bind_nat(C.pull_nat(s4), dly0 => s5 => CP.bind_str(C.pull_str(s5), txt0 => r => C.fin_ev(r, C.EvHoldStart{ts, eid, op, q0, sl0, rev0, ctx0, dly0, txt0}))))))) == Some{C.EvHoldStart{ts, eid, op, q, sl, rev, ctx, dly, txt}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, Nat>, C.pull_nat(r2), C.POk{sl, r3}, PN.pull_f_nat(sl, r3)) :
+        {CP.bind_nat(_, sl0 => s2 => CP.bind_nat(C.pull_nat(s2), rev0 => s3 => CP.bind_str(C.pull_str(s3), ctx0 => s4 => CP.bind_nat(C.pull_nat(s4), dly0 => s5 => CP.bind_str(C.pull_str(s5), txt0 => r => C.fin_ev(r, C.EvHoldStart{ts, eid, op, q, sl0, rev0, ctx0, dly0, txt0})))))) == Some{C.EvHoldStart{ts, eid, op, q, sl, rev, ctx, dly, txt}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, Nat>, C.pull_nat(r3), C.POk{rev, r4}, PN.pull_f_nat(rev, r4)) :
+        {CP.bind_nat(_, rev0 => s3 => CP.bind_str(C.pull_str(s3), ctx0 => s4 => CP.bind_nat(C.pull_nat(s4), dly0 => s5 => CP.bind_str(C.pull_str(s5), txt0 => r => C.fin_ev(r, C.EvHoldStart{ts, eid, op, q, sl, rev0, ctx0, dly0, txt0}))))) == Some{C.EvHoldStart{ts, eid, op, q, sl, rev, ctx, dly, txt}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, String>, C.pull_str(r4), C.POk{ctx, r5}, PN.pull_f_str(ctx, r5)) :
+        {CP.bind_str(_, ctx0 => s4 => CP.bind_nat(C.pull_nat(s4), dly0 => s5 => CP.bind_str(C.pull_str(s5), txt0 => r => C.fin_ev(r, C.EvHoldStart{ts, eid, op, q, sl, rev, ctx0, dly0, txt0})))) == Some{C.EvHoldStart{ts, eid, op, q, sl, rev, ctx, dly, txt}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, Nat>, C.pull_nat(r5), C.POk{dly, r6}, PN.pull_f_nat(dly, r6)) :
+        {CP.bind_nat(_, dly0 => s5 => CP.bind_str(C.pull_str(s5), txt0 => r => C.fin_ev(r, C.EvHoldStart{ts, eid, op, q, sl, rev, ctx, dly0, txt0}))) == Some{C.EvHoldStart{ts, eid, op, q, sl, rev, ctx, dly, txt}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, String>, C.pull_str(r6), C.POk{txt, "."}, PN.pull_f_str(txt, ".")) :
+        {CP.bind_str(_, txt0 => r => C.fin_ev(r, C.EvHoldStart{ts, eid, op, q, sl, rev, ctx, dly, txt0})) == Some{C.EvHoldStart{ts, eid, op, q, sl, rev, ctx, dly, txt}} : Maybe<&2, C.LedgerEvent>}
+      {==}
+    case C.EvHoldShown{+ts, +eid, +hid, +tty, +tot, +bot}:
+      +r3 = C.f_nat(bot, ".")
+      +r2 = C.f_nat(tot, r3)
+      +r1 = C.f_bool(tty, r2)
+      +b = C.f_str(hid, r1)
+      %Equal.sym(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(C.EvHoldShown{ts, eid, hid, tty, tot, bot})),
+        CP.parse_hold_shown(ts, eid, b), parse_f_head("hold_shown", ts, eid, b, {==})) :
+        {_ == Some{C.EvHoldShown{ts, eid, hid, tty, tot, bot}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, String>, C.pull_str(b), C.POk{hid, r1}, PN.pull_f_str(hid, r1)) :
+        {CP.bind_str(_, h0 => s1 => CP.bind_bool(C.pull_bool(s1), tty0 => s2 => CP.bind_nat(C.pull_nat(s2), tot0 => s3 => CP.bind_nat(C.pull_nat(s3), bot0 => r => C.fin_ev(r, C.EvHoldShown{ts, eid, h0, tty0, tot0, bot0}))))) == Some{C.EvHoldShown{ts, eid, hid, tty, tot, bot}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, Bool>, C.pull_bool(r1), C.POk{tty, r2}, PN.pull_f_bool(tty, r2)) :
+        {CP.bind_bool(_, tty0 => s2 => CP.bind_nat(C.pull_nat(s2), tot0 => s3 => CP.bind_nat(C.pull_nat(s3), bot0 => r => C.fin_ev(r, C.EvHoldShown{ts, eid, hid, tty0, tot0, bot0})))) == Some{C.EvHoldShown{ts, eid, hid, tty, tot, bot}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, Nat>, C.pull_nat(r2), C.POk{tot, r3}, PN.pull_f_nat(tot, r3)) :
+        {CP.bind_nat(_, tot0 => s3 => CP.bind_nat(C.pull_nat(s3), bot0 => r => C.fin_ev(r, C.EvHoldShown{ts, eid, hid, tty, tot0, bot0}))) == Some{C.EvHoldShown{ts, eid, hid, tty, tot, bot}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, Nat>, C.pull_nat(r3), C.POk{bot, "."}, PN.pull_f_nat(bot, ".")) :
+        {CP.bind_nat(_, bot0 => r => C.fin_ev(r, C.EvHoldShown{ts, eid, hid, tty, tot, bot0})) == Some{C.EvHoldShown{ts, eid, hid, tty, tot, bot}} : Maybe<&2, C.LedgerEvent>}
+      {==}
+    case C.EvHoldCancel{+ts, +eid, +hid, +rsn}:
+      +b = C.f_str(hid, C.f_str(rsn, "."))
+      %Equal.sym(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(C.EvHoldCancel{ts, eid, hid, rsn})),
+        CP.parse_hold_cancel(ts, eid, b), parse_f_head("hold_cancel", ts, eid, b, {==})) :
+        {_ == Some{C.EvHoldCancel{ts, eid, hid, rsn}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, String>, C.pull_str(b), C.POk{hid, C.f_str(rsn, ".")}, PN.pull_f_str(hid, C.f_str(rsn, "."))) :
+        {CP.bind_str(_, h0 => s1 => CP.bind_str(C.pull_str(s1), r0 => r => C.fin_ev(r, C.EvHoldCancel{ts, eid, h0, r0}))) == Some{C.EvHoldCancel{ts, eid, hid, rsn}} : Maybe<&2, C.LedgerEvent>}
+      %Equal.sym(C.Pull<&2, String>, C.pull_str(C.f_str(rsn, ".")), C.POk{rsn, "."}, PN.pull_f_str(rsn, ".")) :
+        {CP.bind_str(_, r0 => r => C.fin_ev(r, C.EvHoldCancel{ts, eid, hid, r0})) == Some{C.EvHoldCancel{ts, eid, hid, rsn}} : Maybe<&2, C.LedgerEvent>}
+      {==}
+    case C.EvHoldCommit{+ts, +eid, +hid}:
+      Equal.trans(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(C.EvHoldCommit{ts, eid, hid})),
+        CP.parse_hold_commit(ts, eid, C.f_str(hid, ".")), Some{C.EvHoldCommit{ts, eid, hid}},
+        parse_f_head("hold_commit", ts, eid, C.f_str(hid, "."), {==}),
+        bind_str_f(hid, ".", h0 => r => C.fin_ev(r, C.EvHoldCommit{ts, eid, h0})))

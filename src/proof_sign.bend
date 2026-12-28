@@ -9,7 +9,7 @@ import ./proof_arith.bend as A
 import ./scan.bend as S
 import ./proof_scan.bend as PS
 
-# A left inverse on the image of the actual v2 encoder. No assumptions
+# A left inverse on the image of the actual v3 encoder. No assumptions
 # about the contents of any field, and no use of a hash or signature.
 def skip(prefix: String, s: String) -> String:
   match prefix:
@@ -87,32 +87,44 @@ def read_render(+xs: +List<String>, +i: Nat) ->
 
 def restore(xs: +List<String>) -> ST.AnswerFields:
   match xs:
-    case ch <> q <> seal <> jk <> kd <> ti <> bd <> dt <> rc <> wh <> mw <> cs <> Nil{}:
-      ST.Fields{number(E.read_nat(q)), number(E.read_nat(seal)), ch, jk, kd, ti, bd, dt, rc, wh, mw, cs}
-    case _: ST.Fields{0n, 0n, "", "", "", "", "", "", "", "", "", ""}
+    case bid <> ch <> q <> seal <> jk <> kd <> ti <> bd <> dt <> rc <> wh <> mw <> cs <> rev <> nm <> ask <> rep <> nxt <> ctx <> nc <> exp <> Nil{}:
+      ST.Fields{bid, number(E.read_nat(q)), number(E.read_nat(seal)), ch, jk, kd, ti, bd, dt, rc, wh, mw, cs,
+        number(E.read_nat(rev)), nm, ask, rep, nxt, ctx, nc, number(E.read_nat(exp))}
+    case _: ST.Fields{"", 0n, 0n, "", "", "", "", "", "", "", "", "", "", 0n, "", "", "", "", "", "", 0n}
 
 def decode(s: String) -> ST.AnswerFields:
-  restore(read_n(12n, 0n, skip("kanban-answer-v2\n", s)))
+  restore(read_n(21n, 0n, skip("kanban-answer-v3\n", s)))
 
 def round(+f: ST.AnswerFields) -> {decode(ST.encode(f)) == f : ST.AnswerFields}:
   match f:
-    case ST.Fields{+q, +sl, +ch, +jk, +kd, +ti, +bd, +dt, +rc, +wh, +mw, +cs}:
-      +fields : ST.AnswerFields = ST.Fields{q, sl, ch, jk, kd, ti, bd, dt, rc, wh, mw, cs}
+    case ST.Fields{+bid, +q, +sl, +ch, +jk, +kd, +ti, +bd, +dt, +rc, +wh, +mw, +cs, +rev, +nm, +ask, +rep, +nxt, +ctx, +nc, +exp}:
+      +fields : ST.AnswerFields = ST.Fields{bid, q, sl, ch, jk, kd, ti, bd, dt, rc, wh, mw, cs, rev, nm, ask, rep, nxt, ctx, nc, exp}
       +xs = ST.values(fields)
-      %Equal.sym(+List<String>, read_n(12n, 0n, ST.render(xs, 0n)), xs, read_render(xs, 0n)) :
+      %Equal.sym(+List<String>, read_n(21n, 0n, ST.render(xs, 0n)), xs, read_render(xs, 0n)) :
         {restore(_) == fields : ST.AnswerFields}
       %Equal.sym(Maybe<&2, Nat>, E.read_nat(E.show_nat(q)), Some{q}, PN.read_show_nat(q)) :
-        {ST.Fields{number(_), number(E.read_nat(E.show_nat(sl))), ch, jk, kd, ti, bd, dt, rc, wh, mw, cs} == fields : ST.AnswerFields}
+        {ST.Fields{bid, number(_), number(E.read_nat(E.show_nat(sl))), ch, jk, kd, ti, bd, dt, rc, wh, mw, cs,
+          number(E.read_nat(E.show_nat(rev))), nm, ask, rep, nxt, ctx, nc, number(E.read_nat(E.show_nat(exp)))} == fields : ST.AnswerFields}
       %Equal.sym(Maybe<&2, Nat>, E.read_nat(E.show_nat(sl)), Some{sl}, PN.read_show_nat(sl)) :
-        {ST.Fields{q, number(_), ch, jk, kd, ti, bd, dt, rc, wh, mw, cs} == fields : ST.AnswerFields}
+        {ST.Fields{bid, q, number(_), ch, jk, kd, ti, bd, dt, rc, wh, mw, cs,
+          number(E.read_nat(E.show_nat(rev))), nm, ask, rep, nxt, ctx, nc, number(E.read_nat(E.show_nat(exp)))} == fields : ST.AnswerFields}
+      %Equal.sym(Maybe<&2, Nat>, E.read_nat(E.show_nat(rev)), Some{rev}, PN.read_show_nat(rev)) :
+        {ST.Fields{bid, q, sl, ch, jk, kd, ti, bd, dt, rc, wh, mw, cs,
+          number(_), nm, ask, rep, nxt, ctx, nc, number(E.read_nat(E.show_nat(exp)))} == fields : ST.AnswerFields}
+      %Equal.sym(Maybe<&2, Nat>, E.read_nat(E.show_nat(exp)), Some{exp}, PN.read_show_nat(exp)) :
+        {ST.Fields{bid, q, sl, ch, jk, kd, ti, bd, dt, rc, wh, mw, cs,
+          rev, nm, ask, rep, nxt, ctx, nc, number(_)} == fields : ST.AnswerFields}
       {==}
 
-def injective(+q: M.QRec, +r: M.QRec, +a: String, +b: String,
-  eq: {ST.sign_text_answer(q, a) == ST.sign_text_answer(r, b) : String}) ->
-  {ST.fields(q, a) == ST.fields(r, b) : ST.AnswerFields}:
-  +left = ST.fields(q, a)
-  +right = ST.fields(r, b)
+def injective_fields(+left: ST.AnswerFields, +right: ST.AnswerFields,
+  eq: {ST.encode(left) == ST.encode(right) : String}) ->
+  {left == right : ST.AnswerFields}:
   +x = ST.encode(left)
   +y = ST.encode(right)
   Equal.trans(ST.AnswerFields, left, decode(x), right, Equal.sym(ST.AnswerFields, decode(x), left, round(left)),
     Equal.trans(ST.AnswerFields, decode(x), decode(y), right, Equal.cong(String, ST.AnswerFields, decode, x, y, eq), round(right)))
+
+def injective(+q: M.QRec, +r: M.QRec, +a: String, +b: String,
+  eq: {ST.sign_text_answer(q, a) == ST.sign_text_answer(r, b) : String}) ->
+  {ST.fields(q, a) == ST.fields(r, b) : ST.AnswerFields}:
+  injective_fields(ST.fields(q, a), ST.fields(r, b), eq)

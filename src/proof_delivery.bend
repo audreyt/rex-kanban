@@ -12,6 +12,9 @@ import ./delivery.bend as D
 import ./card_request.bend as CR
 import ./inbox_gate.bend as IG
 import ./model.bend as M
+import ./escape.bend as E
+import ./law_vocab.bend as LV
+import ../rules/channel/kernel.bend as Ch
 import ../flow/attention/kernel.bend as A
 
 def take_side(+idx: S.Index, +side: Bool, +next: S.Index) ->
@@ -93,18 +96,38 @@ def replay(+line: String, +req: D.Request, +acc: F.FoldAcc, +ev: C.LedgerEvent, 
   {==}
 
 
+def pick_ans_eid(b: Bool, now: Nat, +e: String, q: Nat, sl: Nat) ->
+  {C.ev_eid(Bool.pick(C.LedgerEvent, b, C.EvAnswer{now, e, q, sl, "no", True{}}, C.EvReject{now, e, "web_yes_requires_hold"})) == e : String}:
+  match b:
+    case True{}: {==}
+    case False{}: {==}
+
 def signed_eid(check: D.Check, +sr: IG.SignedReq, now: Nat) ->
   {C.ev_eid(D.signed_event(check, sr, now)) == IG.sr_eid(sr) : String}:
   match check sr:
     case D.Refused{_} _: {==}
     case D.Valid{_} IG.SrAnswer{_, _, _, _}: {==}
+    case D.Valid{sl} IG.SrAnswerBound{e, q, _, _, ch, _}: pick_ans_eid(String.eq(ch, "no"), now, e, q, sl)
     case D.Valid{_} IG.SrRenew{_, _, _}: {==}
+    case D.Valid{_} IG.SrRenewBound{_, _, _, _}: {==}
     case D.Valid{_} IG.SrResume{_, _, _}: {==}
+    case D.Valid{_} IG.SrResumeBound{_, _, _, _}: {==}
     case D.Valid{_} IG.SrClockReset{_, _, _}: {==}
+    case D.Valid{_} IG.SrClockResetBound{_, _, _, _}: {==}
+    case D.ValidHeld{_, _, _, _, _, _, _} IG.SrAnswer{_, _, _, _}: {==}
+    case D.ValidHeld{_, _, _, _, _, _, _} IG.SrAnswerBound{_, _, _, _, _, _}: {==}
+    case D.ValidHeld{_, _, _, _, _, _, _} IG.SrRenew{_, _, _}: {==}
+    case D.ValidHeld{_, _, _, _, _, _, _} IG.SrRenewBound{_, _, _, _}: {==}
+    case D.ValidHeld{_, _, _, _, _, _, _} IG.SrResume{_, _, _}: {==}
+    case D.ValidHeld{_, _, _, _, _, _, _} IG.SrResumeBound{_, _, _, _}: {==}
+    case D.ValidHeld{_, _, _, _, _, _, _} IG.SrClockReset{_, _, _}: {==}
+    case D.ValidHeld{_, _, _, _, _, _, _} IG.SrClockResetBound{_, _, _, _}: {==}
 
 def stamp_eid(+ev: C.LedgerEvent, now: Nat) -> {C.ev_eid(IG.stamp_ev(now, ev)) == C.ev_eid(ev) : String}:
   match ev:
     case C.EvSetup{_, e, _}: {==}
+    case C.EvBoardId{_, e, _}: {==}
+    case C.EvOwnerNote{_, e, _, _, _, _, _}: {==}
     case C.EvJob{_, e, _, _, _, _, _, _}: {==}
     case C.EvAsk{_, e, _, _, _, _, _, _, _, _, _}: {==}
     case C.EvReplace{_, e, _, _, _, _, _, _, _, _, _}: {==}
@@ -117,6 +140,11 @@ def stamp_eid(+ev: C.LedgerEvent, now: Nat) -> {C.ev_eid(IG.stamp_ev(now, ev)) =
     case C.EvRenew{_, e, _}: {==}
     case C.EvClockReset{_, e, _}: {==}
     case C.EvReject{_, e, _}: {==}
+    case C.EvPolicy{_, e, _, _, _}: {==}
+    case C.EvHoldStart{_, e, _, _, _, _, _, _, _}: {==}
+    case C.EvHoldShown{_, e, _, _, _, _}: {==}
+    case C.EvHoldCancel{_, e, _, _}: {==}
+    case C.EvHoldCommit{_, e, _}: {==}
 
 def ack_eid(ok: Bool, now: Nat, +id: String, k: String) ->
   {C.ev_eid(D.ack_event(ok,now,id,k)) == id : String}:
@@ -177,3 +205,124 @@ def replay_restored(+acc: F.FoldAcc, +original: C.LedgerEvent, +middle: +List<St
   {F.fold_app(F.fold_parsed(F.fold_lines(middle,F.fold_line(acc,C.format_line(original))),Some{ev})) ==
      F.fold_app(F.fold_lines(middle,F.fold_line(acc,C.format_line(original)))) : M.AppState}:
   replay_state(F.fold_lines(middle,F.fold_line(acc,C.format_line(original))),ev,committed(acc,original,middle,C.ev_eid(ev),same))
+
+def read_nat_48_rejects(+s: String, bad: {E.fits_u48_str(s) == False{} : Bool}) ->
+  {E.read_nat_48(s) == None{} : Maybe<&2, Nat>}:
+  %Equal.sym(Bool, E.fits_u48_str(s), False{}, bad) : {E.read_nat_48_if(_, s) == None{} : Maybe<&2, Nat>}
+  {==}
+
+def read_nat_48_accepts(+s: String, ok: {E.fits_u48_str(s) == True{} : Bool}) ->
+  {E.read_nat_48(s) == E.read_nat(s) : Maybe<&2, Nat>}:
+  %Equal.sym(Bool, E.fits_u48_str(s), True{}, ok) : {E.read_nat_48_if(_, s) == E.read_nat(s) : Maybe<&2, Nat>}
+  {==}
+
+def boot_rejects_signed(sr: IG.SignedReq, now: Nat, app: M.AppState) ->
+  {D.boot_outcome(D.Signed{sr}, now, app) == C.EvReject{now, IG.sr_eid(sr), "expired_in_queue"} : C.LedgerEvent}:
+  {==}
+
+def boot_rejects_answer(ts: Nat, eid: String, q: Nat, sl: Nat, ch: String, sg: Bool, now: Nat, app: M.AppState) ->
+  {D.boot_outcome(D.Normal{C.EvAnswer{ts, eid, q, sl, ch, sg}}, now, app) == C.EvReject{now, eid, "expired_in_queue"} : C.LedgerEvent}:
+  {==}
+
+def boot_outcome_eid_b(stale: Bool, +r: D.Request, now: Nat, app: M.AppState) ->
+  {C.ev_eid(Bool.pick(C.LedgerEvent, stale, C.EvReject{now, D.eid(r), "expired_in_queue"}, D.outcome(r, now, D.Valid{0n}, app))) == D.eid(r) : String}:
+  match stale:
+    case True{}: {==}
+    case False{}: outcome_eid(r, now, D.Valid{0n}, app)
+
+def boot_outcome_eid(+r: D.Request, now: Nat, app: M.AppState) ->
+  {C.ev_eid(D.boot_outcome(r, now, app)) == D.eid(r) : String}:
+  boot_outcome_eid_b(D.is_stale_on_boot(r), r, now, app)
+
+def next_known_boot(+r: D.Request, +acc: F.FoldAcc, +now: Nat, +middle: +List<String>, seen: Bool,
+  h: {F.recorded(acc, D.eid(r)) == seen : Bool}) ->
+  {D.fresh(Some{r}, F.fold_lines(middle, D.after_boot(Bool.pick(Maybe<&2, D.Request>, seen, None{}, Some{r}), acc, now))) == None{} : Maybe<&2, D.Request>}:
+  match seen h:
+    case True{} old: ignore_known(r, F.fold_lines(middle, acc), lines_keep(middle, acc, D.eid(r), old))
+    case False{} _:
+      +ev = D.boot_outcome(r, now, F.fold_app(acc))
+      ignore_known(r, F.fold_lines(middle, F.fold_line(acc, C.format_line(ev))), committed(acc, ev, middle, D.eid(r), boot_outcome_eid(r, now, F.fold_app(acc))))
+
+def any_request_boot(+m: Maybe<&2, D.Request>, +acc: F.FoldAcc, now: Nat, +middle: +List<String>) ->
+  {D.fresh(m, F.fold_lines(middle, D.after_boot(D.fresh(m, acc), acc, now))) == None{} : Maybe<&2, D.Request>}:
+  match m:
+    case None{}: {==}
+    case Some{+r}: next_known_boot(r, acc, now, middle, F.recorded(acc, D.eid(r)), {==})
+
+def board_id_keep(app: M.AppState, ln: Nat, ts: Nat, eid: String, new_bid: String,
+  non_empty: {String.is_empty(LV.board_id_of(app)) == False{} : Bool}) ->
+  {LV.board_id_of(F.apply_event(app, ln, C.EvBoardId{ts, eid, new_bid})) == LV.board_id_of(app) : String}:
+  match app non_empty:
+    case M.AppState{_, M.CMeta{_, _, _, _, +bid, _}, _, _, _, _, _, _} h:
+      %Equal.sym(Bool, String.is_empty(bid), False{}, h) :
+        {Bool.pick(String, _, new_bid, bid) == bid : String}
+      {==}
+
+def inbox_refuses_owner_note(now: Nat, +ts: Nat, +eid: String, +k: String, +ti: String, +par: String, +src: String, +bd: String) ->
+  {IG.admit_inbox(now, C.format_line(C.EvOwnerNote{ts, eid, k, ti, par, src, bd})) == None{} : Maybe<&2, C.LedgerEvent>}:
+  +ev : C.LedgerEvent = C.EvOwnerNote{ts, eid, k, ti, par, src, bd}
+  %Equal.sym(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(ev)), Some{ev}, PE.prove_codec_roundtrip(ev)) :
+    {IG.admit_parsed(now, _) == None{} : Maybe<&2, C.LedgerEvent>}
+  {==}
+
+def admit_ans_b(b: Bool, now: Nat, eid: String, q: Nat, sl: Nat, ch: String, sg: Bool) ->
+  {Bool.pick(Maybe<&2, C.LedgerEvent>, Bool.not(Ch.admits(Ch.ChAgent{}, Bool.pick(Ch.EventKind, b, Ch.EkAnswerYes{}, Ch.EkAnswerNo{}))), None{}, Some{C.EvAnswer{now, eid, q, sl, ch, sg}}) == None{} : Maybe<&2, C.LedgerEvent>}:
+  match b:
+    case True{}: {==}
+    case False{}: {==}
+
+def inbox_refuses_answer(now: Nat, +ts: Nat, +eid: String, +q: Nat, +sl: Nat, +ch: String, +sg: Bool) ->
+  {IG.admit_inbox(now, C.format_line(C.EvAnswer{ts, eid, q, sl, ch, sg})) == None{} : Maybe<&2, C.LedgerEvent>}:
+  +ev : C.LedgerEvent = C.EvAnswer{ts, eid, q, sl, ch, sg}
+  %Equal.sym(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(ev)), Some{ev}, PE.prove_codec_roundtrip(ev)) :
+    {IG.admit_parsed(now, _) == None{} : Maybe<&2, C.LedgerEvent>}
+  admit_ans_b(Bool.or(sg, String.eq(ch, "yes")), now, eid, q, sl, ch, sg)
+
+def inbox_refuses_seen(now: Nat, +ts: Nat, +eid: String, +jk: String) ->
+  {IG.admit_inbox(now, C.format_line(C.EvSeen{ts, eid, jk})) == None{} : Maybe<&2, C.LedgerEvent>}:
+  +ev : C.LedgerEvent = C.EvSeen{ts, eid, jk}
+  %Equal.sym(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(ev)), Some{ev}, PE.prove_codec_roundtrip(ev)) :
+    {IG.admit_parsed(now, _) == None{} : Maybe<&2, C.LedgerEvent>}
+  {==}
+
+def inbox_refuses_dismiss(now: Nat, +ts: Nat, +eid: String, +q: Nat) ->
+  {IG.admit_inbox(now, C.format_line(C.EvDismiss{ts, eid, q})) == None{} : Maybe<&2, C.LedgerEvent>}:
+  +ev : C.LedgerEvent = C.EvDismiss{ts, eid, q}
+  %Equal.sym(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(ev)), Some{ev}, PE.prove_codec_roundtrip(ev)) :
+    {IG.admit_parsed(now, _) == None{} : Maybe<&2, C.LedgerEvent>}
+  {==}
+
+def inbox_refuses_withdraw(now: Nat, +ts: Nat, +eid: String, +q: Nat, +r: Nat) ->
+  {IG.admit_inbox(now, C.format_line(C.EvWithdraw{ts, eid, q, r})) == None{} : Maybe<&2, C.LedgerEvent>}:
+  +ev : C.LedgerEvent = C.EvWithdraw{ts, eid, q, r}
+  %Equal.sym(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(ev)), Some{ev}, PE.prove_codec_roundtrip(ev)) :
+    {IG.admit_parsed(now, _) == None{} : Maybe<&2, C.LedgerEvent>}
+  {==}
+
+def inbox_refuses_stop(now: Nat, +ts: Nat, +eid: String) ->
+  {IG.admit_inbox(now, C.format_line(C.EvStop{ts, eid})) == None{} : Maybe<&2, C.LedgerEvent>}:
+  +ev : C.LedgerEvent = C.EvStop{ts, eid}
+  %Equal.sym(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(ev)), Some{ev}, PE.prove_codec_roundtrip(ev)) :
+    {IG.admit_parsed(now, _) == None{} : Maybe<&2, C.LedgerEvent>}
+  {==}
+
+def inbox_refuses_hold_start(now: Nat, +ts: Nat, +eid: String, +op: String, +q: Nat, +sl: Nat, +rev: Nat, +ctx: String, +dly: Nat, +txt: String) ->
+  {IG.admit_inbox(now, C.format_line(C.EvHoldStart{ts, eid, op, q, sl, rev, ctx, dly, txt})) == None{} : Maybe<&2, C.LedgerEvent>}:
+  +ev : C.LedgerEvent = C.EvHoldStart{ts, eid, op, q, sl, rev, ctx, dly, txt}
+  %Equal.sym(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(ev)), Some{ev}, PE.prove_codec_roundtrip(ev)) :
+    {IG.admit_parsed(now, _) == None{} : Maybe<&2, C.LedgerEvent>}
+  {==}
+
+def inbox_refuses_hold_shown(now: Nat, +ts: Nat, +eid: String, +hid: String, +tty: Bool, +tot: Nat, +bot: Nat) ->
+  {IG.admit_inbox(now, C.format_line(C.EvHoldShown{ts, eid, hid, tty, tot, bot})) == None{} : Maybe<&2, C.LedgerEvent>}:
+  +ev : C.LedgerEvent = C.EvHoldShown{ts, eid, hid, tty, tot, bot}
+  %Equal.sym(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(ev)), Some{ev}, PE.prove_codec_roundtrip(ev)) :
+    {IG.admit_parsed(now, _) == None{} : Maybe<&2, C.LedgerEvent>}
+  {==}
+
+def inbox_refuses_hold_commit(now: Nat, +ts: Nat, +eid: String, +hid: String) ->
+  {IG.admit_inbox(now, C.format_line(C.EvHoldCommit{ts, eid, hid})) == None{} : Maybe<&2, C.LedgerEvent>}:
+  +ev : C.LedgerEvent = C.EvHoldCommit{ts, eid, hid}
+  %Equal.sym(Maybe<&2, C.LedgerEvent>, CP.parse_line(C.format_line(ev)), Some{ev}, PE.prove_codec_roundtrip(ev)) :
+    {IG.admit_parsed(now, _) == None{} : Maybe<&2, C.LedgerEvent>}
+  {==}

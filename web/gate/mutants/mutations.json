@@ -1,0 +1,119 @@
+{
+  "format": "b2r-mutations-v1",
+  "mutations": [
+    {
+      "name": "ignore-user-presence",
+      "find": "bit(flags, 1n)",
+      "replace": "True{}",
+      "expect": { "law": "absent_up" }
+    },
+    {
+      "name": "ignore-user-verification",
+      "find": "bit(flags, 4n)",
+      "replace": "True{}",
+      "expect": { "law": "absent_uv" }
+    },
+    {
+      "name": "accept-attested-data",
+      "find": "Bool.not(bit(flags, 64n))",
+      "replace": "True{}",
+      "expect": { "law": "attested_bit" }
+    },
+    {
+      "name": "accept-trailing-without-ed",
+      "find": "Bool.not(has_trailing)",
+      "replace": "True{}",
+      "expect": { "law": "trailing_without_ed" }
+    },
+    {
+      "name": "extend-deadline",
+      "find": "Nat.is_lt(Nat.sub(now, start), limit)",
+      "replace": "Nat.is_le(Nat.sub(now, start), limit)",
+      "expect": { "law": "at_expiry" }
+    },
+    {
+      "name": "ignore-removed-key",
+      "find": "Bool.and(key_live, Bool.and(Nat.is_le(born, seen), Bool.and(in_time(now, born, life), in_time(now, seen, idle))))",
+      "replace": "Bool.and(Nat.is_le(born, seen), Bool.and(in_time(now, born, life), in_time(now, seen, idle)))",
+      "expect": { "law": "removed_key_session" }
+    },
+    {
+      "name": "ignore-clock-rollback",
+      "find": "Bool.and(Nat.is_le(start, now), Nat.is_lt(Nat.sub(now, start), limit))",
+      "replace": "Nat.is_lt(Nat.sub(now, start), limit)",
+      "expect": { "law": "before_start" }
+    },
+    {
+      "name": "reuse-invite-role",
+      "find": "InvMask{False{}, ao}",
+      "replace": "InvMask{True{}, ao}",
+      "expect": { "law": "second_role_enrol" }
+    },
+    {
+      "name": "ignore-board",
+      "find": "Nat.is_eq(board, b)",
+      "replace": "True{}",
+      "expect": { "law": "other_board" }
+    },
+    {
+      "name": "ignore-purpose",
+      "find": "Nat.is_eq(purpose, p)",
+      "replace": "True{}",
+      "expect": { "law": "other_purpose" }
+    },
+    {
+      "name": "ignore-nonce",
+      "find": "Nat.is_eq(nonce, nc)",
+      "replace": "True{}",
+      "expect": { "law": "wrong_nonce" }
+    },
+    {
+      "name": "keep-live-on-restart",
+      "find": "case PoolOf{nid, _}: PoolOf{nid, Empty{}}",
+      "replace": "case PoolOf{nid, es}: PoolOf{nid, es}",
+      "expect": { "law": "survives_restart" }
+    },
+    {
+      "name": "keep-taken-entry",
+      "find": "Took{True{}, PoolOf{nid, remove_id(prune(es, now, ttl), id)}}",
+      "replace": "Took{True{}, PoolOf{nid, es}}",
+      "expect": { "law": "second_use" }
+    },
+    {
+      "name": "mix-stranger-into-owner",
+      "find": "Dual{mint_pool(s, board, purpose, nonce, now, ttl, cap), o}",
+      "replace": "Dual{mint_pool(s, board, purpose, nonce, now, ttl, cap), mint_pool(o, 1n, 1n, 1n, 1n, 10n, 4n)}",
+      "expect": { "law": "stranger_isolated" }
+    },
+    {
+      "name": "skip-trim-on-mint",
+      "find": "Entry{id, board, purpose, nonce, now, trim(prune(es, now, ttl), p)}",
+      "replace": "Entry{id, board, purpose, nonce, now, prune(es, now, ttl)}",
+      "expect": { "law": "pool_exceeds_cap" }
+    },
+    {
+      "name": "skip-prune-expired",
+      "find": "prune_cons(expired(now, born, ttl), k, b, p, nc, born, prune(tail, now, ttl))",
+      "replace": "Entry{k, b, p, nc, born, prune(tail, now, ttl)}",
+      "expect": { "law": "expired_not_pruned" }
+    },
+    {
+      "name": "freeze-next-id",
+      "find": "PoolOf{1n+nid, mint_entries(es, nid, board, purpose, nonce, now, ttl, cap)}",
+      "replace": "PoolOf{nid, mint_entries(es, nid, board, purpose, nonce, now, ttl, cap)}",
+      "expect": { "law": "id_reused_after_mint" }
+    },
+    {
+      "name": "allow-sign-when-stopped",
+      "find": "Bool.and(Bool.not(stopped), Bool.and(Nat.is_lt(now, sunset), Nat.is_lt(last_at, sunset)))",
+      "replace": "Bool.and(Nat.is_lt(now, sunset), Nat.is_lt(last_at, sunset))",
+      "expect": { "law": "stopped_board_sign" }
+    },
+    {
+      "name": "allow-sign-when-expired",
+      "find": "Bool.and(Nat.is_lt(now, sunset), Nat.is_lt(last_at, sunset))",
+      "replace": "True{}",
+      "expect": { "law": "expired_board_sign" }
+    }
+  ]
+}

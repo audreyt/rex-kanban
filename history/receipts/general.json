@@ -344,11 +344,11 @@
         "wasm/kernel.rs": "1ffa57685ac7c1c247f0fa213945bd8ff38cbafe50187decde5fb7e27c93d7a8",
         "wasm/lib.rs": "786257d8d58485955a8ee4c9f0f271dba3c4887ebc847ca32607ed979d5a3ffd"
       },
-      "wasmSha256": "3c384716ed93a6001b9618549ff57023a51243df1449f85f98e5a4b6ff513e6a"
+      "wasmSha256": "9f326f39b500564c93b480bf0d936277c4fe13877d6457505719add2c8d7a180"
     }
   },
   "wasm": {
-    "sha256": "3c384716ed93a6001b9618549ff57023a51243df1449f85f98e5a4b6ff513e6a",
+    "sha256": "9f326f39b500564c93b480bf0d936277c4fe13877d6457505719add2c8d7a180",
     "exported": [
       "retry"
     ],

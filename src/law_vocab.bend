@@ -37,7 +37,11 @@ def policy_of(c: K.State) -> K.Policy:
 
 def last_at_of(app: M.AppState) -> Nat:
   match app:
-    case M.AppState{_, M.CMeta{la, _, _, _}, _, _, _, _, _, _}: la
+    case M.AppState{_, M.CMeta{la, _, _, _, _, _}, _, _, _, _, _, _}: la
+
+def board_id_of(app: M.AppState) -> String:
+  match app:
+    case M.AppState{_, M.CMeta{_, _, _, _, bid, _}, _, _, _, _, _, _}: bid
 
 def qs_of(app: M.AppState) -> +List<M.QRec>:
   match app:
@@ -65,17 +69,14 @@ def vbuf_top_hit_height_ge2(b: SL.VBuf) -> Bool:
 def ev_is_inbox_safe(mev: Maybe<&2, C.LedgerEvent>) -> Bool:
   match mev:
     case None{}: True{}
-    case Some{C.EvSetup{_, _, _}}: False{}
-    case Some{C.EvAnswer{_, _, _, _, _, True{}}}: False{}
-    case Some{C.EvRenew{_, _, _}}: False{}
-    case Some{C.EvClockReset{_, _, _}}: False{}
-    case Some{C.EvResume{_, _}}: False{}
-    case Some{C.EvReject{_, _, _}}: False{}
-    case Some{_}: True{}
+    case Some{C.EvJob{_, _, _, _, _, _, _, _}}: True{}
+    case Some{C.EvAsk{_, _, _, _, _, _, _, _, _, _, _}}: True{}
+    case Some{C.EvReplace{_, _, _, _, _, _, _, _, _, _, _}}: True{}
+    case Some{_}: False{}
 
 def ui_total_lines(app: M.AppState, ui: SL.UiMode, cols: Nat) -> Nat:
   match ui:
-    case SL.ModeList{sel, _, d}: SL.vbuf_y(SL.build_list_vbuf(app, cols, sel, d))
+    case SL.ModeList{sel, _, d}: SL.vbuf_y(SC.list_vbuf_with_holds(False{}, app, cols, sel, d))
     case SL.ModeCard{jk, _, notice}: SL.vbuf_y(SC.build_card_vbuf(app, jk, notice, cols))
 
 def scroll_step_ev(ui: SL.UiMode, down: Bool, wheel: Bool) -> OS.TermEvent:

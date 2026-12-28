@@ -1,0 +1,9 @@
+{
+  "format": "b2r-clients-v1",
+  "modules": [
+    {"file":"little.antt","theorems":["empty_window","advance","finite_little"]},
+    {"file":"permutation.antt","theorems":["rows","joined","insert_perm","sort_perm","pull","push_perm","partition_perm","append_both","ordered_piles_perm","lanes_perm"]},
+    {"file":"progress.antt","theorems":["grant","Closed","Smaller","inspect_head","inspect","Witness","Search","follow","descend","acyclic_progress"]}
+  ],
+  "bindings": [{"file":"little.antt","theorem":"finite_little","law":"finite_little"}]
+}

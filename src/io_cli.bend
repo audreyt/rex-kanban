@@ -6,6 +6,7 @@ import ./model.bend as M
 import ./fold.bend as F
 import ./io_sys.bend as IS
 import ./io_util.bend as IU
+import ./width.bend as U
 
 # Pure CLI flag parser + content-bound wait loops for `kanban ask --wait` and `kanban answer`.
 
@@ -22,7 +23,12 @@ def is_flag_s(s: String) -> Bool:
     case _: False{}
 
 def is_bool_flag(+s: String) -> Bool:
-  Bool.or(String.eq(s, "--follow"), Bool.or(String.eq(s, "--wait"), String.eq(s, "--headless")))
+  Bool.or(String.eq(s, "--follow"),
+    Bool.or(String.eq(s, "--wait"),
+      Bool.or(String.eq(s, "--headless"),
+        Bool.or(String.eq(s, "--print"),
+          Bool.or(String.eq(s, "--owner"),
+            Bool.or(String.eq(s, "--help"), String.eq(s, "-h")))))))
 
 def has_option(args: +List<String>, +name: String, skip: Bool) -> Bool:
   match args skip:
@@ -54,6 +60,25 @@ def nth_str(xs: +List<String>, n: Nat, dflt: String) -> String:
     case Nil{} _: dflt
     case Con{h, _} 0n: h
     case Con{_, t} 1n+p: nth_str(t, p, dflt)
+
+def positive(n: Maybe<&2, Nat>) -> Bool:
+  match n:
+    case Some{1n+_}: True{}
+    case _: False{}
+
+def valid_target(+cmd: String, +pos: +List<String>) -> Bool:
+  +key = nth_str(pos, 1n, "")
+  +next = nth_str(pos, 2n, "")
+  +sign = String.eq(cmd, "sign-text")
+  +timed = Bool.or(String.eq(key,"renew"), String.eq(key,"reset-clock"))
+  job = Bool.or(String.eq(cmd,"ask"), Bool.or(String.eq(cmd,"done"),String.eq(cmd,"job")))
+  num = Bool.or(String.eq(cmd,"replace"), Bool.or(String.eq(cmd,"dismiss"),
+    Bool.or(String.eq(cmd,"withdraw"), Bool.or(String.eq(cmd,"answer"),
+      Bool.or(String.eq(cmd,"reset-clock"), String.eq(cmd,"renew"))))))
+  sign_target = Bool.or(String.eq(key,"resume"),
+    Bool.pick(Bool,timed,positive(E.read_nat_48(next)),positive(E.read_nat_48(key))))
+  Bool.and(Bool.or(Bool.not(job), Bool.not(U.is_blank_str(key))),
+    Bool.and(Bool.or(Bool.not(num),positive(E.read_nat_48(key))), Bool.or(Bool.not(sign),sign_target)))
 
 def snd_str(p: Map<&2, String> & String) -> Maybe<&2, String>:
   match p:
@@ -140,14 +165,14 @@ def check_ask_state(app: M.AppState, +eid: String, exp: AskExpect) -> WaitOut:
 
 def wait_ask_out(w: WaitOut, next: Unit -> IO(Unit)) -> IO(Unit):
   match w:
-    case WAnswer{ch}: IO.print(ch)
+    case WAnswer{ch}: IO.print(U.sanitize(ch))
     case WClosed{lbl}:
       do IO<Unit>:
-        IO.print(lbl)
+        IO.print(U.sanitize(lbl))
         IO.exit(2)
     case WErr{rsn}:
       do IO<Unit>:
-        IO.print_err("kanban: " ++ rsn)
+        IO.print_err("kanban: " ++ U.sanitize(rsn))
         IO.exit(1)
     case WStill{}: next(Unit{})
 
@@ -184,7 +209,7 @@ def wait_ans_ok(ok: Bool, rej: +Map<&2, String>, eid: String, st: String) -> IO(
     case True{}: IO.print("ok")
     case False{}:
       do IO<Unit>:
-        IO.print_err("kanban: " ++ IS.opt_str_or(map_get_str(rej, eid), st))
+        IO.print_err("kanban: " ++ U.sanitize(IS.opt_str_or(map_get_str(rej, eid), st)))
         IO.exit(1)
 
 def wait_ans_m(ms: Maybe<&2, String>, rej: +Map<&2, String>, eid: String, next: Unit -> IO(Unit)) -> IO(Unit):

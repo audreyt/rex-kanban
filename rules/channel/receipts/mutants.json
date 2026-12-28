@@ -1,0 +1,498 @@
+{
+  "format": "b2r-assurance-v1",
+  "status": "passed",
+  "version": "0.5.0",
+  "locks": {
+    "bend": "f9980ebf605852713f254bcccb91d940c60353cbcf688b428688f6acce98199c",
+    "antt": "2832934509e015345ae8c21aa5ea875a745a9de821c8239d8ce543def8666a55"
+  },
+  "translation": {
+    "kernel": "kernel.bend",
+    "crateName": "channel_rules",
+    "status": "matches-fresh-translation",
+    "bendInputs": {
+      "kernel.bend": "a25afa479974a8edc11ed9c835af722378ae0727e1d7ee02a62f89e3d65cf17c",
+      "MutantLaws.bend": "e20488fc859281b022e75a53c5743e10cd816eea96622c923f1c0f6a80181c81"
+    },
+    "sourceInputs": {
+      "kernel": {
+        "path": "kernel.bend",
+        "sha256": "a25afa479974a8edc11ed9c835af722378ae0727e1d7ee02a62f89e3d65cf17c"
+      },
+      "laws": {
+        "path": "MutantLaws.bend",
+        "sha256": "e20488fc859281b022e75a53c5743e10cd816eea96622c923f1c0f6a80181c81"
+      }
+    },
+    "files": {
+      "BUILD.bazel": "0483703e529a13a20e1d01e30fe851d8bbfadb97cc6cbe2d9fe9b0fcdb05e11c",
+      "bend2rattle.manifest.json": "511a43c6e2adf412fd56f8d30100dc36b12401b9a15f390ff4568dd37d3b63fe",
+      "proofs/Invariants.antt": "3cc4f4afa669bb26110366bb62a8eba9f954657d6b23bd9d2848dadae3b0cbc7",
+      "proofs/Lib.antt": "68ce14a81a0ea3af83fcb59ec3011f715c88f125a690a034219a47d1e46c68b8",
+      "roundtrip/Back.bend": "7c75f30ff3b63f53a95059bdadb78c5b6c6e03a7b8214fae1285fd252bdbf8b6",
+      "roundtrip/LawsCore.bend": "e4b547e2e0af518a48e43a632d590842a9f197721f653e2bab64e181740b132a",
+      "roundtrip/Original.bend": "a25afa479974a8edc11ed9c835af722378ae0727e1d7ee02a62f89e3d65cf17c",
+      "roundtrip/bin.bend": "6aef990fc51db18e5393215e083f5c54ea3dc28eb55bdcd56f006fee08367168",
+      "specs/Lib.antt": "ee19ee318188e2aefcfd3c7a4250b0887dad254c844f6fed03971c04b4b58712",
+      "src/kernel.rt": "8788d1d88c6d9abfc400d5a38f81fa0e01706c646893ac4560ccfed0ebed3cb9",
+      "src/laws.rt": "1e89375eb420afcd7cf7e7b4195b0030cbd6d52779e8035d4e539cce2edefd64",
+      "src/lib.rt": "c3a447118d21e7adfaf45b80ab9c0bbc6f75657c0155fe763e2ed2b017487c34"
+    }
+  },
+  "requireCore": true,
+  "readBack": {
+    "functions": 13,
+    "equations": 48,
+    "confirmed": 48,
+    "unread": [],
+    "outside": [],
+    "checkedBy": {
+      "leq": "core",
+      "join": "core",
+      "required": "core",
+      "admits": "core",
+      "record_kind": "core",
+      "apply_step": "core",
+      "run_trace": "core",
+      "agent_only": "core",
+      "owner_subtrace": "core",
+      "risk_leq": "core",
+      "risk_join": "core",
+      "effective_risk": "core",
+      "risk_needs_sig": "core"
+    },
+    "laws": 11,
+    "lawsCheckedBy": {
+      "agent_no_yes": "core",
+      "agent_no_no": "core",
+      "agent_no_note": "core",
+      "agent_no_seen": "core",
+      "agent_no_dismiss": "core",
+      "agent_no_stop": "core",
+      "agent_no_govern": "core",
+      "owner_above_agent": "core",
+      "unadmitted_noop": "core",
+      "board_floor_kept": "core",
+      "card_floor_kept": "core"
+    },
+    "fallback": [],
+    "expanded": []
+  },
+  "sourceProof": {
+    "status": "unproved-allowed",
+    "laws": "MutantLaws.bend",
+    "proof": null,
+    "allowUnprovedLaws": true
+  },
+  "omittedGenerics": [],
+  "antt": {
+    "spec": {
+      "ok": true,
+      "declarations": 25,
+      "verdict": "accepted"
+    },
+    "source": {
+      "kernel": "kernel.bend",
+      "laws": "MutantLaws.bend",
+      "checkedSpec": true,
+      "checkedLaws": true,
+      "summary": "compared specs/Lib.antt and law statements against kernel.bend and MutantLaws.bend as written by bend2rattle."
+    },
+    "trust": {
+      "nativeExtensions": [
+        "nat"
+      ],
+      "nativeUsed": [
+        "Prim.Native.Nat.compare",
+        "Prim.Native.Nat.ℕ",
+        "Prim.Native.Nat.◌%◌",
+        "Prim.Native.Nat.◌*◌",
+        "Prim.Native.Nat.◌+◌",
+        "Prim.Native.Nat.◌-◌"
+      ],
+      "cacheUsed": false,
+      "axioms": [],
+      "holes": 0
+    },
+    "laws": [
+      {
+        "name": "agent_no_yes",
+        "declName": "law-agent_no_yes",
+        "status": "proved"
+      },
+      {
+        "name": "agent_no_no",
+        "declName": "law-agent_no_no",
+        "status": "proved"
+      },
+      {
+        "name": "agent_no_note",
+        "declName": "law-agent_no_note",
+        "status": "proved"
+      },
+      {
+        "name": "agent_no_seen",
+        "declName": "law-agent_no_seen",
+        "status": "proved"
+      },
+      {
+        "name": "agent_no_dismiss",
+        "declName": "law-agent_no_dismiss",
+        "status": "proved"
+      },
+      {
+        "name": "agent_no_stop",
+        "declName": "law-agent_no_stop",
+        "status": "proved"
+      },
+      {
+        "name": "agent_no_govern",
+        "declName": "law-agent_no_govern",
+        "status": "proved"
+      },
+      {
+        "name": "owner_above_agent",
+        "declName": "law-owner_above_agent",
+        "status": "proved"
+      },
+      {
+        "name": "unadmitted_noop",
+        "declName": "law-unadmitted_noop",
+        "status": "proved"
+      },
+      {
+        "name": "board_floor_kept",
+        "declName": "law-board_floor_kept",
+        "status": "proved"
+      },
+      {
+        "name": "card_floor_kept",
+        "declName": "law-card_floor_kept",
+        "status": "proved"
+      }
+    ],
+    "theorems": []
+  },
+  "coverage": [
+    {
+      "law": "agent_no_yes",
+      "declaration": "law-agent_no_yes",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "agent_no_no",
+      "declaration": "law-agent_no_no",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "agent_no_note",
+      "declaration": "law-agent_no_note",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "agent_no_seen",
+      "declaration": "law-agent_no_seen",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "agent_no_dismiss",
+      "declaration": "law-agent_no_dismiss",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "agent_no_stop",
+      "declaration": "law-agent_no_stop",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "agent_no_govern",
+      "declaration": "law-agent_no_govern",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "owner_above_agent",
+      "declaration": "law-owner_above_agent",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "unadmitted_noop",
+      "declaration": "law-unadmitted_noop",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "board_floor_kept",
+      "declaration": "law-board_floor_kept",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "card_floor_kept",
+      "declaration": "law-card_floor_kept",
+      "readBack": "core",
+      "proof": "generated"
+    }
+  ],
+  "clients": [],
+  "clientsManifestSha256": null,
+  "mutations": {
+    "planSha256": "fad7cb8e362152f0040ce42d24e799d7600b42e894d5efca496eb70c1353da87",
+    "results": [
+      {
+        "name": "agent-answers-yes",
+        "target": {
+          "kind": "law",
+          "law": "agent_no_yes"
+        },
+        "kernelSha256": "20d06dcc84aa5b0974d03bd307e9f790799bd1b257c172bcb100923bbebf0744",
+        "specSha256": "57a97d351fa68d2eea099317cb601aef685adb5ef8a17335d416c2794effaa21",
+        "refuted": [
+          {
+            "name": "agent_no_yes",
+            "declName": "law-agent_no_yes",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.admits specs.ChAgent specs.EkAnswerYes ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "agent-answers-no",
+        "target": {
+          "kind": "law",
+          "law": "agent_no_no"
+        },
+        "kernelSha256": "25911a5591a5c0138141650798ee344832fdabbab4ebe43f51252b5c520e3a67",
+        "specSha256": "1cacdbbf13d38c4a8a686feb977d8ee12321a9779f49d2173692d2d54858356a",
+        "refuted": [
+          {
+            "name": "agent_no_no",
+            "declName": "law-agent_no_no",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.admits specs.ChAgent specs.EkAnswerNo ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "agent-forges-note",
+        "target": {
+          "kind": "law",
+          "law": "agent_no_note"
+        },
+        "kernelSha256": "ccdd678e199534db88f430c20f64e615223424f076f0b0f798a1d3a0e269b5ea",
+        "specSha256": "fe6f661bba62f54b21b960387c9bc1b07383851c01060f29c30ebe58cdf06af3",
+        "refuted": [
+          {
+            "name": "agent_no_note",
+            "declName": "law-agent_no_note",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.admits specs.ChAgent specs.EkOwnerNote ≡ false`"
+          },
+          {
+            "name": "unadmitted_noop",
+            "declName": "law-unadmitted_noop",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.apply_step (specs.Proj 0 0 0 0 0 0) (specs.Arrive specs.ChAgent specs.EkOwnerNote) ≡ specs.Proj 0 0 0 0 0 0`"
+          }
+        ]
+      },
+      {
+        "name": "agent-marks-seen",
+        "target": {
+          "kind": "law",
+          "law": "agent_no_seen"
+        },
+        "kernelSha256": "27da40a6399b40855d484cee8e6ada539b0d6ae61a6d436f378265bcc98422e0",
+        "specSha256": "c5b318ecc71b9408c5dd12cbafff1cb553671585711c53462c01940f4ad03695",
+        "refuted": [
+          {
+            "name": "agent_no_seen",
+            "declName": "law-agent_no_seen",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.admits specs.ChAgent specs.EkSeen ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "agent-dismisses",
+        "target": {
+          "kind": "law",
+          "law": "agent_no_dismiss"
+        },
+        "kernelSha256": "1d04570d9f0e77bddd5006e0cab3e320a6ad967dc59416c200a5c76f5287928c",
+        "specSha256": "0575424e9d11f7e77c9d2ba6da9da107c6dc366e94c81bf045bd87c8b7fe0176",
+        "refuted": [
+          {
+            "name": "agent_no_dismiss",
+            "declName": "law-agent_no_dismiss",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.admits specs.ChAgent specs.EkDismiss ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "agent-stops",
+        "target": {
+          "kind": "law",
+          "law": "agent_no_stop"
+        },
+        "kernelSha256": "49dcba43b69de28558faa7da510bdb324565b936e3c2969a566bed1f25f702c2",
+        "specSha256": "f2646edd7be3f9b1d0643a88ae74081d20f81dff68a93ff1890ed65b35e376cf",
+        "refuted": [
+          {
+            "name": "agent_no_stop",
+            "declName": "law-agent_no_stop",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.admits specs.ChAgent specs.EkStop ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "agent-governs",
+        "target": {
+          "kind": "law",
+          "law": "agent_no_govern"
+        },
+        "kernelSha256": "0904a35965cfa6624d74bc0ad0a5c414be9ef714ba9906d6dfc4b21c6da5a184",
+        "specSha256": "25ccc1d6a08ebee4682893ad58b1f26e5fd0f605bc782b089b1e5eff9414b69e",
+        "refuted": [
+          {
+            "name": "agent_no_govern",
+            "declName": "law-agent_no_govern",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.admits specs.ChAgent specs.EkGovern ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "invert-clearance",
+        "target": {
+          "kind": "law",
+          "law": "owner_above_agent"
+        },
+        "kernelSha256": "2d246c8e0afcfd1164ac19f5b4a0a7936f124842f03191c8f7a1255cb66a6596",
+        "specSha256": "a8f21ed06149102e7d0376e5c0715f85d91fa8c4e728152830803747b63f59c8",
+        "refuted": [
+          {
+            "name": "agent_no_yes",
+            "declName": "law-agent_no_yes",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.admits specs.ChAgent specs.EkAnswerYes ≡ false`"
+          },
+          {
+            "name": "agent_no_no",
+            "declName": "law-agent_no_no",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.admits specs.ChAgent specs.EkAnswerNo ≡ false`"
+          },
+          {
+            "name": "agent_no_note",
+            "declName": "law-agent_no_note",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.admits specs.ChAgent specs.EkOwnerNote ≡ false`"
+          },
+          {
+            "name": "agent_no_seen",
+            "declName": "law-agent_no_seen",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.admits specs.ChAgent specs.EkSeen ≡ false`"
+          },
+          {
+            "name": "agent_no_dismiss",
+            "declName": "law-agent_no_dismiss",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.admits specs.ChAgent specs.EkDismiss ≡ false`"
+          },
+          {
+            "name": "agent_no_stop",
+            "declName": "law-agent_no_stop",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.admits specs.ChAgent specs.EkStop ≡ false`"
+          },
+          {
+            "name": "agent_no_govern",
+            "declName": "law-agent_no_govern",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.admits specs.ChAgent specs.EkGovern ≡ false`"
+          },
+          {
+            "name": "owner_above_agent",
+            "declName": "law-owner_above_agent",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.leq specs.ChOwner specs.ChAgent ≡ false`"
+          },
+          {
+            "name": "unadmitted_noop",
+            "declName": "law-unadmitted_noop",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.apply_step (specs.Proj 0 0 0 0 0 0) (specs.Arrive specs.ChAgent specs.EkOwnerNote) ≡ specs.Proj 0 0 0 0 0 0`"
+          }
+        ]
+      },
+      {
+        "name": "bypass-admits",
+        "target": {
+          "kind": "law",
+          "law": "unadmitted_noop"
+        },
+        "kernelSha256": "1ac5d74c2fa279ead1b49a92c4f1b113d94d7163bdc1917c1b03eb8cd188d58f",
+        "specSha256": "52066854f650c6fa4fe68fd13f936fb7df8868f25891ec8ab5974c3d00e3db28",
+        "refuted": [
+          {
+            "name": "unadmitted_noop",
+            "declName": "law-unadmitted_noop",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.apply_step (specs.Proj 0 0 0 0 0 0) (specs.Arrive specs.ChAgent specs.EkOwnerNote) ≡ specs.Proj 0 0 0 0 0 0`"
+          }
+        ]
+      },
+      {
+        "name": "agent-lowers-board-floor",
+        "target": {
+          "kind": "law",
+          "law": "board_floor_kept"
+        },
+        "kernelSha256": "325d933218b5b6d7027fc6ad535b007b8b6b795ac977bb7db33c77272270506c",
+        "specSha256": "a1827519d661fdac85b3a123f95af034aadd4a721717184e5bf8f2d5bbd173a3",
+        "refuted": [
+          {
+            "name": "board_floor_kept",
+            "declName": "law-board_floor_kept",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.risk_needs_sig (specs.effective_risk specs.RlProtected specs.RlLocal specs.RlLocal) ≡ true`"
+          }
+        ]
+      },
+      {
+        "name": "agent-lowers-card-floor",
+        "target": {
+          "kind": "law",
+          "law": "card_floor_kept"
+        },
+        "kernelSha256": "2b85d6d78e4c18e204324879fac3c40791d6e29b102a2897086ede7088df2345",
+        "specSha256": "34584ecd17f010982a12f202aa285845b2737ea3f08dd5efae89b6051e0e10e6",
+        "refuted": [
+          {
+            "name": "card_floor_kept",
+            "declName": "law-card_floor_kept",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.risk_needs_sig (specs.effective_risk specs.RlLocal specs.RlProtected specs.RlLocal) ≡ true`"
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": null,
+  "wasm": {
+    "binary": "not-requested"
+  },
+  "rattle": "not-run",
+  "binaryEquivalence": "not-proved"
+}

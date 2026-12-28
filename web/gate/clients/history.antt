@@ -1,0 +1,277 @@
+-- SPDX-License-Identifier: CC0-1.0
+from specs use
+    Slot, Entries, Pool, TakeResult, DualPool, PoolHistory, StrangerHistory,
+    Unissued, Live, Empty, Entry, PoolOf, Took, Dual,
+    PStop, PMint, PTake, PPrune, PRestart, SHStop, SHMint, SHTake,
+    le, lt, empty_pool, pool_next, pool_entries, entries_len, lookup, all_below, pool_valid,
+    prune_cons, prune, trim, remove_cons, remove_id, mint_entries, mint_pool, prune_pool, restart_pool,
+    accepts, finish_take, take_pool, pool_of_take, accepted_of_take,
+    owners_of, mint_stranger, take_stranger_pool, run_pool, run_strangers,
+    in_time, expired
+from Prim.Native.Nat use ℕ, zero, suc
+from std.Path use ◌≡◌
+from std.Bool use Bool, true, false
+
+-- Helper lemmas on Entries length and pruning/trimming/removal
+pub len_prune_le : (es : Entries) (now ttl : ℕ) →
+    le (entries_len (prune es now ttl)) (entries_len es) ≡ true
+unfolding le entries_len prune prune_cons
+len_prune_le Empty now ttl = grind
+len_prune_le (Entry k b p nc born tail) now ttl = grind (len_prune_le tail now ttl)
+
+pub len_trim_le : (es : Entries) (cap : ℕ) →
+    le (entries_len (trim es cap)) cap ≡ true
+unfolding le entries_len trim
+len_trim_le Empty cap = grind
+len_trim_le (Entry k b p nc born tail) zero = grind
+len_trim_le (Entry k b p nc born tail) (suc c) = grind (len_trim_le tail c)
+
+pub len_remove_le : (es : Entries) (id : ℕ) →
+    le (entries_len (remove_id es id)) (entries_len es) ≡ true
+unfolding le entries_len remove_id remove_cons
+len_remove_le Empty id = grind
+len_remove_le (Entry k b p nc born tail) id = grind (len_remove_le tail id)
+
+pub len_mint_entries_le : (es : Entries) (id b p nc now ttl cap : ℕ) →
+    le (entries_len (mint_entries es id b p nc now ttl cap)) cap ≡ true
+unfolding le entries_len mint_entries
+len_mint_entries_le es id b p nc now ttl zero = grind
+len_mint_entries_le es id b p nc now ttl (suc c) =
+  grind (len_trim_le (prune es now ttl) c)
+
+pub len_mint_pool_le : (p : Pool) (b pr nc now ttl cap : ℕ) →
+    le (entries_len (pool_entries (mint_pool p b pr nc now ttl cap))) cap ≡ true
+unfolding pool_entries mint_pool
+len_mint_pool_le (PoolOf nid es) b pr nc now ttl cap =
+  len_mint_entries_le es nid b pr nc now ttl cap
+
+pub pool_bounded_go : (xs : PoolHistory) (cap : ℕ) (p : Pool) →
+    le (entries_len (pool_entries p)) cap ≡ true →
+    le (entries_len (pool_entries (run_pool xs cap p))) cap ≡ true
+unfolding le run_pool pool_entries prune_pool restart_pool take_pool finish_take pool_of_take entries_len
+pool_bounded_go PStop cap p h = h
+pool_bounded_go (PMint b pr nc now ttl t) cap p h =
+  pool_bounded_go t cap (mint_pool p b pr nc now ttl cap)
+    (len_mint_pool_le p b pr nc now ttl cap)
+pool_bounded_go (PTake id b pr nc now ttl t) cap (PoolOf nid es) h =
+  let hp : le (entries_len (prune es now ttl)) (entries_len es) ≡ true = len_prune_le es now ttl in
+  let hr : le (entries_len (remove_id (prune es now ttl) id)) (entries_len (prune es now ttl)) ≡ true =
+    len_remove_le (prune es now ttl) id in
+  let hnext : le (entries_len (pool_entries (pool_of_take (take_pool (PoolOf nid es) id b pr nc now ttl)))) cap ≡ true =
+    grind in
+  pool_bounded_go t cap (pool_of_take (take_pool (PoolOf nid es) id b pr nc now ttl)) hnext
+pool_bounded_go (PPrune now ttl t) cap (PoolOf nid es) h =
+  let hp : le (entries_len (prune es now ttl)) (entries_len es) ≡ true = len_prune_le es now ttl in
+  pool_bounded_go t cap (PoolOf nid (prune es now ttl)) grind
+pool_bounded_go (PRestart t) cap (PoolOf nid es) h =
+  pool_bounded_go t cap (PoolOf nid Empty) grind
+
+pub pool_size_bounded : (xs : PoolHistory) (cap : ℕ) →
+    le (entries_len (pool_entries (run_pool xs cap empty_pool))) cap ≡ true
+unfolding le empty_pool pool_entries entries_len
+pool_size_bounded xs cap = pool_bounded_go xs cap (PoolOf (suc zero) Empty) grind
+
+-- Helper lemmas on all_below (keys strictly less than next_id)
+pub all_below_mono : (es : Entries) (n m : ℕ) →
+    all_below es n ≡ true → le n m ≡ true → all_below es m ≡ true
+unfolding le all_below
+all_below_mono Empty n m h1 h2 = grind
+all_below_mono (Entry k b p nc born tail) n m h1 h2 = grind (all_below_mono tail n m grind h2)
+
+pub all_below_prune : (es : Entries) (n now ttl : ℕ) →
+    all_below es n ≡ true → all_below (prune es now ttl) n ≡ true
+unfolding all_below prune prune_cons
+all_below_prune Empty n now ttl h = grind
+all_below_prune (Entry k b p nc born tail) n now ttl h = grind (all_below_prune tail n now ttl grind)
+
+pub all_below_trim : (es : Entries) (n cap : ℕ) →
+    all_below es n ≡ true → all_below (trim es cap) n ≡ true
+unfolding all_below trim
+all_below_trim Empty n cap h = grind
+all_below_trim (Entry k b p nc born tail) n zero h = grind
+all_below_trim (Entry k b p nc born tail) n (suc c) h = grind (all_below_trim tail n c grind)
+
+pub all_below_remove : (es : Entries) (n id : ℕ) →
+    all_below es n ≡ true → all_below (remove_id es id) n ≡ true
+unfolding all_below remove_id remove_cons
+all_below_remove Empty n id h = grind
+all_below_remove (Entry k b p nc born tail) n id h = grind (all_below_remove tail n id grind)
+
+pub all_below_mint_entries : (es : Entries) (nid b p nc now ttl cap : ℕ) →
+    all_below es nid ≡ true →
+    all_below (mint_entries es nid b p nc now ttl cap) (suc nid) ≡ true
+unfolding le all_below mint_entries
+all_below_mint_entries es nid b p nc now ttl zero h = grind
+all_below_mint_entries es nid b p nc now ttl (suc c) h =
+  let h1 : all_below (prune es now ttl) nid ≡ true = all_below_prune es nid now ttl h in
+  let h2 : all_below (trim (prune es now ttl) c) nid ≡ true = all_below_trim (prune es now ttl) nid c h1 in
+  let h3 : all_below (trim (prune es now ttl) c) (suc nid) ≡ true = all_below_mono (trim (prune es now ttl) c) nid (suc nid) h2 grind in
+  grind
+
+pub mint_pool_valid : (p : Pool) (b pr nc now ttl cap : ℕ) →
+    pool_valid p ≡ true →
+    pool_valid (mint_pool p b pr nc now ttl cap) ≡ true
+unfolding pool_valid mint_pool
+mint_pool_valid (PoolOf nid es) b pr nc now ttl cap h =
+  grind (all_below_mint_entries es nid b pr nc now ttl cap h)
+
+pub mint_pool_next_lt : (p : Pool) (b pr nc now ttl cap w : ℕ) →
+    lt w (pool_next p) ≡ true →
+    lt w (pool_next (mint_pool p b pr nc now ttl cap)) ≡ true
+unfolding lt pool_next mint_pool
+mint_pool_next_lt (PoolOf nid es) b pr nc now ttl cap w h = grind
+
+-- Helper lemmas on lookup preservation of Unissued
+pub lookup_prune_unissued : (es : Entries) (now ttl w : ℕ) →
+    lookup es w ≡ Unissued → lookup (prune es now ttl) w ≡ Unissued
+unfolding lookup prune prune_cons
+lookup_prune_unissued Empty now ttl w h = grind
+lookup_prune_unissued (Entry k b p nc born tail) now ttl w h = grind (lookup_prune_unissued tail now ttl w grind)
+
+pub lookup_trim_unissued : (es : Entries) (cap w : ℕ) →
+    lookup es w ≡ Unissued → lookup (trim es cap) w ≡ Unissued
+unfolding lookup trim
+lookup_trim_unissued Empty cap w h = grind
+lookup_trim_unissued (Entry k b p nc born tail) zero w h = grind
+lookup_trim_unissued (Entry k b p nc born tail) (suc c) w h = grind (lookup_trim_unissued tail c w grind)
+
+pub lookup_remove_unissued : (es : Entries) (id w : ℕ) →
+    lookup es w ≡ Unissued → lookup (remove_id es id) w ≡ Unissued
+unfolding lookup remove_id remove_cons
+lookup_remove_unissued Empty id w h = grind
+lookup_remove_unissued (Entry k b p nc born tail) id w h = grind (lookup_remove_unissued tail id w grind)
+
+pub lookup_remove_self : (es : Entries) (id : ℕ) →
+    lookup (remove_id es id) id ≡ Unissued
+unfolding lookup remove_id remove_cons
+lookup_remove_self Empty id = grind
+lookup_remove_self (Entry k b p nc born tail) id = grind (lookup_remove_self tail id)
+
+pub lookup_mint_entries_unissued : (es : Entries) (nid b p nc now ttl cap w : ℕ) →
+    lt w nid ≡ true →
+    lookup es w ≡ Unissued →
+    lookup (mint_entries es nid b p nc now ttl cap) w ≡ Unissued
+unfolding lt lookup mint_entries
+lookup_mint_entries_unissued es nid b p nc now ttl zero w hw h = grind
+lookup_mint_entries_unissued es nid b p nc now ttl (suc c) w hw h =
+  let h1 : lookup (prune es now ttl) w ≡ Unissued = lookup_prune_unissued es now ttl w h in
+  let h2 : lookup (trim (prune es now ttl) c) w ≡ Unissued = lookup_trim_unissued (prune es now ttl) c w h1 in
+  grind
+
+pub mint_pool_keeps_unissued : (p : Pool) (b pr nc now ttl cap w : ℕ) →
+    lt w (pool_next p) ≡ true →
+    lookup (pool_entries p) w ≡ Unissued →
+    lookup (pool_entries (mint_pool p b pr nc now ttl cap)) w ≡ Unissued
+unfolding pool_next pool_entries mint_pool
+mint_pool_keeps_unissued (PoolOf nid es) b pr nc now ttl cap w hw hg =
+  lookup_mint_entries_unissued es nid b pr nc now ttl cap w hw hg
+
+-- Contrapositive: any key >= bound is Unissued in an all_below list!
+pub below_means_unissued : (es : Entries) (n w : ℕ) →
+    all_below es n ≡ true →
+    lt w n ≡ false →
+    lookup es w ≡ Unissued
+unfolding lt all_below lookup
+below_means_unissued Empty n w h1 h2 = grind
+below_means_unissued (Entry k b p nc born tail) n w h1 h2 =
+  grind (below_means_unissued tail n w grind h2)
+
+pub live_implies_below_case : (ltw : Bool) (es : Entries) (n id b p nc born : ℕ) →
+    lt id n ≡ ltw →
+    all_below es n ≡ true →
+    lookup es id ≡ Live b p nc born →
+    lt id n ≡ true
+live_implies_below_case true es n id b p nc born hlt h1 h2 = hlt
+live_implies_below_case false es n id b p nc born hlt h1 h2 =
+  let hu : lookup es id ≡ Unissued = below_means_unissued es n id h1 hlt in
+  grind
+
+pub live_implies_below : (es : Entries) (n id b p nc born : ℕ) →
+    all_below es n ≡ true →
+    lookup es id ≡ Live b p nc born →
+    lt id n ≡ true
+live_implies_below es n id b p nc born h1 h2 =
+  live_implies_below_case (lt id n) es n id b p nc born grind h1 h2
+
+-- Main theorem: any forgotten / absent ID < next_id stays Unissued across ANY history
+pub forgotten_stays_absent : (xs : PoolHistory) (cap : ℕ) (p : Pool) (w : ℕ) →
+    pool_valid p ≡ true →
+    lt w (pool_next p) ≡ true →
+    lookup (pool_entries p) w ≡ Unissued →
+    lookup (pool_entries (run_pool xs cap p)) w ≡ Unissued
+unfolding lt run_pool pool_valid pool_next pool_entries prune_pool restart_pool take_pool finish_take pool_of_take all_below lookup
+forgotten_stays_absent PStop cap p w hv hw hg = hg
+forgotten_stays_absent (PMint b pr nc now ttl t) cap p w hv hw hg =
+  forgotten_stays_absent t cap (mint_pool p b pr nc now ttl cap) w
+    (mint_pool_valid p b pr nc now ttl cap hv)
+    (mint_pool_next_lt p b pr nc now ttl cap w hw)
+    (mint_pool_keeps_unissued p b pr nc now ttl cap w hw hg)
+forgotten_stays_absent (PTake id b pr nc now ttl t) cap (PoolOf nid es) w hv hw hg =
+  let hp_v : all_below (prune es now ttl) nid ≡ true = all_below_prune es nid now ttl hv in
+  let hr_v : all_below (remove_id (prune es now ttl) id) nid ≡ true = all_below_remove (prune es now ttl) nid id hp_v in
+  let hp_g : lookup (prune es now ttl) w ≡ Unissued = lookup_prune_unissued es now ttl w hg in
+  let hr_g : lookup (remove_id (prune es now ttl) id) w ≡ Unissued = lookup_remove_unissued (prune es now ttl) id w hp_g in
+  let p2 : Pool = pool_of_take (take_pool (PoolOf nid es) id b pr nc now ttl) in
+  let hv2 : pool_valid p2 ≡ true = grind in
+  let hw2 : lt w (pool_next p2) ≡ true = grind in
+  let hg2 : lookup (pool_entries p2) w ≡ Unissued = grind in
+  forgotten_stays_absent t cap p2 w hv2 hw2 hg2
+forgotten_stays_absent (PPrune now ttl t) cap (PoolOf nid es) w hv hw hg =
+  forgotten_stays_absent t cap (PoolOf nid (prune es now ttl)) w
+    (all_below_prune es nid now ttl hv) hw (lookup_prune_unissued es now ttl w hg)
+forgotten_stays_absent (PRestart t) cap (PoolOf nid es) w hv hw hg =
+  forgotten_stays_absent t cap (PoolOf nid Empty) w grind hw grind
+
+pub accepted_implies_below_case : (ltw : Bool) (es : Entries) (n id b pr nc now ttl : ℕ) →
+    lt id n ≡ ltw →
+    all_below es n ≡ true →
+    accepts (lookup es id) b pr nc now ttl ≡ true →
+    lt id n ≡ true
+unfolding accepts
+accepted_implies_below_case true es n id b pr nc now ttl hlt h1 h2 = hlt
+accepted_implies_below_case false es n id b pr nc now ttl hlt h1 h2 =
+  let hu : lookup es id ≡ Unissued = below_means_unissued es n id h1 hlt in
+  grind
+
+pub accepted_implies_below : (es : Entries) (n id b pr nc now ttl : ℕ) →
+    all_below es n ≡ true →
+    accepts (lookup es id) b pr nc now ttl ≡ true →
+    lt id n ≡ true
+accepted_implies_below es n id b pr nc now ttl h1 h2 =
+  accepted_implies_below_case (lt id n) es n id b pr nc now ttl grind h1 h2
+
+pub one_use : (xs : PoolHistory) (cap : ℕ) (p : Pool) (id b pr nc now ttl b2 pr2 nc2 now2 ttl2 : ℕ) →
+    pool_valid p ≡ true →
+    accepted_of_take (take_pool p id b pr nc now ttl) ≡ true →
+    accepted_of_take (take_pool (run_pool xs cap (pool_of_take (take_pool p id b pr nc now ttl))) id b2 pr2 nc2 now2 ttl2) ≡ false
+unfolding lt pool_valid take_pool finish_take pool_of_take accepted_of_take accepts pool_entries pool_next
+one_use xs cap (PoolOf nid es) id b pr nc now ttl b2 pr2 nc2 now2 ttl2 hv hok =
+  let hacc : accepts (lookup es id) b pr nc now ttl ≡ true = grind in
+  let h_below : lt id nid ≡ true = accepted_implies_below es nid id b pr nc now ttl hv hacc in
+  let hp_v : all_below (prune es now ttl) nid ≡ true = all_below_prune es nid now ttl hv in
+  let hr_v : all_below (remove_id (prune es now ttl) id) nid ≡ true = all_below_remove (prune es now ttl) nid id hp_v in
+  let h_gone : lookup (remove_id (prune es now ttl) id) id ≡ Unissued = lookup_remove_self (prune es now ttl) id in
+  let p1 : Pool = PoolOf nid (remove_id (prune es now ttl) id) in
+  let h_stay : lookup (pool_entries (run_pool xs cap p1)) id ≡ Unissued =
+    forgotten_stays_absent xs cap p1 id hr_v h_below h_gone in
+  grind
+
+pub restart_denies_old_live : (xs : PoolHistory) (cap : ℕ) (p : Pool) (id b pr nc born b2 pr2 nc2 now2 ttl2 : ℕ) →
+    pool_valid p ≡ true →
+    lookup (pool_entries p) id ≡ Live b pr nc born →
+    accepted_of_take (take_pool (run_pool xs cap (restart_pool p)) id b2 pr2 nc2 now2 ttl2) ≡ false
+unfolding lt pool_valid pool_entries pool_next restart_pool take_pool finish_take accepted_of_take accepts all_below lookup
+restart_denies_old_live xs cap (PoolOf nid es) id b pr nc born b2 pr2 nc2 now2 ttl2 hv hlive =
+  let h_below : lt id nid ≡ true = live_implies_below es nid id b pr nc born hv hlive in
+  let h_stay : lookup (pool_entries (run_pool xs cap (PoolOf nid Empty))) id ≡ Unissued =
+    forgotten_stays_absent xs cap (PoolOf nid Empty) id grind h_below grind in
+  grind
+
+pub stranger_pool_isolated : (xs : StrangerHistory) (ds : DualPool) →
+    owners_of (run_strangers xs ds) ≡ owners_of ds
+unfolding run_strangers owners_of mint_stranger take_stranger_pool
+stranger_pool_isolated SHStop ds = grind
+stranger_pool_isolated (SHMint b p nc now ttl cap xs) (Dual s o) =
+  stranger_pool_isolated xs (Dual (mint_pool s b p nc now ttl cap) o)
+stranger_pool_isolated (SHTake id b p nc now ttl xs) (Dual s o) =
+  stranger_pool_isolated xs (Dual (pool_of_take (take_pool s id b p nc now ttl)) o)

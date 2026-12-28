@@ -33,6 +33,14 @@ import ./src/proof_delivery.bend as DP
 import ./src/delivery.bend as D
 import ./src/proof_sign.bend as SP
 import ./src/proof_snapshot.bend as SS
+import ./src/display.bend as Display
+import ./src/proof_display.bend as ProofDisplay
+
+def L.displayed_text_unique(a,b,w,v,head,tail,first,second):
+  ProofDisplay.unique(a,b,
+    U.document_rows(Display.encode(a,""), Nat.max(2n,w), 0n, "| ", "", Nil{}),
+    U.document_rows(Display.encode(b,""), Nat.max(2n,v), 0n, "| ", "", Nil{}),
+    head,tail,first,second)
 
 
 
@@ -176,9 +184,9 @@ def prove_clamp_le(+sc: Nat, +total: Nat, +rows: Nat) ->
 def L.scroll_bounded(app, ui, cols, rows, down, wheel):
   match ui down wheel:
     case SL.ModeList{sel, sc, d} True{} _:
-      prove_clamp_le(Nat.add(sc, 2n), SL.vbuf_y(SL.build_list_vbuf(app, cols, sel, d)), rows)
+      prove_clamp_le(Nat.add(sc, 2n), SL.vbuf_y(SC.list_vbuf_with_holds(False{}, app, cols, sel, d)), rows)
     case SL.ModeList{sel, sc, d} False{} _:
-      prove_clamp_le(Nat.sub(sc, 2n), SL.vbuf_y(SL.build_list_vbuf(app, cols, sel, d)), rows)
+      prove_clamp_le(Nat.sub(sc, 2n), SL.vbuf_y(SC.list_vbuf_with_holds(False{}, app, cols, sel, d)), rows)
     case SL.ModeCard{jk, sc, notice} True{} True{}:
       prove_clamp_le(Nat.add(sc, 2n), SL.vbuf_y(SC.build_card_vbuf(app, jk, notice, cols)), rows)
     case SL.ModeCard{jk, sc, notice} False{} True{}:
@@ -222,3 +230,60 @@ def L.older_snapshot_never_replaces_newer(current, offered, no):
   SS.keep(current, offered, no)
 def L.newer_snapshot_is_adopted(current, offered, yes):
   SS.advance(current, offered, yes)
+
+def L.read_nat_48_rejects_overflow(s, bad):
+  DP.read_nat_48_rejects(s, bad)
+def L.read_nat_48_accepts_fit(s, ok):
+  DP.read_nat_48_accepts(s, ok)
+def L.boot_rejects_signed(sr, now, app):
+  DP.boot_rejects_signed(sr, now, app)
+def L.boot_rejects_answer(ts, eid, q, sl, ch, sg, now, app):
+  DP.boot_rejects_answer(ts, eid, q, sl, ch, sg, now, app)
+def L.boot_deliver_twice(line, acc, now, middle):
+  DP.any_request_boot(D.request(line), acc, now, middle)
+def L.board_id_immutable(app, ln, ts, eid, new_bid, non_empty):
+  DP.board_id_keep(app, ln, ts, eid, new_bid, non_empty)
+def L.sign_text_view_injective(left, right, eq):
+  SP.injective_fields(left, right, eq)
+def L.inbox_never_admits_owner_note(now, ts, eid, k, ti, par, src, bd):
+  DP.inbox_refuses_owner_note(now, ts, eid, k, ti, par, src, bd)
+def L.inbox_never_admits_answer(now, ts, eid, q, sl, ch, sg):
+  DP.inbox_refuses_answer(now, ts, eid, q, sl, ch, sg)
+def L.inbox_never_admits_seen(now, ts, eid, jk):
+  DP.inbox_refuses_seen(now, ts, eid, jk)
+def L.inbox_never_admits_dismiss(now, ts, eid, q):
+  DP.inbox_refuses_dismiss(now, ts, eid, q)
+def L.inbox_never_admits_withdraw(now, ts, eid, q, r):
+  DP.inbox_refuses_withdraw(now, ts, eid, q, r)
+def L.inbox_never_admits_stop(now, ts, eid):
+  DP.inbox_refuses_stop(now, ts, eid)
+def L.visible_no_hidden(s):
+  PS.prove_visible_no_hidden(s)
+def L.sanitize_no_hidden(s):
+  PS.prove_sanitize_no_hidden(s)
+def L.tui_yes_requires_full_view(en, app, jk, sc, notice, drawn_hits, cols, rows, not_end):
+  PF.prove_tui_yes_requires_full_view(en, app, jk, sc, notice, drawn_hits, cols, rows, not_end)
+def L.answer_refuses_version_drift(app, qid, seal, choice, signed, ts, item, qver, ps, sc, co, dl, cl, pa, rep, area, keeper, cv, dep, eff, lim, reqs, after, ist, ev, is_open, has_it, drift):
+  PD.prove_ans_refuses_drift(app, qid, seal, choice, signed, ts, item, qver, ps, sc, co, dl, cl, pa, rep, area, keeper, cv, dep, eff, lim, reqs, after, ist, ev, is_open, has_it, drift)
+def L.webauthn_sig_requires_uv(flags, has_ext, origin, expected_origin, client_data, no_uv):
+  PF.prove_webauthn_requires_uv(flags, has_ext, origin, expected_origin, client_data, no_uv)
+def L.webauthn_sig_requires_origin(flags, has_ext, origin, expected_origin, client_data, bad_orig):
+  PF.prove_webauthn_requires_origin(flags, has_ext, origin, expected_origin, client_data, bad_orig)
+def L.webauthn_sig_requires_nonempty_origin(flags, has_ext, origin, client_data):
+  PF.prove_webauthn_requires_nonempty_origin(flags, has_ext, origin, client_data)
+def L.bound_web_yes_never_direct(sl, eid, q, rev, exp, sp, now):
+  {==}
+def L.bound_web_renew_never_direct(sl, eid, sun, exp, sp, now):
+  {==}
+def L.bound_web_resume_never_direct(sl, eid, ask, exp, sp, now):
+  {==}
+def L.bound_web_clock_reset_never_direct(sl, eid, tgt, exp, sp, now):
+  {==}
+def L.inbox_never_admits_hold_start(now, ts, eid, op, q, sl, rev, ctx, dly, txt):
+  DP.inbox_refuses_hold_start(now, ts, eid, op, q, sl, rev, ctx, dly, txt)
+def L.inbox_never_admits_hold_shown(now, ts, eid, hid, tty, tot, bot):
+  DP.inbox_refuses_hold_shown(now, ts, eid, hid, tty, tot, bot)
+def L.inbox_never_admits_hold_commit(now, ts, eid, hid):
+  DP.inbox_refuses_hold_commit(now, ts, eid, hid)
+def L.tui_cooling_blocks_approve(en, app, jk, sc, notice, sha, lns, txt, ok, bq, sqid, sseal, ch, drawn_hits, cols, rows):
+  PF.prove_tui_cooling_blocks_approve(en, app, jk, sc, notice, sha, lns, txt, ok, bq, sqid, sseal, ch, drawn_hits, cols, rows)

@@ -1,0 +1,658 @@
+{
+  "format": "b2r-assurance-v1",
+  "status": "passed",
+  "version": "0.5.0",
+  "locks": {
+    "bend": "f9980ebf605852713f254bcccb91d940c60353cbcf688b428688f6acce98199c",
+    "antt": "2832934509e015345ae8c21aa5ea875a745a9de821c8239d8ce543def8666a55"
+  },
+  "translation": {
+    "kernel": "kernel.bend",
+    "crateName": "hold_rules",
+    "status": "matches-fresh-translation",
+    "bendInputs": {
+      "kernel.bend": "248cc4e26b50e4f6db2103c84e17d542f77141cf85b642bbbdd49794c770c1fa",
+      "MutantLaws.bend": "805d554567f56ef5e76b5150faed409e524f52523f32a97f2f726d332192d525"
+    },
+    "sourceInputs": {
+      "kernel": {
+        "path": "kernel.bend",
+        "sha256": "248cc4e26b50e4f6db2103c84e17d542f77141cf85b642bbbdd49794c770c1fa"
+      },
+      "laws": {
+        "path": "MutantLaws.bend",
+        "sha256": "805d554567f56ef5e76b5150faed409e524f52523f32a97f2f726d332192d525"
+      }
+    },
+    "files": {
+      "BUILD.bazel": "69a1be060d0b5ecb9a289918662195c884bf5448ad2cf8780f8b9051df728453",
+      "bend2rattle.manifest.json": "2c4ac22b377f9e89248d143fb563bef674e613bf39c3d37b91f73583134ec762",
+      "proofs/Invariants.antt": "8fa9a1f87ca0bb4224b598dbe120269e6dffde1115eff19508fd598b6a74acc6",
+      "proofs/Lib.antt": "7ed9f2403634bdcbf863a6ff0718a15dd3ad91f0a6559bab89a2538aab8b8392",
+      "roundtrip/Back.bend": "6d41cf5d07bee932e8fd3b91418543fb6eb0df263f00c991134731ce4d0276dd",
+      "roundtrip/LawsCore.bend": "89851101abb177678d064ea99c0c55ea3b12c8407015a7f0bdb0007bf3d1daea",
+      "roundtrip/Original.bend": "248cc4e26b50e4f6db2103c84e17d542f77141cf85b642bbbdd49794c770c1fa",
+      "roundtrip/bin.bend": "6aef990fc51db18e5393215e083f5c54ea3dc28eb55bdcd56f006fee08367168",
+      "roundtrip/bin_lemmas.bend": "bdf028972757d78993d4a3d84067369b7d58f505a0160d8bb808cd82d9be4841",
+      "roundtrip/bin_spec.bend": "4a9ca9ebbf5444ce7286ce256232bba09a6752b8ebd8278e8cbdd078addb6929",
+      "roundtrip/u32_lemmas.bend": "83611e521dcc80b89bb3706d899a0982b6f6ee4116948a57ba1f891c197ce2ba",
+      "roundtrip/word_lemmas.bend": "5d961f9ddf20a844ebefc92d7e2f375340bd583855a89eab6b3666c64a5f5f6d",
+      "specs/Lib.antt": "41f35adffe8346855f4f5514ca8172bf0be2f94675553c9305232a6153678e1d",
+      "src/kernel.rt": "ba990b6530d44dbab1cc4c93b4bb61c80b1a33865ec70c0d5e4fafed532d9305",
+      "src/laws.rt": "9eea6674a6e4530aef6bb409d87058e8490be339b52b5cb70e15ba1740a38952",
+      "src/lib.rt": "c3a447118d21e7adfaf45b80ab9c0bbc6f75657c0155fe763e2ed2b017487c34"
+    }
+  },
+  "requireCore": true,
+  "readBack": {
+    "functions": 25,
+    "equations": 107,
+    "confirmed": 107,
+    "unread": [],
+    "outside": [],
+    "checkedBy": {
+      "op_needs_hold": "core",
+      "is_direct": "core",
+      "is_held": "core",
+      "is_refused": "core",
+      "sig_disposition": "core",
+      "display_complete": "core",
+      "min_hold_ms": "core",
+      "effective_delay": "core",
+      "elapsed_ok": "core",
+      "receive": "core",
+      "mark_shown_if": "core",
+      "mark_shown": "core",
+      "withdraw": "core",
+      "restart": "core",
+      "commit_if": "core",
+      "commit": "core",
+      "is_effective": "core",
+      "due_on_tick": "core",
+      "is_withdrawn": "core",
+      "is_active": "core",
+      "hold_inv": "core",
+      "not_shown_yet": "core",
+      "apply_step": "core",
+      "run_hold": "core",
+      "has_valid_show": "core"
+    },
+    "laws": 18,
+    "lawsCheckedBy": {
+      "waiting_does_not_block_m": "core",
+      "waiting_does_not_hurry_m": "core",
+      "passkey_cli_refused_m": "core",
+      "passkey_no_nonce_m": "core",
+      "passkey_web_yes_holds_m": "core",
+      "passkey_web_renew_holds_m": "core",
+      "ssh_cli_direct_m": "core",
+      "min_delay_m": "core",
+      "no_tty_shown_m": "core",
+      "clipped_shown_m": "core",
+      "receive_not_effective_m": "core",
+      "commit_unshown_m": "core",
+      "commit_early_m": "core",
+      "commit_rollback_m": "core",
+      "commit_below_min_m": "core",
+      "reopen_withdrawn_m": "core",
+      "withdraw_shown_m": "core",
+      "restart_shown_m": "core"
+    },
+    "fallback": [],
+    "expanded": []
+  },
+  "sourceProof": {
+    "status": "unproved-allowed",
+    "laws": "MutantLaws.bend",
+    "proof": null,
+    "allowUnprovedLaws": true
+  },
+  "omittedGenerics": [],
+  "antt": {
+    "spec": {
+      "ok": true,
+      "declarations": 36,
+      "verdict": "accepted"
+    },
+    "source": {
+      "kernel": "kernel.bend",
+      "laws": "MutantLaws.bend",
+      "checkedSpec": true,
+      "checkedLaws": true,
+      "summary": "compared specs/Lib.antt and law statements against kernel.bend and MutantLaws.bend as written by bend2rattle."
+    },
+    "trust": {
+      "nativeExtensions": [
+        "nat"
+      ],
+      "nativeUsed": [
+        "Prim.Native.Nat.compare",
+        "Prim.Native.Nat.ℕ",
+        "Prim.Native.Nat.◌%◌",
+        "Prim.Native.Nat.◌*◌",
+        "Prim.Native.Nat.◌+◌",
+        "Prim.Native.Nat.◌-◌"
+      ],
+      "cacheUsed": false,
+      "axioms": [],
+      "holes": 0
+    },
+    "laws": [
+      {
+        "name": "waiting_does_not_block_m",
+        "declName": "law-waiting_does_not_block_m",
+        "status": "proved"
+      },
+      {
+        "name": "waiting_does_not_hurry_m",
+        "declName": "law-waiting_does_not_hurry_m",
+        "status": "proved"
+      },
+      {
+        "name": "passkey_cli_refused_m",
+        "declName": "law-passkey_cli_refused_m",
+        "status": "proved"
+      },
+      {
+        "name": "passkey_no_nonce_m",
+        "declName": "law-passkey_no_nonce_m",
+        "status": "proved"
+      },
+      {
+        "name": "passkey_web_yes_holds_m",
+        "declName": "law-passkey_web_yes_holds_m",
+        "status": "proved"
+      },
+      {
+        "name": "passkey_web_renew_holds_m",
+        "declName": "law-passkey_web_renew_holds_m",
+        "status": "proved"
+      },
+      {
+        "name": "ssh_cli_direct_m",
+        "declName": "law-ssh_cli_direct_m",
+        "status": "proved"
+      },
+      {
+        "name": "min_delay_m",
+        "declName": "law-min_delay_m",
+        "status": "proved"
+      },
+      {
+        "name": "no_tty_shown_m",
+        "declName": "law-no_tty_shown_m",
+        "status": "proved"
+      },
+      {
+        "name": "clipped_shown_m",
+        "declName": "law-clipped_shown_m",
+        "status": "proved"
+      },
+      {
+        "name": "receive_not_effective_m",
+        "declName": "law-receive_not_effective_m",
+        "status": "proved"
+      },
+      {
+        "name": "commit_unshown_m",
+        "declName": "law-commit_unshown_m",
+        "status": "proved"
+      },
+      {
+        "name": "commit_early_m",
+        "declName": "law-commit_early_m",
+        "status": "proved"
+      },
+      {
+        "name": "commit_rollback_m",
+        "declName": "law-commit_rollback_m",
+        "status": "proved"
+      },
+      {
+        "name": "commit_below_min_m",
+        "declName": "law-commit_below_min_m",
+        "status": "proved"
+      },
+      {
+        "name": "reopen_withdrawn_m",
+        "declName": "law-reopen_withdrawn_m",
+        "status": "proved"
+      },
+      {
+        "name": "withdraw_shown_m",
+        "declName": "law-withdraw_shown_m",
+        "status": "proved"
+      },
+      {
+        "name": "restart_shown_m",
+        "declName": "law-restart_shown_m",
+        "status": "proved"
+      }
+    ],
+    "theorems": []
+  },
+  "coverage": [
+    {
+      "law": "waiting_does_not_block_m",
+      "declaration": "law-waiting_does_not_block_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "waiting_does_not_hurry_m",
+      "declaration": "law-waiting_does_not_hurry_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "passkey_cli_refused_m",
+      "declaration": "law-passkey_cli_refused_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "passkey_no_nonce_m",
+      "declaration": "law-passkey_no_nonce_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "passkey_web_yes_holds_m",
+      "declaration": "law-passkey_web_yes_holds_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "passkey_web_renew_holds_m",
+      "declaration": "law-passkey_web_renew_holds_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "ssh_cli_direct_m",
+      "declaration": "law-ssh_cli_direct_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "min_delay_m",
+      "declaration": "law-min_delay_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "no_tty_shown_m",
+      "declaration": "law-no_tty_shown_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "clipped_shown_m",
+      "declaration": "law-clipped_shown_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "receive_not_effective_m",
+      "declaration": "law-receive_not_effective_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "commit_unshown_m",
+      "declaration": "law-commit_unshown_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "commit_early_m",
+      "declaration": "law-commit_early_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "commit_rollback_m",
+      "declaration": "law-commit_rollback_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "commit_below_min_m",
+      "declaration": "law-commit_below_min_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "reopen_withdrawn_m",
+      "declaration": "law-reopen_withdrawn_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "withdraw_shown_m",
+      "declaration": "law-withdraw_shown_m",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "restart_shown_m",
+      "declaration": "law-restart_shown_m",
+      "readBack": "core",
+      "proof": "generated"
+    }
+  ],
+  "clients": [],
+  "clientsManifestSha256": null,
+  "mutations": {
+    "planSha256": "cab7916fe3f6fad47ecb0712ce421998f248921fcb9253678574872299bfe242",
+    "results": [
+      {
+        "name": "skip-due-when-waiting",
+        "target": {
+          "kind": "law",
+          "law": "waiting_does_not_block_m"
+        },
+        "kernelSha256": "239a2c052969c214a995ef02f9a875511eaef5d98662f44cb584c1e8ebc72517",
+        "specSha256": "0db388ad0c92b6f874aeef8a963ad8fb0ac6bed08558b29bbfbde56518386dd0",
+        "refuted": [
+          {
+            "name": "waiting_does_not_block_m",
+            "declName": "law-waiting_does_not_block_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.due_on_tick true 10 5000 5010 ≡ true`"
+          }
+        ]
+      },
+      {
+        "name": "early-when-waiting",
+        "target": {
+          "kind": "law",
+          "law": "waiting_does_not_hurry_m"
+        },
+        "kernelSha256": "f8c2231887139dcef41076fdbf0048315a7407a60b2694648bee8fac36645756",
+        "specSha256": "2863cee1d5983a1987268a2782657db11b495ac2e3b9ce20e5ba728edffca844",
+        "refuted": [
+          {
+            "name": "waiting_does_not_hurry_m",
+            "declName": "law-waiting_does_not_hurry_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.due_on_tick true 10 5000 5009 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "passkey-cli-direct",
+        "target": {
+          "kind": "law",
+          "law": "passkey_cli_refused_m"
+        },
+        "kernelSha256": "358d887f2f1859e6880ee52557ce243d8c90a60949af705bf7d044ae8baa01a7",
+        "specSha256": "4dcf9acff3dec90c9b75d9fd1d0a9b84cc2d54b3f408eb888a69e17f91fdf518",
+        "refuted": [
+          {
+            "name": "passkey_cli_refused_m",
+            "declName": "law-passkey_cli_refused_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.sig_disposition specs.OpYes specs.FmtCli specs.KeyPasskey false ≡ specs.DispRefuse`"
+          }
+        ]
+      },
+      {
+        "name": "passkey-without-nonce-hold",
+        "target": {
+          "kind": "law",
+          "law": "passkey_no_nonce_m"
+        },
+        "kernelSha256": "a52af882b1a21888afebe15b56bb651b06217f3f2ad06a6015e46021bf89acc4",
+        "specSha256": "5115c699dd0096d64afebc88cef2207ef9e99cafe307cc9845ad9ee61bfa9842",
+        "refuted": [
+          {
+            "name": "passkey_no_nonce_m",
+            "declName": "law-passkey_no_nonce_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.sig_disposition specs.OpYes specs.FmtWeb specs.KeyPasskey false ≡ specs.DispRefuse`"
+          }
+        ]
+      },
+      {
+        "name": "passkey-web-skip-hold",
+        "target": {
+          "kind": "law",
+          "law": "passkey_web_yes_holds_m"
+        },
+        "kernelSha256": "980e21e3235976a28cc48fc4e2815c03326c55a74f07c021adf2b1a36059096c",
+        "specSha256": "45b034e5c97af371103d427300bc39b37a4743ae3f5ac488de13271d48d1536d",
+        "refuted": [
+          {
+            "name": "passkey_web_yes_holds_m",
+            "declName": "law-passkey_web_yes_holds_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.sig_disposition specs.OpYes specs.FmtWeb specs.KeyPasskey true ≡ specs.DispHold`"
+          },
+          {
+            "name": "passkey_web_renew_holds_m",
+            "declName": "law-passkey_web_renew_holds_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.sig_disposition specs.OpRenew specs.FmtWeb specs.KeyPasskey true ≡ specs.DispHold`"
+          }
+        ]
+      },
+      {
+        "name": "passkey-renew-skip-hold",
+        "target": {
+          "kind": "law",
+          "law": "passkey_web_renew_holds_m"
+        },
+        "kernelSha256": "b6df12323e1f3a0c8dfec46818a084030cece356f176bc6e49e0d581f9111eef",
+        "specSha256": "556e6cb41b8968b217581469e0d6762e959d28a3b306e52726e295938e8bdeb3",
+        "refuted": [
+          {
+            "name": "passkey_web_renew_holds_m",
+            "declName": "law-passkey_web_renew_holds_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.sig_disposition specs.OpRenew specs.FmtWeb specs.KeyPasskey true ≡ specs.DispHold`"
+          }
+        ]
+      },
+      {
+        "name": "drop-min-delay-floor",
+        "target": {
+          "kind": "law",
+          "law": "min_delay_m"
+        },
+        "kernelSha256": "5ad67828018fbf86523c4b303391ff1ec9fd84967c744e1348dd0e284ba6e8b2",
+        "specSha256": "873242ee764d7a44e5198605567a7d75c5dc6575593f72fafc19556b3471d3ba",
+        "refuted": [
+          {
+            "name": "min_delay_m",
+            "declName": "law-min_delay_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.effective_delay 0 ≡ 5000`"
+          }
+        ]
+      },
+      {
+        "name": "show-without-tty",
+        "target": {
+          "kind": "law",
+          "law": "no_tty_shown_m"
+        },
+        "kernelSha256": "03907079b65a7c0e2398afc57a2e7c51207c79e233f9af6d826018b4640727d1",
+        "specSha256": "b0d22f3cbb02997aae702e93a31000cf11b4165a5fd8a97cc1eef0455ffb08be",
+        "refuted": [
+          {
+            "name": "no_tty_shown_m",
+            "declName": "law-no_tty_shown_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.mark_shown (specs.HPending 10 5000) 20 (specs.Disp false 10 20) ≡ specs.HPending 10 5000`"
+          }
+        ]
+      },
+      {
+        "name": "show-clipped-text",
+        "target": {
+          "kind": "law",
+          "law": "clipped_shown_m"
+        },
+        "kernelSha256": "33bf343bbecbd0823a825cdddb94c9b8e472ee4e48d73f8a1f803a9b0fe06ebf",
+        "specSha256": "6eac48c503cd5d87aca7883ce1f3ff1a95c6c884b0727dec866737df788b652d",
+        "refuted": [
+          {
+            "name": "clipped_shown_m",
+            "declName": "law-clipped_shown_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.mark_shown (specs.HPending 10 5000) 20 (specs.Disp true 40 23) ≡ specs.HPending 10 5000`"
+          }
+        ]
+      },
+      {
+        "name": "receive-immediate-effective",
+        "target": {
+          "kind": "law",
+          "law": "receive_not_effective_m"
+        },
+        "kernelSha256": "b38eb29a6eeec69ef897024837d61f2ec955114e5af3cf99e9cf9a6f6b2776ed",
+        "specSha256": "c9e0704a269fc8b5ec9ada47fe8529816ecbd8e7da45358585b068a1147d0046",
+        "refuted": [
+          {
+            "name": "receive_not_effective_m",
+            "declName": "law-receive_not_effective_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.is_effective (specs.receive specs.HNone 10 5000) ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "commit-without-show",
+        "target": {
+          "kind": "law",
+          "law": "commit_unshown_m"
+        },
+        "kernelSha256": "08db260895f7f914f595a63ca5fa3460f908c99f7d155f197d17abc55d1a75cb",
+        "specSha256": "aa1b9ed7c85ea8fa8cbb4bad313620b272ce2f89b98a143e8060767e87a5ec53",
+        "refuted": [
+          {
+            "name": "commit_unshown_m",
+            "declName": "law-commit_unshown_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.is_effective (specs.commit (specs.HPending 10 5000) 9999) ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "commit-before-delay",
+        "target": {
+          "kind": "law",
+          "law": "commit_early_m"
+        },
+        "kernelSha256": "c69514b004e1e4cdbcd441c1c6e30cf6e63ebc6abdf7436de8b0ea6569f5395c",
+        "specSha256": "a6eaa793ff9f1f7e3bcba8ee388af2755b5643e51f4e610f6a386c71aca4a613",
+        "refuted": [
+          {
+            "name": "waiting_does_not_hurry_m",
+            "declName": "law-waiting_does_not_hurry_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.due_on_tick true 10 5000 5009 ≡ false`"
+          },
+          {
+            "name": "commit_early_m",
+            "declName": "law-commit_early_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.is_effective (specs.commit (specs.HShown 10 5000) 5009) ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "commit-clock-rollback",
+        "target": {
+          "kind": "law",
+          "law": "commit_rollback_m"
+        },
+        "kernelSha256": "491b8a6b89fd5d5793444b2f5cb4534e229c258a9461f6a14d0db788ebc19cdf",
+        "specSha256": "4c27ab34b48070d7ea4889ea57fc2044ab3498dbe0362c293cc7a6be68492d65",
+        "refuted": [
+          {
+            "name": "commit_rollback_m",
+            "declName": "law-commit_rollback_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.elapsed_ok 99 100 0 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "commit-ignore-min-delay",
+        "target": {
+          "kind": "law",
+          "law": "commit_below_min_m"
+        },
+        "kernelSha256": "f4971734b54d2ed1568b7ddc4d73d38ace85c56b2d0b4b83c4d3e194b7e7b986",
+        "specSha256": "89add4cc680546b01ba1cefa6f6cd62310691a9e86f702311764429c89e32d14",
+        "refuted": [
+          {
+            "name": "commit_below_min_m",
+            "declName": "law-commit_below_min_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.is_effective (specs.commit (specs.HShown 10 100) 9999) ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "reopen-withdrawn",
+        "target": {
+          "kind": "law",
+          "law": "reopen_withdrawn_m"
+        },
+        "kernelSha256": "d72c393888e84ad72c00a44edbced3e5eaf0eaa3a6128531f68a077d8de3a1bc",
+        "specSha256": "085a9215b9b55351c34fdf832e872c54a76a8b51b9678dde22024b73b09459a4",
+        "refuted": [
+          {
+            "name": "reopen_withdrawn_m",
+            "declName": "law-reopen_withdrawn_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.is_withdrawn (specs.receive specs.HWithdrawn 10 5000) ≡ true`"
+          }
+        ]
+      },
+      {
+        "name": "ignore-withdraw-shown",
+        "target": {
+          "kind": "law",
+          "law": "withdraw_shown_m"
+        },
+        "kernelSha256": "9f233db24ff5cb4cc5b98ff534c20c6b5a83177a338894681ed66cd4d96d48eb",
+        "specSha256": "52cc64a165b425c951e8805626b729fdb0efa249f098faac114ff4833f5fe4ee",
+        "refuted": [
+          {
+            "name": "withdraw_shown_m",
+            "declName": "law-withdraw_shown_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.is_effective (specs.commit (specs.withdraw (specs.HShown 10 5000)) 9999) ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "survive-restart-shown",
+        "target": {
+          "kind": "law",
+          "law": "restart_shown_m"
+        },
+        "kernelSha256": "b8a85df3af62b865ed0fab6e0661a6f5806f591b0f101f01eec7b0ad081bca33",
+        "specSha256": "e2478b5f5ec79e4b7355dcde34a81342356181d1dc4a612bf996df2fd0c31ea3",
+        "refuted": [
+          {
+            "name": "restart_shown_m",
+            "declName": "law-restart_shown_m",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.is_effective (specs.commit (specs.restart (specs.HShown 10 5000)) 9999) ≡ false`"
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": null,
+  "wasm": {
+    "binary": "not-requested"
+  },
+  "rattle": "not-run",
+  "binaryEquivalence": "not-proved"
+}

@@ -7,6 +7,8 @@ import ./scan.bend as S
 
 type LedgerEvent is Data:
   EvSetup{ts: Nat, eid: String, sunset: Nat}
+  EvBoardId{ts: Nat, eid: String, board_id: String}
+  EvOwnerNote{ts: Nat, eid: String, key: String, title: String, parent: String, source: String, body: String}
   EvJob{ts: Nat, eid: String, key: String, name: String, state: String, asked: String, report: String, next_step: String}
   EvAsk{ts: Nat, eid: String, job_key: String, kind: String, title: String, body: String, details: String, rec: String, why: String, meanwhile: String, cost: String}
   EvReplace{ts: Nat, eid: String, old_qid: Nat, kind: String, title: String, body: String, details: String, rec: String, why: String, meanwhile: String, cost: String}
@@ -19,6 +21,11 @@ type LedgerEvent is Data:
   EvRenew{ts: Nat, eid: String, sunset: Nat}
   EvClockReset{ts: Nat, eid: String, target: Nat}
   EvReject{ts: Nat, eid: String, reason: String}
+  EvPolicy{ts: Nat, eid: String, scope: String, key: String, level: String}
+  EvHoldStart{ts: Nat, eid: String, op: String, qid: Nat, seal: Nat, card_rev: Nat, ctx_sha: String, delay: Nat, sign_text: String}
+  EvHoldShown{ts: Nat, eid: String, hold_eid: String, has_tty: Bool, total_lines: Nat, bottom_shown: Nat}
+  EvHoldCancel{ts: Nat, eid: String, hold_eid: String, reason: String}
+  EvHoldCommit{ts: Nat, eid: String, hold_eid: String}
 
 def tab() -> String:
   SCon{Chr{9}, SNil{}}
@@ -39,6 +46,10 @@ def format_line(ev: LedgerEvent) -> String:
   match ev:
     case EvSetup{ts, eid, sun}:
       f_head("setup", ts, eid, f_nat(sun, "."))
+    case EvBoardId{ts, eid, bid}:
+      f_head("board", ts, eid, f_str(bid, "."))
+    case EvOwnerNote{ts, eid, k, ti, par, src, bd}:
+      f_head("note", ts, eid, f_str(k, f_str(ti, f_str(par, f_str(src, f_str(bd, "."))))))
     case EvJob{ts, eid, k, nm, st, ask, rep, nxt}:
       f_head("job", ts, eid,
         f_str(k, f_str(nm, f_str(st, f_str(ask, f_str(rep, f_str(nxt, ".")))))))
@@ -66,6 +77,16 @@ def format_line(ev: LedgerEvent) -> String:
       f_head("clock_reset", ts, eid, f_nat(tgt, "."))
     case EvReject{ts, eid, r}:
       f_head("reject", ts, eid, f_str(r, "."))
+    case EvPolicy{ts, eid, sc, k, lv}:
+      f_head("policy", ts, eid, f_str(sc, f_str(k, f_str(lv, "."))))
+    case EvHoldStart{ts, eid, op, q, sl, rev, ctx, dly, txt}:
+      f_head("hold_start", ts, eid, f_str(op, f_nat(q, f_nat(sl, f_nat(rev, f_str(ctx, f_nat(dly, f_str(txt, "."))))))))
+    case EvHoldShown{ts, eid, hid, tty, tot, bot}:
+      f_head("hold_shown", ts, eid, f_str(hid, f_bool(tty, f_nat(tot, f_nat(bot, ".")))))
+    case EvHoldCancel{ts, eid, hid, r}:
+      f_head("hold_cancel", ts, eid, f_str(hid, f_str(r, ".")))
+    case EvHoldCommit{ts, eid, hid}:
+      f_head("hold_commit", ts, eid, f_str(hid, "."))
 
 # Pull helpers for parser (shared by codec_parse.bend and proofs).
 type Pull<a, -A: Kind(a)> is Kind(a):
@@ -106,6 +127,16 @@ def pull_nat_sp(sp: E.SplitRes) -> Pull<&2, Nat>:
 def pull_nat(s: String) -> Pull<&2, Nat>:
   pull_nat_sp(S.field(s))
 
+def pull_nat_sp48(sp: E.SplitRes) -> Pull<&2, Nat>:
+  match sp:
+    case E.SpNone{}:
+      PNone{}
+    case E.SpOk{raw, rest}:
+      pull_nat_r(E.read_nat_48(raw), rest)
+
+def pull_nat_48(s: String) -> Pull<&2, Nat>:
+  pull_nat_sp48(S.field(s))
+
 def pull_bool_r(m: Maybe<&2, Bool>, rest: String) -> Pull<&2, Bool>:
   match m:
     case None{}:
@@ -129,6 +160,8 @@ def fin_ev(rest: String, ev: LedgerEvent) -> Maybe<&2, LedgerEvent>:
 def ev_eid(ev: LedgerEvent) -> String:
   match ev:
     case EvSetup{_, e, _}: e
+    case EvBoardId{_, e, _}: e
+    case EvOwnerNote{_, e, _, _, _, _, _}: e
     case EvJob{_, e, _, _, _, _, _, _}: e
     case EvAsk{_, e, _, _, _, _, _, _, _, _, _}: e
     case EvReplace{_, e, _, _, _, _, _, _, _, _, _}: e
@@ -141,3 +174,8 @@ def ev_eid(ev: LedgerEvent) -> String:
     case EvRenew{_, e, _}: e
     case EvClockReset{_, e, _}: e
     case EvReject{_, e, _}: e
+    case EvPolicy{_, e, _, _, _}: e
+    case EvHoldStart{_, e, _, _, _, _, _, _, _}: e
+    case EvHoldShown{_, e, _, _, _, _}: e
+    case EvHoldCancel{_, e, _, _}: e
+    case EvHoldCommit{_, e, _}: e

@@ -43,6 +43,14 @@ def prove_codec_single_line(ev: C.LedgerEvent) -> {PC.no_nl(C.format_line(ev)) =
   match ev:
     case C.EvSetup{ts, eid, +sun}:
       nnl_head("setup", ts, eid, C.f_nat(sun, "."), {==}, nnl_f_nat(sun, ".", {==}))
+    case C.EvBoardId{ts, eid, +bid}:
+      nnl_head("board", ts, eid, C.f_str(bid, "."), {==}, nnl_f_str(bid, ".", {==}))
+    case C.EvOwnerNote{ts, eid, +k, +ti, +par, +src, +bd}:
+      nnl_head("note", ts, eid, C.f_str(k, C.f_str(ti, C.f_str(par, C.f_str(src, C.f_str(bd, "."))))), {==},
+        nnl_f_str(k, C.f_str(ti, C.f_str(par, C.f_str(src, C.f_str(bd, ".")))),
+          nnl_f_str(ti, C.f_str(par, C.f_str(src, C.f_str(bd, "."))),
+            nnl_f_str(par, C.f_str(src, C.f_str(bd, ".")),
+              nnl_f_str(src, C.f_str(bd, "."), nnl_f_str(bd, ".", {==}))))))
     case C.EvJob{ts, eid, +k, +nm, +st, +ask, +rep, +nxt}:
       nnl_head("job", ts, eid, C.f_str(k, C.f_str(nm, C.f_str(st, C.f_str(ask, C.f_str(rep, C.f_str(nxt, ".")))))), {==},
         nnl_f_str(k, C.f_str(nm, C.f_str(st, C.f_str(ask, C.f_str(rep, C.f_str(nxt, "."))))),
@@ -77,3 +85,27 @@ def prove_codec_single_line(ev: C.LedgerEvent) -> {PC.no_nl(C.format_line(ev)) =
       nnl_head("clock_reset", ts, eid, C.f_nat(tgt, "."), {==}, nnl_f_nat(tgt, ".", {==}))
     case C.EvReject{ts, eid, +rsn}:
       nnl_head("reject", ts, eid, C.f_str(rsn, "."), {==}, nnl_f_str(rsn, ".", {==}))
+    case C.EvPolicy{ts, eid, +sc, +k, +lv}:
+      nnl_head("policy", ts, eid, C.f_str(sc, C.f_str(k, C.f_str(lv, "."))), {==},
+        nnl_f_str(sc, C.f_str(k, C.f_str(lv, ".")),
+          nnl_f_str(k, C.f_str(lv, "."), nnl_f_str(lv, ".", {==}))))
+    case C.EvHoldStart{ts, eid, +op, +q, +sl, +rev, +ctx, +dly, +txt}:
+      +r6 = C.f_str(txt, ".")
+      +r5 = C.f_nat(dly, r6)
+      +r4 = C.f_str(ctx, r5)
+      +r3 = C.f_nat(rev, r4)
+      +r2 = C.f_nat(sl, r3)
+      +r1 = C.f_nat(q, r2)
+      nnl_head("hold_start", ts, eid, C.f_str(op, r1), {==},
+        nnl_f_str(op, r1, nnl_f_nat(q, r2, nnl_f_nat(sl, r3, nnl_f_nat(rev, r4, nnl_f_str(ctx, r5, nnl_f_nat(dly, r6, nnl_f_str(txt, ".", {==}))))))))
+    case C.EvHoldShown{ts, eid, +hid, +tty, +tot, +bot}:
+      +r3 = C.f_nat(bot, ".")
+      +r2 = C.f_nat(tot, r3)
+      +r1 = C.f_bool(tty, r2)
+      nnl_head("hold_shown", ts, eid, C.f_str(hid, r1), {==},
+        nnl_f_str(hid, r1, nnl_f_bool(tty, r2, nnl_f_nat(tot, r3, nnl_f_nat(bot, ".", {==})))))
+    case C.EvHoldCancel{ts, eid, +hid, +rsn}:
+      nnl_head("hold_cancel", ts, eid, C.f_str(hid, C.f_str(rsn, ".")), {==},
+        nnl_f_str(hid, C.f_str(rsn, "."), nnl_f_str(rsn, ".", {==})))
+    case C.EvHoldCommit{ts, eid, +hid}:
+      nnl_head("hold_commit", ts, eid, C.f_str(hid, "."), {==}, nnl_f_str(hid, ".", {==}))

@@ -19,6 +19,18 @@ import ./src/replica.bend as R
 import ./src/role.bend as Role
 import ./src/delivery.bend as D
 import ./src/snapshot.bend as S
+import ./src/webauthn_sig.bend as WS
+
+law displayed_text_unique:
+  for +a: String
+  for +b: String
+  for +w: Nat
+  for +v: Nat
+  for +head: String
+  for +tail: +List<String>
+  for first: {U.wrap_document(a,w) == Con{head,tail} : +List<String>}
+  for second: {U.wrap_document(b,v) == Con{head,tail} : +List<String>}
+  {a == b : String}
 
 # 1. Ledger codec round-trip (including \n, \t, \r, ESC, \\, CJK)
 law codec_roundtrip:
@@ -246,3 +258,113 @@ law older_snapshot_never_replaces_newer:
 law newer_snapshot_is_adopted:
   @current: S.Snapshot -> @offered: S.Snapshot -> @yes: {Nat.is_lt(S.revision(current), S.revision(offered)) == True{} : Bool} ->
   {S.select(current, offered) == offered : S.Snapshot}
+
+# 11. Class B: total 48-bit Nat parsing, immutable board identity, boot queue expiry, and full ApprovalView injectivity
+law read_nat_48_rejects_overflow:
+  @s: String -> @bad: {E.fits_u48_str(s) == False{} : Bool} ->
+  {E.read_nat_48(s) == None{} : Maybe<&2, Nat>}
+law read_nat_48_accepts_fit:
+  @s: String -> @ok: {E.fits_u48_str(s) == True{} : Bool} ->
+  {E.read_nat_48(s) == E.read_nat(s) : Maybe<&2, Nat>}
+law boot_rejects_signed:
+  @sr: IG.SignedReq -> @now: Nat -> @app: M.AppState ->
+  {D.boot_outcome(D.Signed{sr}, now, app) == C.EvReject{now, IG.sr_eid(sr), "expired_in_queue"} : C.LedgerEvent}
+law boot_rejects_answer:
+  @ts: Nat -> @eid: String -> @q: Nat -> @sl: Nat -> @ch: String -> @sg: Bool -> @now: Nat -> @app: M.AppState ->
+  {D.boot_outcome(D.Normal{C.EvAnswer{ts, eid, q, sl, ch, sg}}, now, app) == C.EvReject{now, eid, "expired_in_queue"} : C.LedgerEvent}
+law boot_deliver_twice:
+  @line: String -> @acc: F.FoldAcc -> @now: Nat -> @middle: +List<String> ->
+  {D.pending(line, F.fold_lines(middle, D.deliver_boot(line, acc, now))) == None{} : Maybe<&2, D.Request>}
+law board_id_immutable:
+  @app: M.AppState -> @ln: Nat -> @ts: Nat -> @eid: String -> @new_bid: String ->
+  @non_empty: {String.is_empty(LV.board_id_of(app)) == False{} : Bool} ->
+  {LV.board_id_of(F.apply_event(app, ln, C.EvBoardId{ts, eid, new_bid})) == LV.board_id_of(app) : String}
+law sign_text_view_injective:
+  @left: ST.AnswerFields -> @right: ST.AnswerFields ->
+  @eq: {ST.encode(left) == ST.encode(right) : String} ->
+  {left == right : ST.AnswerFields}
+
+# 12. Class C: agent channel never admits owner notes, answers, seen, dismiss, withdraw, or stop
+law inbox_never_admits_owner_note:
+  @now: Nat -> @ts: Nat -> @eid: String -> @k: String -> @ti: String -> @par: String -> @src: String -> @bd: String ->
+  {IG.admit_inbox(now, C.format_line(C.EvOwnerNote{ts, eid, k, ti, par, src, bd})) == None{} : Maybe<&2, C.LedgerEvent>}
+law inbox_never_admits_answer:
+  @now: Nat -> @ts: Nat -> @eid: String -> @q: Nat -> @sl: Nat -> @ch: String -> @sg: Bool ->
+  {IG.admit_inbox(now, C.format_line(C.EvAnswer{ts, eid, q, sl, ch, sg})) == None{} : Maybe<&2, C.LedgerEvent>}
+law inbox_never_admits_seen:
+  @now: Nat -> @ts: Nat -> @eid: String -> @jk: String ->
+  {IG.admit_inbox(now, C.format_line(C.EvSeen{ts, eid, jk})) == None{} : Maybe<&2, C.LedgerEvent>}
+law inbox_never_admits_dismiss:
+  @now: Nat -> @ts: Nat -> @eid: String -> @q: Nat ->
+  {IG.admit_inbox(now, C.format_line(C.EvDismiss{ts, eid, q})) == None{} : Maybe<&2, C.LedgerEvent>}
+law inbox_never_admits_withdraw:
+  @now: Nat -> @ts: Nat -> @eid: String -> @q: Nat -> @r: Nat ->
+  {IG.admit_inbox(now, C.format_line(C.EvWithdraw{ts, eid, q, r})) == None{} : Maybe<&2, C.LedgerEvent>}
+law inbox_never_admits_stop:
+  @now: Nat -> @ts: Nat -> @eid: String ->
+  {IG.admit_inbox(now, C.format_line(C.EvStop{ts, eid})) == None{} : Maybe<&2, C.LedgerEvent>}
+
+# 13. Class A: what is signed is what was shown (visibility, scroll-before-yes, live version drift, WebAuthn UV + origin)
+law visible_no_hidden:
+  @s: String -> {U.has_hidden(U.visible_text(s)) == False{} : Bool}
+law sanitize_no_hidden:
+  @s: String -> {U.has_hidden_inline(U.sanitize(s)) == False{} : Bool}
+law tui_yes_requires_full_view:
+  @en: Bool -> @app: M.AppState -> @jk: String -> @sc: Nat -> @notice: String ->
+  @drawn_hits: +List<SL.HitRow> -> @cols: Nat -> @rows: Nat ->
+  @not_end: {Nat.is_le(SC.max_scroll(SL.vbuf_y(SC.card_in(en, app, jk, notice, cols)), rows), sc) == False{} : Bool} ->
+  {AC.is_approve_act(AC.handle_in(en, OS.TeYes{}, app, SL.ModeCard{jk, sc, notice}, drawn_hits, cols, rows)) == False{} : Bool}
+law answer_refuses_version_drift:
+  @app: M.AppState -> @qid: Nat -> @seal: Nat -> @choice: String -> @signed: Bool -> @ts: Nat ->
+  @item: Nat -> @qver: Nat -> @ps: Nat -> @sc: Nat -> @co: K.Cost -> @dl: Nat -> @cl: K.Risk -> @pa: K.Path -> @rep: Nat ->
+  @area: Nat -> @keeper: Nat -> @cv: Nat -> @dep: Nat -> @eff: Nat -> @lim: Nat -> @reqs: +List<Nat> -> @after: +List<Nat> -> @ist: K.ItemStatus -> @ev: Nat ->
+  @is_open: {K.q_lookup(LV.board_of(app), qid)
+    == K.QOpen{item, qver, K.PlanOf{ps, sc, co, dl, cl, pa}, rep} : K.QStatus} ->
+  @has_it: {K.item_lookup(LV.core_items(LV.core_of(app)), item)
+    == K.HasItem{K.ItemOf{item, area, keeper, cv, dep, eff, lim, reqs, after, ist, ev}} : K.ItemCell} ->
+  @drift: {Nat.is_eq(qver, cv) == False{} : Bool} ->
+  {O.ans_released(O.try_answer(app, qid, seal, choice, signed, ts)) == False{} : Bool}
+law webauthn_sig_requires_uv:
+  @flags: U32 -> @has_ext: Bool -> @origin: String -> @expected_origin: String -> @client_data: String ->
+  @no_uv: {WS.bit(flags, 4) == False{} : Bool} ->
+  {WS.check_webauthn_fields(flags, has_ext, origin, expected_origin, client_data) == False{} : Bool}
+law webauthn_sig_requires_origin:
+  @flags: U32 -> @has_ext: Bool -> @origin: String -> @expected_origin: String -> @client_data: String ->
+  @bad_orig: {String.eq(origin, expected_origin) == False{} : Bool} ->
+  {WS.check_webauthn_fields(flags, has_ext, origin, expected_origin, client_data) == False{} : Bool}
+
+# 14. Class 1 & 2 (Round 4): single passkey hold door, nonempty origin, inbox refuses hold events, TUI change cooldown
+law webauthn_sig_requires_nonempty_origin:
+  @flags: U32 -> @has_ext: Bool -> @origin: String -> @client_data: String ->
+  {WS.check_webauthn_fields(flags, has_ext, origin, "", client_data) == False{} : Bool}
+law bound_web_yes_never_direct:
+  @sl: Nat -> @eid: String -> @q: Nat -> @rev: Nat -> @exp: Nat -> @sp: String -> @now: Nat ->
+  {D.signed_event(D.Valid{sl}, IG.SrAnswerBound{eid, q, rev, exp, "yes", sp}, now)
+    == C.EvReject{now, eid, "web_yes_requires_hold"} : C.LedgerEvent}
+law bound_web_renew_never_direct:
+  @sl: Nat -> @eid: String -> @sun: Nat -> @exp: Nat -> @sp: String -> @now: Nat ->
+  {D.signed_event(D.Valid{sl}, IG.SrRenewBound{eid, sun, exp, sp}, now)
+    == C.EvReject{now, eid, "web_op_requires_hold"} : C.LedgerEvent}
+law bound_web_resume_never_direct:
+  @sl: Nat -> @eid: String -> @ask: Nat -> @exp: Nat -> @sp: String -> @now: Nat ->
+  {D.signed_event(D.Valid{sl}, IG.SrResumeBound{eid, ask, exp, sp}, now)
+    == C.EvReject{now, eid, "web_op_requires_hold"} : C.LedgerEvent}
+law bound_web_clock_reset_never_direct:
+  @sl: Nat -> @eid: String -> @tgt: Nat -> @exp: Nat -> @sp: String -> @now: Nat ->
+  {D.signed_event(D.Valid{sl}, IG.SrClockResetBound{eid, tgt, exp, sp}, now)
+    == C.EvReject{now, eid, "web_op_requires_hold"} : C.LedgerEvent}
+law inbox_never_admits_hold_start:
+  @now: Nat -> @ts: Nat -> @eid: String -> @op: String -> @q: Nat -> @sl: Nat -> @rev: Nat -> @ctx: String -> @dly: Nat -> @txt: String ->
+  {IG.admit_inbox(now, C.format_line(C.EvHoldStart{ts, eid, op, q, sl, rev, ctx, dly, txt})) == None{} : Maybe<&2, C.LedgerEvent>}
+law inbox_never_admits_hold_shown:
+  @now: Nat -> @ts: Nat -> @eid: String -> @hid: String -> @tty: Bool -> @tot: Nat -> @bot: Nat ->
+  {IG.admit_inbox(now, C.format_line(C.EvHoldShown{ts, eid, hid, tty, tot, bot})) == None{} : Maybe<&2, C.LedgerEvent>}
+law inbox_never_admits_hold_commit:
+  @now: Nat -> @ts: Nat -> @eid: String -> @hid: String ->
+  {IG.admit_inbox(now, C.format_line(C.EvHoldCommit{ts, eid, hid})) == None{} : Maybe<&2, C.LedgerEvent>}
+law tui_cooling_blocks_approve:
+  @en: Bool -> @app: M.AppState -> @jk: String -> @sc: Nat -> @notice: String ->
+  @sha: String -> @lns: Nat -> @txt: String -> @ok: Bool -> @bq: Bool -> @sqid: Nat -> @sseal: Nat -> @ch: Bool ->
+  @drawn_hits: +List<SL.HitRow> -> @cols: Nat -> @rows: Nat ->
+  {AC.is_approve_act(AC.handle_in_ctx(en, OS.TeYes{}, app, SL.ModeCard{jk, sc, notice},
+    SC.CardCtx{sha, lns, txt, ok, bq, sqid, sseal, ch, True{}}, drawn_hits, cols, rows)) == False{} : Bool}

@@ -11,38 +11,38 @@
     "crateName": "terminal_rules",
     "status": "matches-fresh-translation",
     "bendInputs": {
-      "kernel.bend": "1162a9d44c987fa7b9a24511680d149c864e5ac7d5068fb2d8373aa30572a456",
-      "MutantLaws.bend": "70ee292c43fe691d9ec7cfadacb4f20b3aaad2501b95e3eae6720bc623caa68d"
+      "kernel.bend": "40623158cfe120f0172b3fe7229f1aeba0614fde7cd3b6d3d3cd9150acb5af8e",
+      "MutantLaws.bend": "123a4f8b27663e46d216fb60fb5cdd06f0b3592540b92267f32efd7a200d5cf8"
     },
     "sourceInputs": {
       "kernel": {
         "path": "kernel.bend",
-        "sha256": "1162a9d44c987fa7b9a24511680d149c864e5ac7d5068fb2d8373aa30572a456"
+        "sha256": "40623158cfe120f0172b3fe7229f1aeba0614fde7cd3b6d3d3cd9150acb5af8e"
       },
       "laws": {
         "path": "MutantLaws.bend",
-        "sha256": "70ee292c43fe691d9ec7cfadacb4f20b3aaad2501b95e3eae6720bc623caa68d"
+        "sha256": "123a4f8b27663e46d216fb60fb5cdd06f0b3592540b92267f32efd7a200d5cf8"
       }
     },
     "files": {
       "BUILD.bazel": "4b92a844fea63f0b20a2cc84481eb5d33a0de97084bf0ce2f1f0008da14687a4",
-      "bend2rattle.manifest.json": "8dc1890edc7eb0ac8027623612be09b9291194a3bbb1ca3b97f2377916922b1c",
-      "proofs/Lib.antt": "66762c1179b9686a2ed97fdf82e63d32cff84dd4c03c46081064673f5d97b265",
-      "roundtrip/Back.bend": "e71b9934c1f3236bad903e8ed6f965e25f50ddd8837eac835b06786c280870a9",
-      "roundtrip/LawsCore.bend": "ae4765ffc1adb1f5ab873cb750e5570cf45b0a23fb095a4abd90c7654ed3d71e",
-      "roundtrip/Original.bend": "1162a9d44c987fa7b9a24511680d149c864e5ac7d5068fb2d8373aa30572a456",
+      "bend2rattle.manifest.json": "b2be19ae6b1720e29f0bbb0e50c54c846a00d862d568d97b82b1a62585185b4d",
+      "proofs/Lib.antt": "b9a2e8f12e00f1820da9cbb2080c2d984610059155d60bd317d1b4674d06c3f1",
+      "roundtrip/Back.bend": "ac52c6cf60fe38eeae3231945260bb0f85395c485090aa1165325566807ecf66",
+      "roundtrip/LawsCore.bend": "6997dde53ebb74cde58f04444340015532a7f79e004bd537dad2065ae185d9c1",
+      "roundtrip/Original.bend": "40623158cfe120f0172b3fe7229f1aeba0614fde7cd3b6d3d3cd9150acb5af8e",
       "roundtrip/bin.bend": "6aef990fc51db18e5393215e083f5c54ea3dc28eb55bdcd56f006fee08367168",
-      "specs/Lib.antt": "2253a82f6e8c7a68492a97fe479ee16035f25fca377ff26a3ac622a168f5caa1",
-      "src/kernel.rt": "9de5290ce15d906a13cb3b27fae03411b16297ee5e91440440254d558f337b42",
-      "src/laws.rt": "876fb1a52502a378b7d287a5d0f5c91068d94dcbbed12b0c0ac8fedcc4c2437b",
+      "specs/Lib.antt": "8cbc31b7a67baf590ea25b2085100687b92bad3f1cf460aa1ff09d59c9bfdc3e",
+      "src/kernel.rt": "9b6939baa1b930af44c1776792cde46ce6b753da1052225030eb47c73abea434",
+      "src/laws.rt": "e217a7bb5a475832a48bc3c27274e43fb0f2305ae1e75d79db70d97f22881f8d",
       "src/lib.rt": "c3a447118d21e7adfaf45b80ab9c0bbc6f75657c0155fe763e2ed2b017487c34"
     }
   },
   "requireCore": true,
   "readBack": {
-    "functions": 8,
-    "equations": 8,
-    "confirmed": 8,
+    "functions": 11,
+    "equations": 11,
+    "confirmed": 11,
     "unread": [],
     "outside": [],
     "checkedBy": {
@@ -50,12 +50,15 @@
       "review": "core",
       "before": "core",
       "matches": "core",
+      "matches_view": "core",
       "to_ledger": "core",
+      "writer": "core",
       "complete": "core",
       "advance": "core",
-      "hit": "core"
+      "hit": "core",
+      "settled": "core"
     },
-    "laws": 12,
+    "laws": 17,
     "lawsCheckedBy": {
       "hidden_question": "core",
       "bury_update": "core",
@@ -64,11 +67,16 @@
       "changed_plan": "core",
       "changed_version": "core",
       "changed_question": "core",
+      "changed_card_rev": "core",
+      "changed_context": "core",
       "second_writer": "core",
+      "no_lock": "core",
       "torn_record": "core",
       "equal_revision": "core",
       "bottom_edge": "core",
-      "below": "core"
+      "below": "core",
+      "early_after_change": "core",
+      "clock_before_change": "core"
     },
     "fallback": [],
     "expanded": []
@@ -83,7 +91,7 @@
   "antt": {
     "spec": {
       "ok": true,
-      "declarations": 10,
+      "declarations": 13,
       "verdict": "accepted"
     },
     "source": {
@@ -146,8 +154,23 @@
         "status": "proved"
       },
       {
+        "name": "changed_card_rev",
+        "declName": "law-changed_card_rev",
+        "status": "proved"
+      },
+      {
+        "name": "changed_context",
+        "declName": "law-changed_context",
+        "status": "proved"
+      },
+      {
         "name": "second_writer",
         "declName": "law-second_writer",
+        "status": "proved"
+      },
+      {
+        "name": "no_lock",
+        "declName": "law-no_lock",
         "status": "proved"
       },
       {
@@ -168,6 +191,16 @@
       {
         "name": "below",
         "declName": "law-below",
+        "status": "proved"
+      },
+      {
+        "name": "early_after_change",
+        "declName": "law-early_after_change",
+        "status": "proved"
+      },
+      {
+        "name": "clock_before_change",
+        "declName": "law-clock_before_change",
         "status": "proved"
       }
     ],
@@ -217,8 +250,26 @@
       "proof": "generated"
     },
     {
+      "law": "changed_card_rev",
+      "declaration": "law-changed_card_rev",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "changed_context",
+      "declaration": "law-changed_context",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
       "law": "second_writer",
       "declaration": "law-second_writer",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "no_lock",
+      "declaration": "law-no_lock",
       "readBack": "core",
       "proof": "generated"
     },
@@ -245,21 +296,50 @@
       "declaration": "law-below",
       "readBack": "core",
       "proof": "generated"
+    },
+    {
+      "law": "early_after_change",
+      "declaration": "law-early_after_change",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "clock_before_change",
+      "declaration": "law-clock_before_change",
+      "readBack": "core",
+      "proof": "generated"
     }
   ],
   "clients": [],
   "clientsManifestSha256": null,
   "mutations": {
-    "planSha256": "b9246740a291427d47e3c1254bee7b9b7aa755206f0f42090e2ccae858a391be",
+    "planSha256": "901edfe674fa158e1715300e50f1a47cd6e8279b3595e63c2712fc69855ca096",
     "results": [
+      {
+        "name": "no-writer-lock",
+        "target": {
+          "kind": "law",
+          "law": "no_lock"
+        },
+        "kernelSha256": "727869c402144ac474710bbfcda45e9c7cd225731c42f13cd8301a62d44cf9bf",
+        "specSha256": "dc6d65f573c6c4126c1c7a8b0c10e5c9bee11eabec8f512e04f3ff477de4bf16",
+        "refuted": [
+          {
+            "name": "no_lock",
+            "declName": "law-no_lock",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.writer false false ≡ false`"
+          }
+        ]
+      },
       {
         "name": "hide-question",
         "target": {
           "kind": "law",
           "law": "hidden_question"
         },
-        "kernelSha256": "155133eaa8655fea98d7cec3dec3a005a602e8b208ba60b047ca18dd876e50c6",
-        "specSha256": "842188572fa53d33f2b5a96f5a0d4bc0b242a3c3edba2193e9176b84b741dbe4",
+        "kernelSha256": "356d4abf5382119b27f6febcb61ab21d06f5b9424ce5c8edb6395326938553d6",
+        "specSha256": "29120437c4aa00de3f06db7bca0dea06eb4231bbfaae8f2f037b5978ac157bbc",
         "refuted": [
           {
             "name": "hidden_question",
@@ -275,8 +355,8 @@
           "kind": "law",
           "law": "bury_update"
         },
-        "kernelSha256": "1d59ff32c68713e524000bdbacf5f6a1b0e24f3102de600632452771e3fe6232",
-        "specSha256": "077845b59718fb15f02e2627d3e729e1d235babb106bed674c9b67e4a9f2d6dd",
+        "kernelSha256": "b09f7cd07b93a9fca917894d69a589f59070ab849077a8ed3613c2bc73d3d6a5",
+        "specSha256": "3511d968db2ba7ac86ad623558ab600ee195ce5fc6064fed45721aae75c394a3",
         "refuted": [
           {
             "name": "bury_update",
@@ -292,8 +372,8 @@
           "kind": "law",
           "law": "tie"
         },
-        "kernelSha256": "911ec6db85883f31fbb0775ffa46f0f4183bb2cb6cc276ec977a853ae6a73a61",
-        "specSha256": "557a10466109813a930e3f142244985f05ab984c8f1d5891089cfa5f5f4e339e",
+        "kernelSha256": "feea5f54023570ea758601e6a60894b5fe56c1fbde3b9e5478e8a7960498927b",
+        "specSha256": "0817af942949d260f2c3305389e2d28ea9612fd7d102383ef2612cc5c7a822ed",
         "refuted": [
           {
             "name": "tie",
@@ -309,8 +389,8 @@
           "kind": "law",
           "law": "order"
         },
-        "kernelSha256": "c368d42c134092c2d14423bccd6129b133a766eac3b5bbb9c37b8f86ec8199bf",
-        "specSha256": "a4ac3969625b5fba389ecdeeec61e27b5b8c7b5e7690287d117772cbf17182e6",
+        "kernelSha256": "62e5a008e46137e45d83f19d5520fae6579e2029bec12483c1d40d719868b932",
+        "specSha256": "22614ff5f6775853b1b2b0c797e8bd19eeb936856c7cfce2fc1a863a68feda01",
         "refuted": [
           {
             "name": "order",
@@ -326,8 +406,8 @@
           "kind": "law",
           "law": "changed_plan"
         },
-        "kernelSha256": "bd85a0ded4a65c814b6e3d8264d6cfb7f5598706e9987b4051324d36a774b16e",
-        "specSha256": "64c7ad1fd93141dd59100a32a8a38e1711298ff3b493964d7b42671cf93d3167",
+        "kernelSha256": "f38553fd62da33b7b0852ef059f419eb45c904fc6c5a56f6feea8d2c1534c2a0",
+        "specSha256": "56ec3ca824a09bd648a9f015236a9924c12f15d2a842676eeba1a33b1deb6c90",
         "refuted": [
           {
             "name": "changed_plan",
@@ -343,8 +423,8 @@
           "kind": "law",
           "law": "changed_version"
         },
-        "kernelSha256": "a2b2fab9b8d38af0c7ef046051887ef52173e84c35d9cd4fa4addd07b94f1470",
-        "specSha256": "376f06fc85645c7640db01c506505492a493570d46991d36cd39ad81d20701d2",
+        "kernelSha256": "25acb0538759fab7639c93665d9de5757764c1526413fc1ea775db2b7ff98bda",
+        "specSha256": "dda5aef617741969d392b006841669327859308609afbc0142b9d2a55977b0a1",
         "refuted": [
           {
             "name": "changed_version",
@@ -360,8 +440,8 @@
           "kind": "law",
           "law": "changed_question"
         },
-        "kernelSha256": "8c3cccff3b71ee763c26cf607df808bdd297630203a03f4f73bb74a7822cfd25",
-        "specSha256": "f3da69cfd27206c90f1319eba241cfc43d46a7c6b7122e95947799543072a227",
+        "kernelSha256": "c5e3a0e69f77b78829ead6a2120cb404492cd53f3fcb2227564d8aae79b89caa",
+        "specSha256": "2a00aaca35e80f480cbe4dc592a7bdb861f28dc05880fa94b299589689d81dbb",
         "refuted": [
           {
             "name": "changed_question",
@@ -372,13 +452,47 @@
         ]
       },
       {
+        "name": "ignore-card-rev",
+        "target": {
+          "kind": "law",
+          "law": "changed_card_rev"
+        },
+        "kernelSha256": "c7cd24c314c0d6ef3127dd01670e87db02874cd087e1399e9dbafec0d1eb00d8",
+        "specSha256": "c6a9b3d980589053e7dc396bd126505f78a882b92929c399d6d3376dd4920d4a",
+        "refuted": [
+          {
+            "name": "changed_card_rev",
+            "declName": "law-changed_card_rev",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.matches_view 2 2 2 41 41 3 4 9 9 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "ignore-context-digest",
+        "target": {
+          "kind": "law",
+          "law": "changed_context"
+        },
+        "kernelSha256": "90887fa2f5170cd3274d9eab28827fa21014174f6b3f1ae5fdf51f45392bc8f8",
+        "specSha256": "ca04d4ac866ba7fa2dfbad67db78eb64ddce651f402233c726b029d4c278eb1e",
+        "refuted": [
+          {
+            "name": "changed_context",
+            "declName": "law-changed_context",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.matches_view 2 2 2 41 41 3 3 9 10 ≡ false`"
+          }
+        ]
+      },
+      {
         "name": "two-writers",
         "target": {
           "kind": "law",
           "law": "second_writer"
         },
-        "kernelSha256": "594c882e3fba08d8942f559ef7ec00a55f86d0d0fdde7d79a1c67d7299cbd30c",
-        "specSha256": "5fc6a7c311e1909692d8abe9dc86c712d632f116cf947eec4e1b7a501fe29c16",
+        "kernelSha256": "70f9919ffcf457de29eb5b0132b5ce62c87e944d68482276d7ce98a6d4b1cad9",
+        "specSha256": "6180ff9355e1c181216bf4b8e1a07946627e02219cdadf13fbf5e6f60bdc443d",
         "refuted": [
           {
             "name": "second_writer",
@@ -394,8 +508,8 @@
           "kind": "law",
           "law": "torn_record"
         },
-        "kernelSha256": "c14909067bcee5a887d05ec6cdcbbb59683e3886f2a565c71a9b6dcd07735811",
-        "specSha256": "bd71fa4a34f1777a0371637e1d9e2a7133835282365b77fe43a5c07f1b17fb9d",
+        "kernelSha256": "1c8e28506ce642af848ed41e9eeb3cc00e46fa5929f149956e23a1ca092a1b7d",
+        "specSha256": "082728cbd12f943b974dbbf1793bbd1095888b5d6455564a40e1c35b6469ac2e",
         "refuted": [
           {
             "name": "torn_record",
@@ -411,8 +525,8 @@
           "kind": "law",
           "law": "equal_revision"
         },
-        "kernelSha256": "5854a01883c94e38ae057b7f42d527c98acde159c352fde26bd8cec1fbb89940",
-        "specSha256": "0bf8ae823e64a9a0eff3298039e84ebea61e23f1b9bacea5ab3e3080c467dd9d",
+        "kernelSha256": "68d25ad206c557935d4d97a43c06f7f7f4155ceabffeb75166c450eb5aa03951",
+        "specSha256": "0db5845de3e4f0f56eff6e8488659870845cf968d6e3140405287f304ac30577",
         "refuted": [
           {
             "name": "equal_revision",
@@ -428,8 +542,8 @@
           "kind": "law",
           "law": "bottom_edge"
         },
-        "kernelSha256": "74c5ee100f8ad2364b15b31e1f0079824264ce49f09322c328f0251479d43ba5",
-        "specSha256": "5dd52f06c9618b9f59356718cedc66dc4e203203133204f8d5eaa4c9b35b20b6",
+        "kernelSha256": "4137021f021a2daf13d66cbf358cc8cccc3ad80f9452b45626da35345ce7eb14",
+        "specSha256": "fb13b34b8fc3aba96c8bf919f684d07ef42cbb96069db431962d366a3eabe8b2",
         "refuted": [
           {
             "name": "bottom_edge",
@@ -445,14 +559,48 @@
           "kind": "law",
           "law": "below"
         },
-        "kernelSha256": "d57bff87fd733507fd7bad8b31adc9581df7f0ca7b0c012995996dac518ac942",
-        "specSha256": "69f49373860bcdead8485703b5d9b99031eda5181beb0824ab17ae1393c56f3f",
+        "kernelSha256": "6c3c6615bdbfcffcec53cd8a39c27a107653e3f7a46a87daa052b9567f1e8cf0",
+        "specSha256": "ac0d5420032ef67f138e6caaa079f7aa1fd25a753728761a2473ec731dc5eb8a",
         "refuted": [
           {
             "name": "below",
             "declName": "law-below",
             "status": "refuted",
             "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.hit 4 5 6 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "ignore-settle-cooldown",
+        "target": {
+          "kind": "law",
+          "law": "early_after_change"
+        },
+        "kernelSha256": "f4e9dadcfa7d21b8536c3dd61a24e18ee257320f0efdec7a4732345ee2ab309e",
+        "specSha256": "9992018ce0450ce7b0769454ac0f27275d0499bc0faa0c7eb921dc9fe48a91c8",
+        "refuted": [
+          {
+            "name": "early_after_change",
+            "declName": "law-early_after_change",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.settled 1200 1000 3000 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "ignore-settle-rollback",
+        "target": {
+          "kind": "law",
+          "law": "clock_before_change"
+        },
+        "kernelSha256": "f61ad567322bf60d8806b8d28b5ffd38e351159a1760e9c11118cd109ce02a06",
+        "specSha256": "f134c8b41f1a893e5e2ed4f3c5bd80484e7442236c013e2210a978c86b1acfc2",
+        "refuted": [
+          {
+            "name": "clock_before_change",
+            "declName": "law-clock_before_change",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.settled 999 1000 0 ≡ false`"
           }
         ]
       }

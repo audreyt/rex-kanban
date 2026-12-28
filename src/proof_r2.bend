@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: CC0-1.0
 import Base
 import ../core/kernel.bend as K
+import ../rules/channel/kernel.bend as Ch
 import ./escape.bend as E
 import ./codec.bend as C
 import ./codec_parse.bend as CP
@@ -17,17 +18,25 @@ import ./proof_ans.bend as PT
 # Proofs of all Round-2 laws: untrusted inbox door, unknown-q denial,
 # non-yes no-release + core-items preservation, and unambiguous signed texts.
 
+def admit_ans_none(b: Bool, now: Nat, eid: String, q: Nat, sl: Nat, ch: String, sg: Bool) ->
+  {LV.ev_is_inbox_safe(Bool.pick(Maybe<&2, C.LedgerEvent>, Bool.not(Ch.admits(Ch.ChAgent{}, Bool.pick(Ch.EventKind, b, Ch.EkAnswerYes{}, Ch.EkAnswerNo{}))), None{}, Some{C.EvAnswer{now, eid, q, sl, ch, sg}})) == True{} : Bool}:
+  match b:
+    case True{}: {==}
+    case False{}: {==}
+
 def admit_parsed_safe(now: Nat, mev: Maybe<&2, C.LedgerEvent>) -> {LV.ev_is_inbox_safe(IG.admit_parsed(now, mev)) == True{} : Bool}:
   match mev:
     case None{}: {==}
     case Some{ev}:
       match ev:
         case C.EvSetup{_, _, _}: {==}
+        case C.EvBoardId{_, _, _}: {==}
+        case C.EvOwnerNote{_, _, _, _, _, _, _}: {==}
         case C.EvJob{_, _, _, _, _, _, _, _}: {==}
         case C.EvAsk{_, _, _, _, _, _, _, _, _, _, _}: {==}
         case C.EvReplace{_, _, _, _, _, _, _, _, _, _, _}: {==}
-        case C.EvAnswer{_, _, _, _, _, True{}}: {==}
-        case C.EvAnswer{_, _, _, _, _, False{}}: {==}
+        case C.EvAnswer{_, eid, q, sl, +ch, +sg}:
+          admit_ans_none(Bool.or(sg, String.eq(ch, "yes")), now, eid, q, sl, ch, sg)
         case C.EvDismiss{_, _, _}: {==}
         case C.EvWithdraw{_, _, _, _}: {==}
         case C.EvSeen{_, _, _}: {==}
@@ -36,6 +45,11 @@ def admit_parsed_safe(now: Nat, mev: Maybe<&2, C.LedgerEvent>) -> {LV.ev_is_inbo
         case C.EvRenew{_, _, _}: {==}
         case C.EvClockReset{_, _, _}: {==}
         case C.EvReject{_, _, _}: {==}
+        case C.EvPolicy{_, _, _, _, _}: {==}
+        case C.EvHoldStart{_, _, _, _, _, _, _, _, _}: {==}
+        case C.EvHoldShown{_, _, _, _, _, _}: {==}
+        case C.EvHoldCancel{_, _, _, _}: {==}
+        case C.EvHoldCommit{_, _, _}: {==}
 
 def prove_inbox_safe(now: Nat, line: String) -> {LV.ev_is_inbox_safe(IG.admit_inbox(now, line)) == True{} : Bool}:
   admit_parsed_safe(now, CP.parse_line(line))
@@ -201,8 +215,8 @@ def prove_non_yes_items(app: M.AppState, line_no: Nat, raw_ts: Nat, eid: String,
   not_yes: {String.eq(ch, "yes") == False{} : Bool}) ->
   {LV.core_items(LV.core_of(F.apply_event(app, line_no, C.EvAnswer{raw_ts, eid, qid, seal, ch, sg}))) == LV.core_items(LV.core_of(app)) : +List<K.Item>}:
   match app:
-    case M.AppState{+c, M.CMeta{+la, sl_cur, rseq, cseq}, jobs, order, +qs, se, eq, rej}:
-      a0 : M.AppState = M.AppState{c, M.CMeta{la, sl_cur, rseq, cseq}, jobs, order, qs, se, eq, rej}
+    case M.AppState{+c, M.CMeta{+la, sl_cur, rseq, cseq, bid, pol}, jobs, order, +qs, se, eq, rej}:
+      a0 : M.AppState = M.AppState{c, M.CMeta{la, sl_cur, rseq, cseq, bid, pol}, jobs, order, qs, se, eq, rej}
       non_yes_mq_items(M.q_find(qs, qid), a0, eid, qid, seal, ch, sg, O.clamp_now(raw_ts, la), c, not_yes, {==})
 
 def prove_sign_yes_ne_no(q: M.QRec) ->

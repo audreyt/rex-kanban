@@ -9,6 +9,8 @@ import ./io_util.bend as IU
 import ./io_cli.bend as IC
 import ./io_cli_auth.bend as IA
 import ./locale.bend as Locale
+import ./width.bend as U
+import ./display.bend as Display
 
 # Thin CLI subcommands: job, done, ask, replace, dismiss, withdraw, stop, status.
 
@@ -16,27 +18,27 @@ def cmd_job(+dir: String, +args: +List<String>, pos: +List<String>) -> IO(Unit):
   do IO<Unit>:
     +now : Nat <- IS.wall_now_ms()
     +eid : String <- IA.resolve_eid(args, now)
-    k : String = IC.nth_str(pos, 1n, "job")
+    k : String = IC.nth_str(pos, 1n, "")
     nm : String = IC.flag_val(args, "--name", "")
     st : String = IC.flag_val(args, "--state", "")
     ask : String = IC.flag_val(args, "--asked", "")
     rep : String = IC.flag_val(args, "--report", "")
     nxt : String = IC.flag_val(args, "--next", "")
     IA.send_inbox(dir, C.format_line(C.EvJob{now, eid, k, nm, st, ask, rep, nxt}))
-    IO.print(eid)
+    IO.print(U.sanitize(eid))
 
 def cmd_done(+dir: String, +args: +List<String>, pos: +List<String>) -> IO(Unit):
   do IO<Unit>:
     +now : Nat <- IS.wall_now_ms()
     +eid : String <- IA.resolve_eid(args, now)
-    k : String = IC.nth_str(pos, 1n, "job")
+    k : String = IC.nth_str(pos, 1n, "")
     rep : String = IC.flag_val(args, "--report", "")
     IA.send_inbox(dir, C.format_line(C.EvJob{now, eid, k, "", "done", "", rep, ""}))
-    IO.print(eid)
+    IO.print(U.sanitize(eid))
 
 def cmd_ask_wait(do_wait: Bool, dir: String, eid: String, exp: IC.AskExpect, +tmo: Nat) -> IO(Unit):
   match do_wait:
-    case False{}: IO.print(eid)
+    case False{}: IO.print(U.sanitize(eid))
     case True{}:
       do IO<Unit>:
         now : Nat <- IO.now()
@@ -47,7 +49,7 @@ def cmd_ask(+dir: String, +args: +List<String>, pos: +List<String>) -> IO(Unit):
   do IO<Unit>:
     +now : Nat <- IS.wall_now_ms()
     +eid : String <- IA.resolve_eid(args, now)
-    +jk : String = IC.nth_str(pos, 1n, "job")
+    +jk : String = IC.nth_str(pos, 1n, "")
     +kd : String = IC.flag_val(args, "--kind", "local")
     en : Bool <- Locale.read()
     +ti : String = IC.flag_val(args, "--title", Bool.pick(String, en, "Your decision", "需要你決定"))
@@ -78,9 +80,16 @@ def cmd_replace(+dir: String, +args: +List<String>, pos: +List<String>) -> IO(Un
     tmo : Nat = IS.parse_nat_or(IC.flag_val(args, "--timeout", "0"), 0n)
     cmd_ask_wait(IC.has_flag(args, "--wait"), dir, eid, IC.AskExp{"", kd, ti, bd, dt}, tmo)
 
+def status_token(s: String, acc: String) -> String:
+  match s:
+    case SNil{}: String.reverse(acc)
+    case SCon{Chr{+x},t}:
+      simple = Bool.and(Display.plain(x), Bool.and(Bool.not(U32.is_eq(x,32)),Bool.not(U32.is_eq(x,61))))
+      status_token(t,Display.put(simple,x,acc))
+
 def status_word(st: M.RexStatus) -> String:
   match st:
-    case M.StBlocked{j, _}: "blocked:" ++ j
+    case M.StBlocked{j, _}: "blocked:" ++ status_token(j,"")
     case M.StWorking{}: "working"
     case M.StIdle{}: "idle"
 
@@ -93,14 +102,15 @@ def open_qids_str(qs: +List<M.QRec>) -> String:
 
 def print_status_app(ln: Nat, bad: Nat, app: M.AppState) -> IO(Unit):
   match app:
-    case M.AppState{+core, M.CMeta{+la, +sl, +rseq, +cseq}, jobs, order, +qs, se, eq, rej}:
-      a0 : M.AppState = M.AppState{core, M.CMeta{la, sl, rseq, cseq}, jobs, order, qs, se, eq, rej}
+    case M.AppState{+core, M.CMeta{+la, +sl, +rseq, +cseq, +bid, +pol}, jobs, order, +qs, se, eq, rej}:
+      a0 : M.AppState = M.AppState{core, M.CMeta{la, sl, rseq, cseq, bid, pol}, jobs, order, qs, se, eq, rej}
       IO.print("lines=" ++ E.show_nat(ln) ++ " bad=" ++ E.show_nat(bad)
         ++ " status=" ++ status_word(M.compute_status(a0))
         ++ " stopped=" ++ E.show_bool(M.core_stopped(core))
         ++ " last_at=" ++ E.show_nat(la) ++ " sunset=" ++ E.show_nat(M.core_sunset(core))
         ++ " stop_line=" ++ E.show_nat(sl) ++ " renew_seq=" ++ E.show_nat(rseq)
         ++ " clock_seq=" ++ E.show_nat(cseq)
+        ++ " board=" ++ status_token(bid,"")
         ++ " running=" ++ E.show_nat(M.core_running_count(core))
         ++ " spent=" ++ E.show_nat(M.core_spent_count(core))
         ++ " open=" ++ open_qids_str(qs))
@@ -115,23 +125,52 @@ def cmd_status(dir: String) -> IO(Unit):
     ld : IU.LoadRes <- IU.load_ledger(dir, False{})
     print_status_ld(ld)
 
+def send_simple_chan(use_owner: Bool, cmd: String, dir: String, line: String) -> IO(Unit):
+  match use_owner:
+    case True{}:
+      do IO<Unit>:
+        IA.require_owner_tty(cmd ++ " --owner")
+        IA.send_owner_inbox(dir, line)
+    case False{}: IA.send_inbox(dir, line)
+
+def cmd_simple_send(bad_num: Bool, +cmd: String, +dir: String, +args: +List<String>, +n1: Nat, +n2: Nat) -> IO(Unit):
+  match bad_num:
+    case True{}:
+      do IO<Unit>:
+        IO.print_err("kanban: invalid number")
+        IO.exit(1)
+    case False{}:
+      do IO<Unit>:
+        +now : Nat <- IS.wall_now_ms()
+        +eid : String <- IA.resolve_eid(args, now)
+        ev : C.LedgerEvent = Bool.pick(C.LedgerEvent, String.eq(cmd, "dismiss"), C.EvDismiss{now, eid, n1},
+          Bool.pick(C.LedgerEvent, String.eq(cmd, "withdraw"), C.EvWithdraw{now, eid, n1, n2},
+            C.EvStop{now, eid}))
+        send_simple_chan(IC.has_flag(args, "--owner"), cmd, dir, C.format_line(ev))
+        IO.print(U.sanitize(eid))
+
+def nat_opt_bad(m: Maybe<&2, Nat>) -> Bool:
+  match m:
+    case None{}: True{}
+    case Some{_}: False{}
+
+def nat_opt_val(m: Maybe<&2, Nat>, dflt: Nat) -> Nat:
+  match m:
+    case None{}: dflt
+    case Some{n}: n
+
 def cmd_simple_ok(known: Bool, +cmd: String, +dir: String, +args: +List<String>, +pos: +List<String>) -> IO(Unit):
   match known:
     case False{}:
       do IO<Unit>:
-        IO.print_err("kanban: unknown command: " ++ cmd)
+        IO.print_err("kanban: unknown command: " ++ U.sanitize(cmd))
         IO.exit(1)
     case True{}:
-      do IO<Unit>:
-        +now : Nat <- IS.wall_now_ms()
-        +eid : String <- IA.resolve_eid(args, now)
-        +n1 : Nat = IS.parse_nat_or(IC.nth_str(pos, 1n, "0"), 0n)
-        +n2 : Nat = IS.parse_nat_or(IC.nth_str(pos, 2n, "1"), 1n)
-        ev : C.LedgerEvent = Bool.pick(C.LedgerEvent, String.eq(cmd, "dismiss"), C.EvDismiss{now, eid, n1},
-          Bool.pick(C.LedgerEvent, String.eq(cmd, "withdraw"), C.EvWithdraw{now, eid, n1, n2},
-            C.EvStop{now, eid}))
-        IA.send_inbox(dir, C.format_line(ev))
-        IO.print(eid)
+      +m1 = E.read_nat_48(IC.nth_str(pos, 1n, "0"))
+      +m2 = E.read_nat_48(IC.nth_str(pos, 2n, "1"))
+      need1 = Bool.or(String.eq(cmd, "dismiss"), String.eq(cmd, "withdraw"))
+      bad = Bool.or(Bool.and(need1, nat_opt_bad(m1)), Bool.and(String.eq(cmd, "withdraw"), nat_opt_bad(m2)))
+      cmd_simple_send(bad, cmd, dir, args, nat_opt_val(m1, 0n), nat_opt_val(m2, 1n))
 
 def cmd_simple(+cmd: String, dir: String, args: +List<String>, pos: +List<String>) -> IO(Unit):
   known = Bool.or(String.eq(cmd, "dismiss"), Bool.or(String.eq(cmd, "withdraw"), String.eq(cmd, "stop")))

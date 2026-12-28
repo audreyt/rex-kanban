@@ -78,7 +78,7 @@ def parse_nat_m(m: Maybe<&2, Nat>, dflt: Nat) -> Nat:
     case None{}: dflt
 
 def parse_nat_or(s: String, dflt: Nat) -> Nat:
-  parse_nat_m(E.read_nat(s), dflt)
+  parse_nat_m(E.read_nat_48(s), dflt)
 
 def res_str_m(r: Result<&1, &1, U32 & String, String>) -> Maybe<&2, String>:
   match r:
@@ -123,28 +123,32 @@ def proc_stdout_or(r: Result<&1, &1, U32 & String, U32 & (String & String)>, dfl
     case Done{(_, (out, _))}: strip_nl(out)
     case Fail{_}: dflt
 
-def my_cwd() -> IO(String):
-  do IO<String>:
-    r : Result<&1, &1, U32 & String, U32 & (String & String)> <- Process.run("pwd", Nil{}, "", 4096, 2000)
-    return proc_stdout_or(r, ".")
-
-def rand_u32(r: Result<&1, &1, U32 & String, U32>) -> U32:
-  match r:
-    case Done{v}: v
-    case Fail{_}: 0
-
-def make_eid(_ts: Nat) -> IO(String):
-  do IO<String>:
-    r1 : Result<&1, &1, U32 & String, U32> <- IO.random_u32()
-    r2 : Result<&1, &1, U32 & String, U32> <- IO.random_u32()
-    r3 : Result<&1, &1, U32 & String, U32> <- IO.random_u32()
-    r4 : Result<&1, &1, U32 & String, U32> <- IO.random_u32()
-    return "e" ++ H.hex8(rand_u32(r1)) ++ H.hex8(rand_u32(r2)) ++ H.hex8(rand_u32(r3)) ++ H.hex8(rand_u32(r4))
-
 def res_str_or(r: Result<&1, &1, U32 & String, String>, dflt: String) -> String:
   match r:
     case Done{v}: v
     case Fail{_}: dflt
+
+def my_cwd() -> IO(String):
+  do IO<String>:
+    r : Result<&1, &1, U32 & String, String> <- N.get_cwd()
+    return res_str_or(r, ".")
+
+def random_id(prefix: String) -> IO(String):
+  do IO<String>:
+    r1 : U32 <- IO.try(U32, IO.random_u32())
+    r2 : U32 <- IO.try(U32, IO.random_u32())
+    r3 : U32 <- IO.try(U32, IO.random_u32())
+    r4 : U32 <- IO.try(U32, IO.random_u32())
+    return prefix ++ H.hex8(r1) ++ H.hex8(r2) ++ H.hex8(r3) ++ H.hex8(r4)
+
+def make_board_id() -> IO(String):
+  random_id("b")
+
+def writer_id() -> IO(String):
+  random_id("wr_")
+
+def make_eid(_ts: Nat) -> IO(String):
+  random_id("e")
 
 def get_env_or(name: String, dflt: String) -> IO(String):
   do IO<String>:
@@ -224,6 +228,5 @@ def emit_out(+s: String) -> IO(Unit):
 
 def rm_file(path: String) -> IO(Unit):
   do IO<Unit>:
-    Result<&1, &1, U32 & String, U32 & (String & String)> <-
-      Process.run("rm", Con{"-f", Con{path, Nil{}}}, "", 64, 2000)
+    Result<&1, &1, U32 & String, U32> <- N.unlink_file(path)
     return Unit{}

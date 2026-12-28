@@ -1,12 +1,31 @@
 # rex-kanban
 
-Author: Audrey Tang <au@civic.ai>
+Scripts post questions to a terminal board. You can also use a local web page
+and a phone. **The five-minute hold protects web approvals only. An ordinary
+SSH key in `allowed_signers` can approve directly from the CLI without a
+passkey, a review screen or a hold.** A program running as you can change that
+file. Keep untrusted agents under a different account. The board lists signer
+line fingerprints so you can notice changes; it cannot protect you from your
+own account.
 
-A terminal board where a script can ask a question and wait for your answer.
-**A yes belongs to the plan you read.** If the plan changes while you decide,
-the old answer must not authorize the new one.
+For web decisions, read the document on the writer terminal and press
+**H** there to start the timer. This is required even for one short screen.
+**x** withdraws. Once the timer starts, the decision can take effect
+without another keypress. A keypress is not proof of attention.
 
-## What if we skip the seal check?
+These are synthetic examples of the current confirmation dialog and the
+withdrawal-only banner. The narrow views use a phone-sized Chromium window,
+not a paired device.
+
+| Desktop (light) | Desktop (dark) |
+| --- | --- |
+| ![Desktop web board in light mode](docs/desktop-light.png) | ![Desktop web board in dark mode](docs/desktop-dark.png) |
+
+| Narrow withdrawal view (light) | Narrow withdrawal view (dark) |
+| --- | --- |
+| ![Phone PWA in light mode](docs/phone-light.png) | ![Phone PWA in dark mode](docs/phone-dark.png) |
+
+## What if we skip a rule?
 
 You read plan 41. The agent replaces it with plan 42. The question and work
 versions are still 2. Here is the [Bend check](rules/MutantLaws.bend):
@@ -28,28 +47,33 @@ REFUTED changed_plan:
   … specs.matches 2 2 2 41 42 ≡ false
 ```
 
-The broken check accepts the old answer. Read the
-[refutation](rules/receipts/mutants.json) without installing anything.
-The [general receipt](rules/receipts/general.json) records AnTT's proof of a stronger claim:
-for any version and seal, the next seal cannot match the one on display.
-It also records what three compiled programs returned on the supplied cases.
+The broken check accepts the old answer. Here are examples of the rules we
+check. [LAWS.md](LAWS.md) describes what each model leaves to the real screen,
+the operating system and the people using it.
 
-| What you expect | Mistake caught | Law in Bend | Refuted mutant |
+| What you expect | Mistake caught | Law in Bend / AnTT | Refuted mutant |
 | --- | --- | --- | --- |
-| Yes applies to this plan | Accept the previous seal | `different_seal` | `ignore-seal` |
-| An open question comes first | Hide it when work continues | `question_wins` | `hide-question` |
-| Fresh reports stay visible | Bury an unread update | `unread_report` | `reverse-unread` |
-| Newest first, ties stay put | Reverse tied cards | `stable_tie` | `flip-ties` |
-| Only the writer appends | Let a follower write directly | `one_writer` | `two-writers` |
-| A retry stays a retry after later events | Forget an older receipt | [`keep_history`](history/LAWS.bend) | `forget-older` |
-| Replaying a row leaves the card alone | Restart its wait | [`replay_skipped`](flow/attention/LAWS.bend) | `restart-on-replay` |
-| A later update stays unread | Accept a read for the previous revision | [`later_unread`](flow/attention/LAWS.bend) | `accept-older-ack` |
-| Waiting cards point to a way forward | Call a cycle a missing card | [`trace_complete` and `trace_path`](flow/trace/clients/path.antt) | `report-visited-card-as-missing` |
-| Only complete lines count | Display a torn final record | `partial_tail` | `read-torn-tail` |
-| A tap belongs to its row | Activate the button above | `outside_row` | `tap-next-row` |
+| Review needs continuous **reported** rows, not proof that anyone read them | Count a jump over unreported rows | [`jump_does_not_advance`, `every_drawn_line`](rules/review/LAWS.bend), [`complete_requires_draw`](rules/review/clients/coverage.antt) | [Review controls](rules/review/mutants/mutations.json) |
+| The numerical question, seal, revision and digest checks must match | Ignore a changed number or skip the cooldown | [`answer_bound`, `different_seal`, `change_cooldown_blocks_early`](rules/LAWS.bend) | `ignore-seal`, `ignore-card-rev`, `ignore-context-digest`, `ignore-settle-cooldown` |
+| Displaying a short hold is not enough to start its timer | Skip the writer key or reuse the wrong display | [`unattended_never_starts`, `timer_requires_complete_view`](rules/review/LAWS.bend) | `unattended-timer`, `stale-timer-key` |
+| Passkey approvals enter only through the hold on a real screen | Skip hold via CLI format, skip server nonce, disable hold with `KANBAN_HOLD_MS=0`, or mark shown without TTY/full scroll | [`passkey_cli_always_refused`](rules/hold/LAWS.bend), [`passkey_web_sensitive_holds`](rules/hold/LAWS.bend), [`min_delay_enforced`](rules/hold/LAWS.bend), [`no_tty_never_shown`](rules/hold/LAWS.bend), [`clipped_never_shown`](rules/hold/LAWS.bend), [`withdrawn_is_final`](rules/hold/LAWS.bend) | `passkey-cli-direct`, `passkey-web-skip-hold`, `drop-min-hold-floor`, `ignore-tty-witness`, `ignore-scroll-witness`, `reopen-withdrawn` |
+| A used approval cannot be replayed | Accept a used or forgotten challenge twice or across restart | [`one_use`](web/gate/clients/history.antt), [`forgotten_stays_absent`](web/gate/LAWS.bend), [`restart_denies_old_live`](web/gate/clients/history.antt) | `skip-remove-on-take`, `reuse-next-id`, `keep-entries-on-restart`, `ignore-nonce` |
+| Agents cannot speak or act as the owner (via `inbox`; CLI owner verbs also require an interactive TTY — see `SECURITY.md` for same-UID limits) | Admit agent `answer`, `note`, `seen`, `seen_if`, `dismiss`, `withdraw`, `stop`, or `hold_*` through `inbox` | [`noninterference_erase_agent`](rules/channel/LAWS.bend), [`inbox_never_admits_seen`](LAWS.bend), [`inbox_never_admits_dismiss`](LAWS.bend), [`inbox_never_admits_stop`](LAWS.bend), [`inbox_never_admits_hold_start`](LAWS.bend) | `agent-answers-yes`, `agent-forges-note`, `agent-marks-seen`, `agent-dismisses`, `agent-stops` |
+| Agents cannot lower signature requirements | Downgrade a protected board or card back to unsigned `local` | [`agent_cannot_lower_board_floor`](rules/channel/LAWS.bend), [`agent_cannot_lower_card_floor`](rules/channel/LAWS.bend), [`protected_board_requires_sig`](rules/channel/LAWS.bend), [`protected_card_requires_sig`](rules/channel/LAWS.bend) | `drop-board-floor`, `drop-card-floor`, `local-skips-protected` |
+| The approval and enrollment pools compare numeric board, purpose and nonce values; login uses a separate JS path | Ignore one of the supplied values | [`live_challenge_exact`](web/gate/LAWS.bend) | `ignore-purpose`, `ignore-board`, `ignore-nonce`, `adapter-feed-stored-nonce` |
+| The flag checks require user verification; the signature model requires a nonempty origin | Accept missing UP/UV, attested/trailing bytes, or an empty origin | [`finger_required`](web/gate/LAWS.bend), [`flags_exact`](web/gate/LAWS.bend), [`ext_exact`](web/gate/LAWS.bend), `webauthn_sig_requires_uv`, `webauthn_sig_requires_nonempty_origin` | `ignore-user-verification`, `accept-attested-data`, `accept-trailing-without-ed` |
+| Sessions expire and end when keys are removed | Admit expired or revoked passkey sessions | [`session_exact`](web/gate/LAWS.bend), [`removed_key_denied`](web/gate/LAWS.bend), [`expired_forbids_later`](web/gate/LAWS.bend) | `ignore-removed-key`, `extend-deadline`, `ignore-clock-rollback` |
+| Invite requests have their own pool | Grow that pool without limit or mix it with approvals | [`pool_size_bounded`](web/gate/LAWS.bend), [`stranger_pool_isolated`](web/gate/LAWS.bend) | `drop-trim-cap`, `mix-stranger-into-owner` |
+| An open question comes first | Hide a question on a done card | [`waiting_wins`](flow/LAWS.bend) | `hide-waiting` |
+| 24 h WIP counts handoffs honestly | Hide simultaneous arrivals/departures | [`wip_balance`](flow/LAWS.bend) | `net-wip-hides-handoff` |
+| Fresh reports stay visible | Accept a read for an older revision | [`later_unread`](flow/attention/LAWS.bend) | `accept-older-ack` |
+| Write permission requires the lock result and a non-follower role | Ignore the lock result or let a follower write | [`writer_requires_lock`, `follower_cannot_write`](rules/LAWS.bend) | `no-writer-lock`, `two-writers` |
+| A retry stays a retry | Forget an older receipt | [`keep_history`](history/LAWS.bend) | `forget-older` |
+| Waiting cards trace a real path | Call a cycle a missing card | [`trace_path`](flow/trace/clients/path.antt) | `report-visited-card-as-missing` |
 
-[Board laws](rules/LAWS.bend) · [All counterexamples and receipts](LAWS.md) ·
-[Terminal pictures as text](TERMINAL.md) · [Install](#five-minutes-to-a-decision)
+[All laws, counterexamples and receipts](LAWS.md) · [Security model](SECURITY.md) ·
+[What stays outside Bend](OUTSIDE.md) · [Terminal pictures as text](TERMINAL.md) ·
+[Install](#install-or-upgrade)
 
 ## Try it, then check it
 
@@ -65,221 +89,305 @@ In progress (1)
   Build preview
 ```
 
-The board records answers; it never runs the proposed task. No network or
-account is needed. After installation, try `kanban demo` or `kanban demo no`.
-Both replay the same agent, question and keystroke handler in memory without
-opening your ledger. `kanban laws` checks the directory you name, otherwise
-the checkout if you run it from its root, or the installed evidence elsewhere.
-It lists this build’s laws and receipts using `sha256sum` or `shasum`,
-not a compiler or a prover.
+The board records answers; it never runs the proposed task. The terminal
+edition needs no network, account or JavaScript runtime. After installation,
+try `kanban demo` or `kanban demo no` to test an answer in memory without
+touching your ledger. `kanban laws` checks the installed manifest entries,
+including compiled web assets, adapter-mutation plans and 18 receipts across nine kernels
+using `sha256sum` or `shasum`; `kanban web` refuses to start if installed web
+files fail this check or if foreign config files (`bunfig.toml`, `package.json`,
+`tsconfig.json`, `node_modules`, `.env*`) exist in the evidence directory.
+
+`kanban laws` **does not check `kanban.c` or the executable**. Verify the
+archive against the separately approved SHA-256 first. In the extraction,
+run `shasum -a 256 -c KANBAN-C.sha256` (or `sha256sum -c KANBAN-C.sha256`).
+The installer prints the C digest and requires a match. A checksum inside
+an untrusted archive cannot authenticate that archive.
 
 ### Reproduce the evidence
 
-From the extracted directory, use Python 3.11 or later. Times are measured
-on one Linux arm64 machine with the tools already installed. Allow 1 GiB
-of temporary space for a proof run, separate from the toolchains. The installed
-proof tools here used about 1.2 GiB, not counting system tools and caches.
+From the extracted directory, use Python 3.11 or later. The proof tools and
+browser are separate from the normal installation. See [CHANGES.md](CHANGES.md)
+for upgrade requirements and [the full check](tests/check.sh) for tool names.
+For byte comparisons, use the release build environment: Linux arm64,
+Bend 2.0.41, Bun 1.4.5, b2r 0.5.0 and Rust nightly-2026-08-15 with the
+`wasm32-unknown-unknown` target. Other toolchains can produce different
+Wasm hashes even with matching test results. Replay compares every field;
+it does not discard these differences.
 
 | Command | What happens | Tools and time |
 | --- | --- | --- |
-| `python3 verify.py check` | Match inputs to saved receipts; no new proof | Python only, under a second |
-| `python3 verify.py change` | Edit a copy, require AnTT to refute `changed_plan`, show why | b2r + AnTT, about 4 s |
-| `python3 verify.py mutant` | Check the original, then run just `ignore-seal` | b2r + AnTT, about 11 s |
-| `python3 verify.py replay` | Rebuild and compare eight receipts, then check the terminal and writer proofs | Full toolchain, allow 5 min |
-
-For the two short runs use Bun 1.4.4 or later, `bun install -g bend2rattle@0.5.0`, then run
-`b2r setup --antt` once. Setup needs Git, Clang 14+ and Rust and downloads
-the pinned tools. For replay add `rustup target add wasm32-unknown-unknown`
-and put Bend 2.0.41 with its matching BendTT verifier on `PATH`. Installation
-of these development tools is separate from running the board. Replay uses
-fresh temporary directories and never overwrites the included receipts.
+| `python3 verify.py check` | Check 18 saved receipts and map each source law to at least one named caller test | Python only |
+| `python3 -B rebuild.py` | Regenerate all browser kernels, evidence catalog and C | Bend + Bun + b2r + Rust/Wasm |
+| `python3 verify.py adapter` | Confirm unmodified probes pass, then try 69 edits in disposable copies | Bend + Bun + C compiler |
+| `python3 verify.py change` | Edit a copy, require AnTT to refute `changed_plan` | b2r + AnTT, ~4 s |
+| `python3 verify.py mutant` | Check the original, then run `ignore-seal` | b2r + AnTT, ~11 s |
+| `python3 verify.py replay` | Rebuild and compare 18 receipts and run three BendTT checks | Bend 2.0.41, b2r 0.5.0, AnTT, Rust/Wasm and Lean |
 
 | Evidence | Boundary |
 | --- | --- |
-| **Proved** | b2r translates Bend to Rattle and AnTT. Bend reads the translation back. AnTT checks 27 law statements across four kernels and refutes 25 named changes on concrete inputs. BendTT separately checks the [47 terminal laws](LAWS.bend) and [writer and replay proofs](flow/attention/bridge.bend). |
-| **Tested** | Native Bend, Rust and WebAssembly agree on 68 cases: [23 board](rules/cases.json), [8 receipt lookups](history/cases.json), [19 attention](flow/attention/cases.json) and [18 paths](flow/trace/cases.json). The shared attention kernel also covers gestures and observation gaps, not features of this terminal. Rendering, locking and signing need integration tests. |
-| **Trusted** | The checkers, native arithmetic, compiler, OS, local writers, clock, terminal and signing tools. A receipt is a reproducible record, not a signed attestation. Rattle machine-code verification did not run. |
+| **Proved models** | Nine kernels: 150 source statements, 93 client theorems and 103 named kernel mutations. BendTT separately checks the [terminal and display laws](LAWS.bend), [writer replay](flow/attention/bridge.bend) and [flow/model agreement](flow/model-agreement.bend). |
+| **Tested examples** | 296 native/Rust/WebAssembly cases and 69 named mutations in the caller suite. Real PTYs and Chromium at two widths sample text layout and review progress. The browser fixture cancels before signing. These checks do not prove human attention or exercise a real authenticator. |
+| **Trusted** | Checkers, compilers, Bun (only for `kanban web`), browser WebAuthn, OS (`flock`, `O_NOFOLLOW`, `0600`/`0700`, loopback ports), clock, OpenSSH, Rex and any reverse proxy or local TLS CA you configure. Rattle machine-code verification did not run. See [OUTSIDE.md](OUTSIDE.md). |
 
-## Five minutes to a decision
+## Install or upgrade
 
-The shell command stays `kanban` for short. Rex displays **rex-kanban**; its
-Lua action ID must use an underscore (`rex_kanban`), not a hyphen.
-
-Use a private **local** account on 64-bit Linux (glibc 2.34 or later) or
-macOS. Have `cc`, `strip` and the usual shell tools installed (on macOS,
-Command Line Tools). Rex is optional for the standalone terminal. Inside a
-Rex shell, in the directory containing the archive:
+The shell command stays `kanban`. Rex displays **rex-kanban** (`rex_kanban`
+as Lua action ID). Use a private local account on 64-bit Linux (glibc 2.34+)
+or macOS with **Clang 13+ or GCC 15+** (a compiler supporting
+`__attribute__((musttail))` before `return`), `strip` and POSIX shell tools.
+`install.sh` probes `$CC`, `cc`, `clang`, `gcc-15` and `gcc-16` with a
+three-line `musttail` check before writing anything, and checks for a running
+writer and an existing `web/server.lock` via `flock(1)` (or a tiny compiled `flock(2)` probe on macOS and
+systems without `flock(1)`). On Debian 12, Ubuntu 24.04 or Debian 13 (whose
+default `gcc` is 12–14), install Clang first: `sudo apt install clang`
+(Fedora: `sudo dnf install clang`; Arch: `sudo pacman -S clang`). **No Bun,
+Node or browser is required to install or run the terminal edition.**
 
 ```sh
-tar -xzf rex-kanban.tar.gz
-cd rex-kanban
+# In the extracted rex-kanban directory:
 sh install.sh
 export PATH="$HOME/.local/bin:$PATH"
-rex do -s "$REX_BLOCK" -b "$REX_BLOCK" ./rex-kanban.lua --action rex_kanban split=right
 ```
 
-The installer builds locally from the included C and checks its evidence
-with `sha256sum` or `shasum`. Allow a minute. It won't edit your Rex
-configuration or replace an existing install. The PATH change is for this
-shell only. **Look for rex-kanban in the new pane**, not just a block ID.
-If there's no Rex, skip `rex do`. If the action is unavailable or exits,
-run `~/.local/bin/kanban` in another terminal instead.
-Leave the board open. In the original shell:
+The installer compiles `kanban` from the included `kanban.c`, copies the
+evidence and prebuilt `web/` files into `~/.local/share/rex-kanban/evidence/`,
+checks all hashes via `kanban laws`, and never modifies your Rex config or
+starts any network listener.
+
+### Upgrading from v0.1.0 or an earlier candidate
+
+1. Withdraw pending web approvals. Quit the writer and `--follow` views (`q`),
+   stop `kanban web` and disable any phone proxy that points to a TCP port.
+2. Make a private backup of the entire board before writing new entries.
+3. Move only the three managed installation paths aside (keep `ledger`,
+   `inbox`, `allowed_signers` and any `context/` untouched):
+   ```sh
+   backup=$(mktemp -d "$HOME/.local/share/rex-kanban-backup.XXXXXXXX")
+   mv ~/.local/bin/kanban ~/.local/share/rex-kanban/rex-kanban.lua ~/.local/share/rex-kanban/evidence "$backup/"
+   ```
+4. Extract the new archive and run `sh install.sh`. Make the private board
+   directory `0700`, private files `0600`, and remove `phonePort` from
+   `web.json`. See [SECURITY.md](SECURITY.md) for group access and phone setup.
+5. Run `kanban laws` from outside the checkout to verify the installed files,
+   then reopen `kanban` and check `kanban status`. Make fresh signatures
+   for outstanding questions. To roll back, stop all processes and restore
+   matching programs and the pre-upgrade data backup. Keep later work separately.
+
+### Removal
+
+1. Quit any running `kanban` writer, `--follow` viewer, and `kanban web` process.
+2. Remove the installed binary, Rex action, and evidence tree:
+   ```sh
+   rm -rf ~/.local/bin/kanban ~/.local/share/rex-kanban/rex-kanban.lua ~/.local/share/rex-kanban/evidence
+   ```
+3. If you added `dofile(...rex-kanban.lua)` to Rex `init.lua`, remove that line.
+4. Clear site data for the board origin in your browser (cookies, storage,
+   cache, and any service workers) and delete the enrolled `rex-kanban`
+   passkeys in your browser/OS authenticator.
+5. To delete board history, keys, and any upgrade backups too, remove your
+   board directory (`~/.local/share/rex-kanban` or `--dir`, which holds
+   `ledger`, `inbox`, `web/`, `context/`, `sigs/`, and `allowed_signers`),
+   any private backups, and uninstall the phone
+   PWA.
+
+## Five minutes in the terminal
+
+Ensure Clang 13+ or GCC 15+ is available (`install.sh` checks automatically).
+Open the board in a Rex pane (or run `~/.local/bin/kanban` in any terminal):
+
+```sh
+rex do -s "$REX_BLOCK" -b "$REX_BLOCK" ~/.local/share/rex-kanban/rex-kanban.lua --action rex_kanban split=right
+```
+
+In your original shell:
 
 ```sh
 kanban job draft --name "Release notes" --state running --next "Review the draft"
 kanban ask draft --kind local --title "Keep this draft?" --details "Save a local copy." --wait
 ```
 
-On the board press **Enter**, then **y**. The waiting command prints `yes`.
-Try `kanban done draft --report "Draft saved"` in the original shell. Press
-**b**, open the result to mark it read, then go back. Open **Done** to see it.
-Running without `--wait` prints a request ID, not the question number.
+Press **Enter**, read the proposal, attachment and approval text in order,
+then press **y** on the board. After a list update, the selection follows
+the same card if it is still present. Wait three seconds before opening it.
+The waiting command
+prints `yes`.
+Try `kanban done draft --report "Draft saved"`, press **b**, review the card,
+and open **Done**. Keys: `j`/`k` move, `Enter` open, `y`/`n`/`d` yes/no/dismiss,
+`x` cancel pending web approval, `S` stop board, `b` back, `q` quit. Use
+`@after KEY` as the first line of `--next` to show a prerequisite wait chain.
 
-| Key | Board | Card |
-|---|---|---|
-| j / k or ↓ / ↑ | Move | Scroll |
-| Enter | Open card or toggle Done | |
-| y / n / d | | Yes / no / dismiss |
-| b or Backspace | | Back |
-| q | Quit | Back |
-
-Click a row to open it, the top line to return, or use the scroll wheel.
-`no` is an answer. Dismissal closes the question without answering it
-(`--wait` prints `dismissed` and exits 2). Only the first open question per
-card is shown at a time. `kanban status` lists **all** open numbers after
-`open=`. To retract an open question, run `kanban withdraw NUMBER` using
-the number shown on the card without `#`. `kanban help` lists commands.
-
-For an agent, **only an exact `yes` with exit 0 is approval**. `no` also
-exits 0. `withdrawn`, `dismissed` and `replaced` exit 2. To bound a wait,
-use `--wait --timeout 60000` (milliseconds). A timeout exits 124 and leaves
-the question open. A request ID means queued, not accepted. A stopped board
-can still record a refusal. A follower waits for the writer's ledger.
-
-### What is this card waiting for?
-
-```sh
-kanban job layout --state running --next "Check page numbers"
-kanban job print --state stopped --next "$(printf '@after layout\nCheck the stock')"
-```
-
-Open `print`. You should see `print → layout` and the next step. Only a
-literal first line `@after KEY` makes a link. The card follows unfinished
-links, names a missing key or shows where a cycle closes. Marking `layout`
-done removes the wait unless it has an open question. Replace `--next` with
-other nonempty text to remove a link. This is guidance, not a scheduler.
-
-## Keep the action
-
-Add this line once to the Rex server's `init.lua`. `rex config check` shows
-the path; create its parent and the file if necessary.
+To keep the Rex action permanently, add to Rex `init.lua` and run `rex config reload`:
 
 ```lua
 dofile(os.getenv("HOME") .. "/.local/share/rex-kanban/rex-kanban.lua")
 ```
 
-Run `rex config reload`, then `rex do rex_kanban` or pick **rex-kanban**.
-Optional binding: `rex.bind("ctrl+shift+k", "rex_kanban")` if the key is free.
-`split=tab` (default), `right` or `below` (pass `-b "$REX_BLOCK"` from
-the CLI so the split has an explicit anchor); `dir=/absolute/path` selects
-another existing private directory; `follow=true` opens a second view, not
-another writer. `lang=en` or `lang=zh-TW` overrides the server locale.
-The pane uses the standard terminal flavor, reports its title and
-idle/working/blocked state, and supplies a resume hint when requested by Rex.
-Rex can show the current question and card title in its status UI.
-After a restart, Rex may restore the pane without restarting its command.
-No trust rule is installed. If necessary reopen the board with the same
-directory and language. Never run two writers in the same directory.
+## Optional local web board and phone PWA
 
-Data: `~/.local/share/rex-kanban` by default. For another board create a
-private local directory, e.g. `mkdir -m 700 "$HOME/My board"`. Use
-`rex do rex_kanban dir="$HOME/My board"` and `kanban --dir "$HOME/My board" status`.
-Changing `KANBAN_DIR` in one shell does not change an existing Rex server.
-Use the same directory in both terminals. The writer holds a directory lock;
-do not mix with older programs that rely on PID files alone. Keep
-`ledger`, `inbox` and `allowed_signers` separate. Anyone who can write to
-the directory is trusted. Use `q` to quit; `stop` pauses authorization and
-requires a signed `resume`. Files are plaintext, including signature paths.
-Ledger and inbox files use mode `0600`. The next append also makes an
-existing file private. Opening a writer replaces a stale PID marker only
-after acquiring the directory lock.
-`bad=` counts unreadable lines; `running=` counts authorizations, not cards.
+The web surface is **off by default** and requires Bun only
+when you run `kanban web`. The terminal edition continues to work without Bun.
+Read [SECURITY.md](SECURITY.md) before enabling `kanban web` or exposing a
+phone endpoint.
 
-To uninstall, quit all panes, remove any config line and binding you added,
-then reload. Remove only the executable `~/.local/bin/kanban`, the action
-`~/.local/share/rex-kanban/rex-kanban.lua` and the installed source copy
-`~/.local/share/rex-kanban/evidence/`. Keep the rest of the data directory.
-To upgrade, move those three aside instead, run the new `sh install.sh`
-and reload. Upgrade writer and followers together: old ledger lines remain
-readable, but the writer rejects unversioned read requests.
+### 1. Local desktop browser (loopback `127.0.0.1` + `[::1]` exclusively)
 
-## Optional signatures and renewal
-
-Questions and affirmative answers need a current authorization period.
-The first one lasts **seven days**. Before it expires, or to renew later,
-use an ordinary local OpenSSH signing key and `ssh-keygen` with `-Y sign`,
-`find-principals` and `verify`. You can still post job updates without a key.
-Only `local`, `draft`, `work`, `choice` and `setting` can accept unsigned
-yes. Everything else requires a signature. A script's description isn't
-proof that its action is safe.
-
-For a new board with no existing signer list, in a private shell:
+With your `kanban` writer running in one terminal, start the web server in a
+second terminal for the same board directory:
 
 ```sh
-umask 077
-dir=${KANBAN_DIR:-"$HOME/.local/share/rex-kanban"}
-key="$HOME/.ssh/board-signing"
-mkdir -p "$HOME/.ssh"
-ssh-keygen -t ed25519 -C board -f "$key"
-(set -C; printf 'owner %s\n' "$(cat "$key.pub")" > "$dir/allowed_signers") &&
-  chmod 400 "$dir/allowed_signers"
+kanban web
 ```
 
-Never put a private key in the board. Review the exact text **before**
-signing. Use fresh output filenames. In the next example replace `9` with
-the number on your protected question. Keep the writer running:
+`kanban web` verifies installed file integrity via `kanban laws`, changes into
+the private evidence directory, clears inherited environment variables
+(`BUN_*`, `NODE_OPTIONS`, `LD_*`, `DYLD_*`, inherited `PATH`), takes an
+exclusive kernel `flock(2)` on `web/server.lock`, binds **both** `127.0.0.1`
+and `[::1]` on the configured port (refusing to start if either address is
+occupied), and serves `http://rex-kanban.localhost:7430` (or `https://…` when
+`tlsCert` and `tlsKey` are configured in `web.json`). On Safari on macOS,
+which does not resolve `*.localhost` subdomains automatically, set
+`"host": "localhost"` in `web.json`. On first run, it prints a 15-minute setup
+link in your terminal. Open it in your browser to enroll two separate passkeys:
+
+1. **Login passkey** — opens the board (12 h lifetime, 4 h idle timeout;
+   sessions live in server memory only and `X-Kanban-Key` lives in page memory
+   only, never in `localStorage` or on disk).
+2. **Approval passkey** — signs every web approval, mandate renewal, board
+   resume, and clock reset in OpenSSH `sk-ecdsa` format, verified independently
+   by the native writer for WebAuthn UV flag, origin, board ID, single-use
+   nonce, expiry, card revision, and context digest.
+
+**Delayed writer confirmation (`rules/hold`).** Every web-signed `yes`,
+`renew`, `resume`, or `reset-clock` enters a pending hold (default **5 minutes**,
+configurable via `KANBAN_HOLD_MS`, with a hard **5-second minimum floor** —
+`KANBAN_HOLD_MS=0` clamps to 5 seconds and never disables the hold). The native
+writer itself displays the complete signed text on a real interactive terminal
+(scrollable with `j`/`k`/`Space`/`PgDn`/`G`) and requests an OS notification
+(`notify-send` / `osascript`). **After the last line, press uppercase H
+on the writer to start the countdown.** Neither scrolling nor a follower's
+keypress starts it. During the hold, any surface —
+pressing `x` in the writer terminal, clicking **Withdraw approval** in desktop
+web or phone PWA, or running `kanban cancel-pending HOLD_EID` from an
+interactive terminal — withdraws all active copies for that target. A second
+signature for the same target is refused while one is pending. A detected
+clock jump or long pause cancels pending holds; read and sign again.
+
+**Preventing origin squatting on multi-user machines.** Because plain HTTP on
+a loopback port can be answered by another local user while `kanban web` is
+stopped, choose one of the two protections in [SECURITY.md](SECURITY.md):
+1. **Private local TLS (`tlsCert` + `tlsKey`, `0600`)** — e.g. with `mkcert`
+   on Linux or macOS; another user cannot read your `0600` key and therefore
+   cannot impersonate the origin even while the server is down.
+2. **Persistent owner listener** — keep `kanban web` running from login via a
+   `systemd --user` service (Linux) or `LaunchAgent` (macOS).
+The hold cannot authenticate a web page. Prefer TLS on a shared host.
+
+Issue a new 15-minute local setup link any time with `kanban web enrol`, or
+immediately terminate all active web and phone sessions with
+`kanban web revoke` (followed by clearing site data in the browser after any
+suspected compromise). Use `--dir` / `KANBAN_DIR` and `--port` (or `web.json`)
+to run separate boards on separate ports.
+
+### 2. Installable phone PWA (your own HTTPS proxy)
+
+Phone access is disabled by default with no built-in host. To enable it for a
+board, create a short `web.json` inside that board directory:
+
+```json
+{
+  "port": 7430,
+  "phoneOrigin": "https://board.example.com"
+}
+```
+
+Set `web.json` to `0600`. Remove the old TCP upstream completely. Run your
+HTTPS proxy as the board owner and forward to the private Unix socket
+`<board>/web/phone.sock`, preserving `Host` and `Origin`. Do not fall back to
+another listener if the socket is unavailable. The full socket path must be
+at most 103 bytes. Restart `kanban web`, then generate a 15-minute phone
+pairing link on your computer:
 
 ```sh
-q=9
-tmp=$(mktemp -d "$HOME/rex-kanban-sign.XXXXXXXX") &&
-  kanban sign-text "$q" yes > "$tmp/answer" &&
-  LC_ALL=C tr -d '\000-\011\013-\037\177' < "$tmp/answer" |
-  cmp - "$tmp/answer" && cat "$tmp/answer"
+kanban web pair-phone
 ```
 
-Stop on any error or unexpected control character. Inspect unfamiliar
-bytes with `od -c "$tmp/answer"`. Only if you agree, in the same shell:
+Open the link on your phone (or paste the setup code), enroll a phone-only
+login passkey, and choose **Add to Home Screen** to install the standalone
+PWA. Phones can read cards, mark displayed revisions read, withdraw a pending
+web approval, and send non-approval notes or checkbox choices (with local
+offline drafts that wait for your review on reconnect and are cleared on
+sign-out or revocation). Phones cannot approve questions, open files, or type
+into a terminal.
 
-```sh
-ssh-keygen -Y sign -n kanban -f "$key" "$tmp/answer" &&
-  kanban answer "$q" yes --signature "$tmp/answer.sig"
-```
+In `kanban status` a blocked card name is one field. Space, `=` and other
+non-plain characters use `~u` plus their decimal code and `;`. For example,
+`Plan A=B` is `Plan~u32;A~u61;B`. The same escaping applies to the board ID.
+Each physical inbox line is limited to 1 MiB before the newline. A longer
+line is skipped through the newline, with one `oversize` rejection.
 
-For renewal choose an absolute Unix time in **milliseconds** and sign the
-same way: `end=$(( ($(date +%s) + 604800) * 1000 ))`, then
-`kanban sign-text renew "$end" > "$tmp/renew"`, review, sign and run
-`kanban renew "$end" --signature "$tmp/renew.sig"`. For a pause use
-`sign-text resume` then `resume --signature FILE`; for a clock correction
-use `sign-text reset-clock MS` then `reset-clock MS --signature FILE` and
-renew and resume separately. Signature paths must be absolute and readable
-by the writer. Retain them until the command confirms, then remove temporary
-files. Use a separate signing key per board: the text does not bind a directory.
+## Optional CLI signatures and renewal
+
+On a terminal, `kanban sign-text QID yes` shows a preview, **not** a file
+to copy into a signing tool. Only a regular file or pipe gets the original
+bytes. Never send that raw stream to a terminal. Read the preview directly.
+If the board or attachment changes before signing, start over.
+
+The board draws `[BEGIN]` and `[END]`. A `|` at the left starts a source
+line; `>` continues it. The right `|` shows where trailing spaces end.
+`~s12;` represents twelve spaces; `~n3;` represents three escaped line
+breaks; `~b3;` represents three literal line breaks. `~u91;` is decimal
+character 91, a left bracket. The delimiter itself is encoded. Dates above
+the frame are UTC reading aids, not part of the signature.
+
+The shared formatter decodes its own framed rows before showing them.
+The [display law](LAWS.bend) says that two identical nonempty accepted
+row lists imply identical input strings, even at different widths.
+This does not prove which question supplied the text, how a font paints
+it, or that a later signing command saw the same snapshot. The writer
+checks the signed document against current data again.
+
+Questions and affirmative answers require an active authorization period
+(initially 7 days). On a board without `allowed_signers` or `kanban protect`,
+only `local`, `draft`, `work`, `choice` and `setting` can accept unsigned `y`
+from the terminal writer's keyboard (bound to the live card revision and
+context digest). Once `allowed_signers` has a key, or you run
+`kanban protect [KEY]`, or a card has previously asked a protected question,
+agents cannot lower that floor. Agents posting to the untrusted `inbox` can
+only post `job`, `ask`, and `replace` — never `answer`, `note`, `seen`,
+`dismiss`, `withdraw`, or `stop`. From the CLI, you can sign `kanban sign-text`
+output with an ordinary OpenSSH key (`ssh-keygen -Y sign -n kanban -f "$key"`)
+and pass `--signature FILE` to `answer`, `renew`, `resume` or `reset-clock`.
+Keep `allowed_signers` private and use a distinct key per board.
 
 ## 臺灣正體中文
 
-看板依序讀取 `KANBAN_LANG`、`LC_ALL`、`LC_MESSAGES`、`LANG`，略過空值。
-`zh_TW`、`zh-TW`、`zh_Hant`、`zh-Hant` 使用正體中文，其他語系預設英文。
-在 Rex 輸入 `rex do rex_kanban lang=zh-TW`，或執行 `KANBAN_LANG=zh-TW kanban`。
-另開終端機，輸入 `kanban job draft --name 草稿 --state running`，
-再輸入 `kanban ask draft --title 要保留草稿嗎？ --wait`。按 Enter 開卡，
-按 y 同意、n 不同意、d 略過。b 回清單，q 離開。首次授權為七天；
-要延長期限或核准需要簽章的動作，請依上方步驟用 SSH 金鑰簽章。
-`kanban demo no` 可試答「不同意」，不會更動帳本。`kanban laws` 核對本版收據。
+終端機版本不需任何額外執行時期，安裝時需要支援 `__attribute__((musttail))`
+的編譯器（Clang 13+ 或 GCC 15+；Debian/Ubuntu 可先安裝 `sudo apt install clang`），
+依 `KANBAN_LANG` / `LC_ALL` / `LANG` 自動切換正體中文（或執行
+`KANBAN_LANG=zh-TW kanban`）。基本操作：`j`/`k` 移動、`Enter` 開卡、
+`y`/`n`/`d` 同意／不同意／略過、`x` 撤回待核准的網頁同意、`S` 暫停看板、
+`b` 返回、`q` 離開；終端機的 `y` 與網頁核准同樣綁定卡片修訂號與脈絡檔案
+SHA-256 雜湊。請依序讀完完整簽署文字，直接跳到底不會解鎖。`kanban laws`
+核對清單與 9 個核心的 18 份收據。一般 SSH 金鑰可直接核准，不受網頁保留期限制。
+
+需要網頁介面時（須先安裝 Bun），另開終端機執行 `kanban web`，會先核對安裝檔
+（含偵測未列冊檔案）、切換至受保護的證據目錄並清除外部環境變數，以核心 `flock(2)`
+鎖定並同時綁定 `127.0.0.1` 與 `[::1]`（`http://rex-kanban.localhost:7430`，或在
+`web.json` 設定 `tlsCert`／`tlsKey` 啟用本機 HTTPS）。每次網頁 passkey 核准、續期、
+恢復或校時都必須先在寫入端終端機逐行顯示全文，再按大寫 `H` 才開始倒數，短文也一樣。
+倒數後不必再按鍵即可生效（預設 5 分鐘，由 `KANBAN_HOLD_MS` 調整且硬性下限為 5 秒，設為 0
+仍保留 5 秒），期間任何介面皆可永久撤回。問題或脈絡變動後同意鍵會鎖定 3 秒並提示
+變更；工作階段與 `X-Kanban-Key` 僅存於記憶體。手機代理必須改接 `web/phone.sock`；
+遺失或懷疑外洩時請執行 `kanban web revoke` 並清除瀏覽器網站資料。
 
 ## License
 
-The author dedicates the original code, proofs, examples and documentation to the public domain under [CC0-1.0](LICENSE), which grants no patent or trademark rights.
-Bend’s runtime, Base and effects remain [Apache-2.0](LICENSE-BEND), other contributors’ material keeps its [own terms](NOTICES.md), and the makers of Rex neither made nor endorsed rex-kanban.
+The author dedicates original code, proofs, examples, icons and documentation
+to the public domain under [CC0-1.0](LICENSE), which grants no patent or
+trademark rights. Bend’s runtime/Base and the Rust standard library / `dlmalloc`
+portions inside `web/gate/compiled/wasm/index.wasm` are redistributed under
+[Apache-2.0](LICENSE-BEND). See [NOTICES.md](NOTICES.md) for the complete
+file-by-file inventory. The makers of Rex neither made nor endorsed rex-kanban.
 
 <!-- SPDX-License-Identifier: CC0-1.0 -->

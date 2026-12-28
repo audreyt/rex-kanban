@@ -16,24 +16,70 @@ def bool_and_false_r(a: Bool) -> {Bool.and(a, False{}) == False{} : Bool}:
     case True{}: {==}
     case False{}: {==}
 
-def ans_open_mismatch_ns(+n: Nat, +ts: Nat, +qid: Nat, +seal: Nat, +item: Nat, +qver: Nat,
+def ans_open_mismatch_ns(+n: Nat, +ts: Nat, +qid: Nat, +ver: Nat, +seal: Nat, +item: Nat, +qver: Nat,
   +ps: Nat, +sc: Nat, +co: K.Cost, +dl: Nat, +cl: K.Risk, +pa: K.Path, cell: K.ItemCell,
   mm: {Nat.is_eq(seal, ps) == False{} : Bool}) ->
-  {PT.dec_not_start(K.answer_q_open(n, ts, qid, 0n, seal, item, qver, K.PlanOf{ps, sc, co, dl, cl, pa}, cell)) == True{} : Bool}:
+  {PT.dec_not_start(K.answer_q_open(n, ts, qid, ver, seal, item, qver, K.PlanOf{ps, sc, co, dl, cl, pa}, cell)) == True{} : Bool}:
   match cell:
     case K.NoItem{}: {==}
     case K.HasItem{K.ItemOf{_, +area, +keeper, +cv, _, _, _, _, _, _, _}}:
-      +e1 = Equal.trans(Bool, Bool.and(Nat.is_eq(0n, cv), Nat.is_eq(seal, ps)), Bool.and(Nat.is_eq(0n, cv), False{}), False{},
-        Equal.cong(Bool, Bool, z => Bool.and(Nat.is_eq(0n, cv), z), Nat.is_eq(seal, ps), False{}, mm),
-        bool_and_false_r(Nat.is_eq(0n, cv)))
-      +e2 = Equal.trans(Bool, Bool.and(Nat.is_eq(0n, qver), Bool.and(Nat.is_eq(0n, cv), Nat.is_eq(seal, ps))),
-        Bool.and(Nat.is_eq(0n, qver), False{}), False{},
-        Equal.cong(Bool, Bool, z => Bool.and(Nat.is_eq(0n, qver), z), Bool.and(Nat.is_eq(0n, cv), Nat.is_eq(seal, ps)), False{}, e1),
-        bool_and_false_r(Nat.is_eq(0n, qver)))
-      %Equal.sym(Bool, Bool.and(Nat.is_eq(0n, qver), Bool.and(Nat.is_eq(0n, cv), Nat.is_eq(seal, ps))), False{}, e2) :
+      +e1 = Equal.trans(Bool, Bool.and(Nat.is_eq(ver, cv), Nat.is_eq(seal, ps)), Bool.and(Nat.is_eq(ver, cv), False{}), False{},
+        Equal.cong(Bool, Bool, z => Bool.and(Nat.is_eq(ver, cv), z), Nat.is_eq(seal, ps), False{}, mm),
+        bool_and_false_r(Nat.is_eq(ver, cv)))
+      +e2 = Equal.trans(Bool, Bool.and(Nat.is_eq(ver, qver), Bool.and(Nat.is_eq(ver, cv), Nat.is_eq(seal, ps))),
+        Bool.and(Nat.is_eq(ver, qver), False{}), False{},
+        Equal.cong(Bool, Bool, z => Bool.and(Nat.is_eq(ver, qver), z), Bool.and(Nat.is_eq(ver, cv), Nat.is_eq(seal, ps)), False{}, e1),
+        bool_and_false_r(Nat.is_eq(ver, qver)))
+      %Equal.sym(Bool, Bool.and(Nat.is_eq(ver, qver), Bool.and(Nat.is_eq(ver, cv), Nat.is_eq(seal, ps))), False{}, e2) :
         {PT.dec_not_start(Bool.pick(K.Decision, _, K.Start{n, area, item, qid, keeper, K.PlanOf{ps, sc, co, dl, cl, pa}, ts},
-          K.LateAnswer{qid, 0n, K.LateMismatch{cv, ps}})) == True{} : Bool}
+          K.LateAnswer{qid, ver, K.LateMismatch{cv, ps}})) == True{} : Bool}
       {==}
+
+def nat_eq_sym_t(a: Nat, b: Nat, h: {Nat.is_eq(a, b) == True{} : Bool}) -> {Nat.is_eq(b, a) == True{} : Bool}:
+  match a b h:
+    case 0n 0n _: {==}
+    case 0n 1n+_ bad: A.absurd({False{} == True{} : Bool}, A.false_ne_true(bad))
+    case 1n+_ 0n bad: A.absurd({False{} == True{} : Bool}, A.false_ne_true(bad))
+    case 1n+x 1n+y h0: nat_eq_sym_t(x, y, h0)
+
+def nat_eq_trans_t(a: Nat, b: Nat, c: Nat, h1: {Nat.is_eq(a, b) == True{} : Bool}, h2: {Nat.is_eq(b, c) == True{} : Bool}) -> {Nat.is_eq(a, c) == True{} : Bool}:
+  match a b c h1 h2:
+    case 0n 0n 0n _ _: {==}
+    case 0n 0n 1n+_ _ bad: A.absurd({False{} == True{} : Bool}, A.false_ne_true(bad))
+    case 0n 1n+_ _ bad _: A.absurd({Nat.is_eq(0n, c) == True{} : Bool}, A.false_ne_true(bad))
+    case 1n+x 0n _ bad _: A.absurd({Nat.is_eq(1n+x, c) == True{} : Bool}, A.false_ne_true(bad))
+    case 1n+_ 1n+_ 0n _ bad: A.absurd({False{} == True{} : Bool}, A.false_ne_true(bad))
+    case 1n+x 1n+y 1n+z h10 h20: nat_eq_trans_t(x, y, z, h10, h20)
+
+def drift_and_false(+ver: Nat, +qver: Nat, +cv: Nat, +se: Bool,
+  drift: {Nat.is_eq(qver, cv) == False{} : Bool},
+  vq: Bool, evq: {Nat.is_eq(ver, qver) == vq : Bool},
+  vc: Bool, evc: {Nat.is_eq(ver, cv) == vc : Bool}) ->
+  {Bool.and(Nat.is_eq(ver, qver), Bool.and(Nat.is_eq(ver, cv), se)) == False{} : Bool}:
+  match vq evq vc evc:
+    case False{} h _ _:
+      %Equal.sym(Bool, Nat.is_eq(ver, qver), False{}, h) : {Bool.and(_, Bool.and(Nat.is_eq(ver, cv), se)) == False{} : Bool}
+      {==}
+    case True{} h1 False{} h2:
+      %Equal.sym(Bool, Nat.is_eq(ver, qver), True{}, h1) : {Bool.and(_, Bool.and(Nat.is_eq(ver, cv), se)) == False{} : Bool}
+      %Equal.sym(Bool, Nat.is_eq(ver, cv), False{}, h2) : {Bool.and(_, se) == False{} : Bool}
+      {==}
+    case True{} h1 True{} h2:
+      eq_qc = nat_eq_trans_t(qver, ver, cv, nat_eq_sym_t(ver, qver, h1), h2)
+      A.absurd({Bool.and(Nat.is_eq(ver, qver), Bool.and(Nat.is_eq(ver, cv), se)) == False{} : Bool},
+        A.true_ne_false(Equal.trans(Bool, True{}, Nat.is_eq(qver, cv), False{}, Equal.sym(Bool, Nat.is_eq(qver, cv), True{}, eq_qc), drift)))
+
+def ans_open_drift_ns(+n: Nat, +ts: Nat, +qid: Nat, +ver: Nat, +seal: Nat, +item: Nat, +qver: Nat,
+  +ps: Nat, +sc: Nat, +co: K.Cost, +dl: Nat, +cl: K.Risk, +pa: K.Path,
+  +area: Nat, +keeper: Nat, +cv: Nat, +dep: Nat, +eff: Nat, +lim: Nat, +reqs: +List<Nat>, +after: +List<Nat>, +ist: K.ItemStatus, +ev: Nat,
+  drift: {Nat.is_eq(qver, cv) == False{} : Bool}) ->
+  {PT.dec_not_start(K.answer_q_open(n, ts, qid, ver, seal, item, qver, K.PlanOf{ps, sc, co, dl, cl, pa},
+    K.HasItem{K.ItemOf{item, area, keeper, cv, dep, eff, lim, reqs, after, ist, ev}})) == True{} : Bool}:
+  e = drift_and_false(ver, qver, cv, Nat.is_eq(seal, ps), drift, Nat.is_eq(ver, qver), {==}, Nat.is_eq(ver, cv), {==})
+  %Equal.sym(Bool, Bool.and(Nat.is_eq(ver, qver), Bool.and(Nat.is_eq(ver, cv), Nat.is_eq(seal, ps))), False{}, e) :
+    {PT.dec_not_start(Bool.pick(K.Decision, _, K.Start{n, area, item, qid, keeper, K.PlanOf{ps, sc, co, dl, cl, pa}, ts},
+      K.LateAnswer{qid, ver, K.LateMismatch{cv, ps}})) == True{} : Bool}
+  {==}
 
 def prove_ans_requires_open(app: M.AppState, +qid: Nat, +seal: Nat, +choice: String, +signed: Bool, +ts: Nat,
   closed: {K.q_is_open(K.q_lookup(LV.board_of(app), qid)) == False{} : Bool}) ->
@@ -44,10 +90,10 @@ def prove_ans_requires_open(app: M.AppState, +qid: Nat, +seal: Nat, +choice: Str
         case K.Guard{gh, ge, gd, gx, gr, gz, gex}:
           +p0 : K.Policy = K.Guard{gh, ge, gd, gx, gr, gz, gex}
           +c0 : K.State = K.St{n, p0, b, t, fls, sp, items, bd, ch, dp, rs, al, fl}
-          hns = PT.pick_not_start(Bool.and(K.member(p0, 0n), True{}),
-            K.answer_q(n, ts, items, qid, 0n, seal, K.q_lookup(bd, qid)),
-            PT.ans_q_closed_ns(n, ts, items, qid, seal, K.q_lookup(bd, qid), cl))
-          PT.try_ans_from_ns(c0, M.q_find(qs, qid), qid, seal, choice, signed, ts, hns)
+          PT.try_ans_from_ns(c0, M.q_find(qs, qid), qid, seal, choice, signed, ts,
+            +ver => PT.pick_not_start(Bool.and(K.member(p0, 0n), True{}),
+              K.answer_q(n, ts, items, qid, ver, seal, K.q_lookup(bd, qid)),
+              PT.ans_q_closed_ns(n, ts, items, qid, ver, seal, K.q_lookup(bd, qid), cl)))
 
 def prove_ans_requires_seal(app: M.AppState, +qid: Nat, +seal: Nat, +choice: String, +signed: Bool, +ts: Nat,
   +item: Nat, +qver: Nat, +ps: Nat, +sc: Nat, +co: K.Cost, +dl: Nat, +cl: K.Risk, +pa: K.Path, +rep: Nat,
@@ -61,21 +107,51 @@ def prove_ans_requires_seal(app: M.AppState, +qid: Nat, +seal: Nat, +choice: Str
         case K.Guard{gh, ge, gd, gx, gr, gz, gex}:
           +p0 : K.Policy = K.Guard{gh, ge, gd, gx, gr, gz, gex}
           +c0 : K.State = K.St{n, p0, b, t, fls, sp, items, bd, ch, dp, rs, al, fl}
-          h0 = ans_open_mismatch_ns(n, ts, qid, seal, item, qver, ps, sc, co, dl, cl, pa, K.item_lookup(items, item), mm)
-          h1 = Equal.trans(Bool, PT.dec_not_start(K.answer_q(n, ts, items, qid, 0n, seal, K.q_lookup(bd, qid))),
-            PT.dec_not_start(K.answer_q(n, ts, items, qid, 0n, seal, K.QOpen{item, qver, K.PlanOf{ps, sc, co, dl, cl, pa}, rep})), True{},
-            Equal.cong(K.QStatus, Bool, st => PT.dec_not_start(K.answer_q(n, ts, items, qid, 0n, seal, st)),
-              K.q_lookup(bd, qid), K.QOpen{item, qver, K.PlanOf{ps, sc, co, dl, cl, pa}, rep}, io), h0)
-          hns = PT.pick_not_start(Bool.and(K.member(p0, 0n), True{}), K.answer_q(n, ts, items, qid, 0n, seal, K.q_lookup(bd, qid)), h1)
-          PT.try_ans_from_ns(c0, M.q_find(qs, qid), qid, seal, choice, signed, ts, hns)
+          PT.try_ans_from_ns(c0, M.q_find(qs, qid), qid, seal, choice, signed, ts, +ver =>
+            PT.pick_not_start(Bool.and(K.member(p0, 0n), True{}), K.answer_q(n, ts, items, qid, ver, seal, K.q_lookup(bd, qid)),
+              Equal.trans(Bool, PT.dec_not_start(K.answer_q(n, ts, items, qid, ver, seal, K.q_lookup(bd, qid))),
+                PT.dec_not_start(K.answer_q(n, ts, items, qid, ver, seal, K.QOpen{item, qver, K.PlanOf{ps, sc, co, dl, cl, pa}, rep})), True{},
+                Equal.cong(K.QStatus, Bool, st => PT.dec_not_start(K.answer_q(n, ts, items, qid, ver, seal, st)),
+                  K.q_lookup(bd, qid), K.QOpen{item, qver, K.PlanOf{ps, sc, co, dl, cl, pa}, rep}, io),
+                ans_open_mismatch_ns(n, ts, qid, ver, seal, item, qver, ps, sc, co, dl, cl, pa, K.item_lookup(items, item), mm))))
+
+def prove_ans_refuses_drift(app: M.AppState, +qid: Nat, +seal: Nat, +choice: String, +signed: Bool, +ts: Nat,
+  +item: Nat, +qver: Nat, +ps: Nat, +sc: Nat, +co: K.Cost, +dl: Nat, +cl: K.Risk, +pa: K.Path, +rep: Nat,
+  +area: Nat, +keeper: Nat, +cv: Nat, +dep: Nat, +eff: Nat, +lim: Nat, +reqs: +List<Nat>, +after: +List<Nat>, +ist: K.ItemStatus, +ev: Nat,
+  is_open: {K.q_lookup(LV.board_of(app), qid)
+    == K.QOpen{item, qver, K.PlanOf{ps, sc, co, dl, cl, pa}, rep} : K.QStatus},
+  has_it: {K.item_lookup(LV.core_items(LV.core_of(app)), item)
+    == K.HasItem{K.ItemOf{item, area, keeper, cv, dep, eff, lim, reqs, after, ist, ev}} : K.ItemCell},
+  drift: {Nat.is_eq(qver, cv) == False{} : Bool}) ->
+  {O.ans_released(O.try_answer(app, qid, seal, choice, signed, ts)) == False{} : Bool}:
+  match app is_open has_it:
+    case M.AppState{K.St{+n, +p, b, t, fls, sp, +items, +bd, ch, dp, rs, al, fl}, _, _, _, +qs, _, _, _} io hi:
+      match p:
+        case K.Guard{gh, ge, gd, gx, gr, gz, gex}:
+          +p0 : K.Policy = K.Guard{gh, ge, gd, gx, gr, gz, gex}
+          +c0 : K.State = K.St{n, p0, b, t, fls, sp, items, bd, ch, dp, rs, al, fl}
+          PT.try_ans_from_ns(c0, M.q_find(qs, qid), qid, seal, choice, signed, ts, +ver =>
+            PT.pick_not_start(Bool.and(K.member(p0, 0n), True{}), K.answer_q(n, ts, items, qid, ver, seal, K.q_lookup(bd, qid)),
+              Equal.trans(Bool, PT.dec_not_start(K.answer_q(n, ts, items, qid, ver, seal, K.q_lookup(bd, qid))),
+                PT.dec_not_start(K.answer_q(n, ts, items, qid, ver, seal, K.QOpen{item, qver, K.PlanOf{ps, sc, co, dl, cl, pa}, rep})), True{},
+                Equal.cong(K.QStatus, Bool, st => PT.dec_not_start(K.answer_q(n, ts, items, qid, ver, seal, st)),
+                  K.q_lookup(bd, qid), K.QOpen{item, qver, K.PlanOf{ps, sc, co, dl, cl, pa}, rep}, io),
+                Equal.trans(Bool,
+                  PT.dec_not_start(K.answer_q_open(n, ts, qid, ver, seal, item, qver, K.PlanOf{ps, sc, co, dl, cl, pa}, K.item_lookup(items, item))),
+                  PT.dec_not_start(K.answer_q_open(n, ts, qid, ver, seal, item, qver, K.PlanOf{ps, sc, co, dl, cl, pa},
+                    K.HasItem{K.ItemOf{item, area, keeper, cv, dep, eff, lim, reqs, after, ist, ev}})), True{},
+                  Equal.cong(K.ItemCell, Bool, cell => PT.dec_not_start(K.answer_q_open(n, ts, qid, ver, seal, item, qver, K.PlanOf{ps, sc, co, dl, cl, pa}, cell)),
+                    K.item_lookup(items, item), K.HasItem{K.ItemOf{item, area, keeper, cv, dep, eff, lim, reqs, after, ist, ev}}, hi),
+                  ans_open_drift_ns(n, ts, qid, ver, seal, item, qver, ps, sc, co, dl, cl, pa, area, keeper, cv, dep, eff, lim, reqs, after, ist, ev, drift)))))
 
 def prot_sig_choice(is_yes: Bool, +core: K.State, +q: M.QRec, +qid: Nat, +seal: Nat, choice: String, +ts: Nat,
   hp: {M.q_needs_sig(core, q) == True{} : Bool}) ->
   {O.ans_released(O.try_answer_choice(is_yes, core, q, qid, seal, choice, False{}, ts)) == False{} : Bool}:
   match is_yes:
     case True{}:
+      +v = O.core_item_ver(core, O.q_item_id(q))
       %Equal.sym(Bool, M.q_needs_sig(core, q), True{}, hp) :
-        {O.ans_released(O.try_answer_sig(core, qid, seal, ts, Bool.and(_, True{}))) == False{} : Bool}
+        {O.ans_released(O.try_answer_sig(core, qid, v, seal, ts, Bool.and(_, True{}))) == False{} : Bool}
       {==}
     case False{}:
       PT.try_non_yes_ns(String.eq(choice, "no"), core, qid, seal, ts)

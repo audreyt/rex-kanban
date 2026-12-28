@@ -24,39 +24,39 @@ def pick_began(b: Bool, d: K.Decision, ts: Nat, h: {start_began_or(d, ts) == ts 
     case True{}: h
     case False{}: {==}
 
-def ans_open_began_b(ok: Bool, n: Nat, area: Nat, item: Nat, qid: Nat, keeper: Nat, plan: K.Plan, ts: Nat, cv: Nat, ps: Nat) ->
-  {start_began_or(Bool.pick(K.Decision, ok, K.Start{n, area, item, qid, keeper, plan, ts}, K.LateAnswer{qid, 0n, K.LateMismatch{cv, ps}}), ts) == ts : Nat}:
+def ans_open_began_b(ok: Bool, n: Nat, area: Nat, item: Nat, qid: Nat, ver: Nat, keeper: Nat, plan: K.Plan, ts: Nat, cv: Nat, ps: Nat) ->
+  {start_began_or(Bool.pick(K.Decision, ok, K.Start{n, area, item, qid, keeper, plan, ts}, K.LateAnswer{qid, ver, K.LateMismatch{cv, ps}}), ts) == ts : Nat}:
   match ok:
     case True{}: {==}
     case False{}: {==}
 
-def ans_open_began(n: Nat, ts: Nat, qid: Nat, seal: Nat, item: Nat, qver: Nat, plan: K.Plan, cell: K.ItemCell) ->
-  {start_began_or(K.answer_q_open(n, ts, qid, 0n, seal, item, qver, plan, cell), ts) == ts : Nat}:
+def ans_open_began(n: Nat, ts: Nat, qid: Nat, +ver: Nat, seal: Nat, item: Nat, qver: Nat, plan: K.Plan, cell: K.ItemCell) ->
+  {start_began_or(K.answer_q_open(n, ts, qid, ver, seal, item, qver, plan, cell), ts) == ts : Nat}:
   match plan cell:
     case K.PlanOf{+ps, sc, co, dl, cl, pa} K.HasItem{K.ItemOf{_, area, keeper, +cv, _, _, _, _, _, _, _}}:
-      ans_open_began_b(Bool.and(Nat.is_eq(0n, qver), Bool.and(Nat.is_eq(0n, cv), Nat.is_eq(seal, ps))),
-        n, area, item, qid, keeper, K.PlanOf{ps, sc, co, dl, cl, pa}, ts, cv, ps)
+      ans_open_began_b(Bool.and(Nat.is_eq(ver, qver), Bool.and(Nat.is_eq(ver, cv), Nat.is_eq(seal, ps))),
+        n, area, item, qid, ver, keeper, K.PlanOf{ps, sc, co, dl, cl, pa}, ts, cv, ps)
     case K.PlanOf{_, _, _, _, _, _} K.NoItem{}: {==}
 
-def ans_q_began(n: Nat, ts: Nat, items: +List<K.Item>, qid: Nat, seal: Nat, st: K.QStatus) ->
-  {start_began_or(K.answer_q(n, ts, items, qid, 0n, seal, st), ts) == ts : Nat}:
+def ans_q_began(n: Nat, ts: Nat, items: +List<K.Item>, qid: Nat, ver: Nat, seal: Nat, st: K.QStatus) ->
+  {start_began_or(K.answer_q(n, ts, items, qid, ver, seal, st), ts) == ts : Nat}:
   match st:
-    case K.QOpen{+item, qver, plan, _}: ans_open_began(n, ts, qid, seal, item, qver, plan, K.item_lookup(items, item))
+    case K.QOpen{+item, qver, plan, _}: ans_open_began(n, ts, qid, ver, seal, item, qver, plan, K.item_lookup(items, item))
     case K.QReplaced{_}: {==}
     case K.QSpent{_}: {==}
     case K.QClosed{_}: {==}
     case K.QMissing{}: {==}
 
-def judge_ans_began(c: K.State, +qid: Nat, +seal: Nat, +ts: Nat) ->
-  {start_began_or(K.judge(c, K.Owner{0n, 0n, ts, K.AnswerQ{qid, 0n, seal}}), ts) == ts : Nat}:
+def judge_ans_began(c: K.State, +qid: Nat, +ver: Nat, +seal: Nat, +ts: Nat) ->
+  {start_began_or(K.judge(c, K.Owner{0n, 0n, ts, K.AnswerQ{qid, ver, seal}}), ts) == ts : Nat}:
   match c:
     case K.St{+n, +p, _, _, _, _, +items, +bd, _, _, _, _, _}:
       match p:
         case K.Guard{gh, ge, gd, gx, gr, gz, gex}:
           p0 : K.Policy = K.Guard{gh, ge, gd, gx, gr, gz, gex}
           pick_began(Bool.and(K.member(p0, 0n), True{}),
-            K.answer_q(n, ts, items, qid, 0n, seal, K.q_lookup(bd, qid)), ts,
-            ans_q_began(n, ts, items, qid, seal, K.q_lookup(bd, qid)))
+            K.answer_q(n, ts, items, qid, ver, seal, K.q_lookup(bd, qid)), ts,
+            ans_q_began(n, ts, items, qid, ver, seal, K.q_lookup(bd, qid)))
 
 def gate_start_active(c: K.State, d: K.Decision, +ts: Nat,
   h_g: {K.gate(c, d) == True{} : Bool},
@@ -117,20 +117,20 @@ def commit_rel_active(+c: K.State, +cand: K.Decision, +ts: Nat, g: Bool,
     case False{} _ bad: A.absurd({K.active(LV.policy_of(c), ts) == True{} : Bool}, A.false_ne_true(bad))
     case True{} hg hr: gate_start_active(c, cand, ts, hg, hr, h_ts)
 
-def sig_rel_active(+c: K.State, +qid: Nat, +seal: Nat, +ts: Nat, blk: Bool,
-  h_r: {O.ans_released(O.try_answer_sig(c, qid, seal, ts, blk)) == True{} : Bool}) ->
+def sig_rel_active(+c: K.State, +qid: Nat, +ver: Nat, +seal: Nat, +ts: Nat, blk: Bool,
+  h_r: {O.ans_released(O.try_answer_sig(c, qid, ver, seal, ts, blk)) == True{} : Bool}) ->
   {K.active(LV.policy_of(c), ts) == True{} : Bool}:
   match blk h_r:
     case True{} bad: A.absurd({K.active(LV.policy_of(c), ts) == True{} : Bool}, A.false_ne_true(bad))
     case False{} hr:
-      +cand = K.judge(c, K.Owner{0n, 0n, ts, K.AnswerQ{qid, 0n, seal}})
-      commit_rel_active(c, cand, ts, K.gate(c, cand), {==}, judge_ans_began(c, qid, seal, ts), hr)
+      +cand = K.judge(c, K.Owner{0n, 0n, ts, K.AnswerQ{qid, ver, seal}})
+      commit_rel_active(c, cand, ts, K.gate(c, cand), {==}, judge_ans_began(c, qid, ver, seal, ts), hr)
 
-def choice_rel_active(is_yes: Bool, +c: K.State, q: M.QRec, +qid: Nat, +seal: Nat, +choice: String, +signed: Bool, +ts: Nat,
+def choice_rel_active(is_yes: Bool, +c: K.State, +q: M.QRec, +qid: Nat, +seal: Nat, +choice: String, +signed: Bool, +ts: Nat,
   h_r: {O.ans_released(O.try_answer_choice(is_yes, c, q, qid, seal, choice, signed, ts)) == True{} : Bool}) ->
   {K.active(LV.policy_of(c), ts) == True{} : Bool}:
   match is_yes h_r:
-    case True{} hr: sig_rel_active(c, qid, seal, ts, Bool.and(M.q_needs_sig(c, q), Bool.not(signed)), hr)
+    case True{} hr: sig_rel_active(c, qid, O.core_item_ver(c, O.q_item_id(q)), seal, ts, Bool.and(M.q_needs_sig(c, q), Bool.not(signed)), hr)
     case False{} hr:
       A.absurd({K.active(LV.policy_of(c), ts) == True{} : Bool},
         A.false_ne_true(Equal.trans(Bool, False{}, O.ans_released(O.try_non_yes(String.eq(choice, "no"), c, qid, seal, ts)), True{},
@@ -148,7 +148,7 @@ def prove_released_had_mandate(app: M.AppState, +qid: Nat, +seal: Nat, +choice: 
   rel: {O.ans_released(O.try_answer(app, qid, seal, choice, signed, O.clamp_now(kanban_now, LV.last_at_of(app)))) == True{} : Bool}) ->
   {K.active(LV.policy_of(LV.core_of(app)), kanban_now) == True{} : Bool}:
   match app rel:
-    case M.AppState{+c, M.CMeta{+la, _, _, _}, _, _, +qs, _, _, _} hr:
+    case M.AppState{+c, M.CMeta{+la, _, _, _, _, _}, _, _, +qs, _, _, _} hr:
       +ts = O.clamp_now(kanban_now, la)
       act_ts = ans_m_rel_active(c, M.q_find(qs, qid), qid, seal, choice, signed, ts, hr)
       R3.active_down(LV.policy_of(c), kanban_now, ts, R3.le_clamp_left_b(kanban_now, la, Nat.is_le(la, kanban_now), {==}), act_ts)
@@ -190,7 +190,7 @@ def prove_clock_reset_never_activates(app: M.AppState, line_no: Nat, +raw_ts: Na
   +owner0: {K.member(LV.policy_of(LV.core_of(app)), 0n) == True{} : Bool}) ->
   {K.active(LV.policy_of(LV.core_of(F.apply_event(app, line_no, C.EvClockReset{raw_ts, eid, target}))), now) == False{} : Bool}:
   match app owner0:
-    case M.AppState{K.St{+n, K.Guard{+h, +sun, +ds, +xs, +r, +z, +x}, +b, +t, +fls, +sp, +its, +bd, +ch, +dp, +rs, +al, +fl}, M.CMeta{+la, _, _, _}, _, _, _, _, _, _} +hm:
+    case M.AppState{K.St{+n, K.Guard{+h, +sun, +ds, +xs, +r, +z, +x}, +b, +t, +fls, +sp, +its, +bd, +ch, +dp, +rs, +al, +fl}, M.CMeta{+la, _, _, _, _, _}, _, _, _, _, _, _} +hm:
       +ts = O.clamp_now(raw_ts, la)
       +c0 : K.State = K.St{n, K.Guard{h, sun, ds, xs, r, z, x}, b, t, fls, sp, its, bd, ch, dp, rs, al, fl}
       +s1_mid = O.core_step_state(K.step(c0, K.Brake{0n, K.Revoke{}}))

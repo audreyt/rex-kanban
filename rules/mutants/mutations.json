@@ -1,6 +1,7 @@
 {
   "format": "b2r-mutations-v1",
   "mutations": [
+    {"name":"no-writer-lock","find":"Bool.and(locked, to_ledger(follower))","replace":"to_ledger(follower)","expect":{"law":"no_lock"}},
     {"name":"hide-question","find":"Bool.or(blocked, question)","replace":"blocked","expect":{"law":"hidden_question"}},
     {"name":"reverse-unread","find":"Nat.is_lt(seen, news)","replace":"Nat.is_lt(news, seen)","expect":{"law":"bury_update"}},
     {"name":"flip-ties","find":"Nat.is_le(head, incoming)","replace":"Nat.is_lt(head, incoming)","expect":{"law":"tie"}},
@@ -8,10 +9,14 @@
     {"name":"ignore-seal","find":"Nat.is_eq(shown, seal)","replace":"True{}","expect":{"law":"changed_plan"}},
     {"name":"ignore-update","find":"Nat.is_eq(given, current)","replace":"True{}","expect":{"law":"changed_version"}},
     {"name":"ignore-question","find":"Nat.is_eq(given, asked)","replace":"True{}","expect":{"law":"changed_question"}},
+    {"name":"ignore-card-rev","find":"Nat.is_eq(shown_rev, live_rev)","replace":"True{}","expect":{"law":"changed_card_rev"}},
+    {"name":"ignore-context-digest","find":"Nat.is_eq(shown_ctx, live_ctx)","replace":"True{}","expect":{"law":"changed_context"}},
     {"name":"two-writers","find":"Bool.not(follower)","replace":"True{}","expect":{"law":"second_writer"}},
     {"name":"read-torn-tail","find":"Nat.sub(lines, 1n)","replace":"lines","expect":{"law":"torn_record"}},
     {"name":"replace-on-tie","find":"Nat.is_lt(current, offered)","replace":"Nat.is_le(current, offered)","expect":{"law":"equal_revision"}},
     {"name":"miss-last-row","find":"Nat.is_le(y, last)","replace":"Nat.is_lt(y, last)","expect":{"law":"bottom_edge"}},
-    {"name":"tap-next-row","find":"Nat.is_le(y, last)","replace":"True{}","expect":{"law":"below"}}
+    {"name":"tap-next-row","find":"Nat.is_le(y, last)","replace":"True{}","expect":{"law":"below"}},
+    {"name":"ignore-settle-cooldown","find":"Nat.is_le(settle_ms, Nat.sub(now, changed_at))","replace":"True{}","expect":{"law":"early_after_change"}},
+    {"name":"ignore-settle-rollback","find":"Nat.is_le(changed_at, now)","replace":"True{}","expect":{"law":"clock_before_change"}}
   ]
 }

@@ -15,8 +15,15 @@ def before(incoming: Nat, head: Nat) -> Bool:
 def matches(+given: Nat, asked: Nat, current: Nat, shown: Nat, seal: Nat) -> Bool:
   Bool.and(Nat.is_eq(given, asked), Bool.and(Nat.is_eq(given, current), Nat.is_eq(shown, seal)))
 
+def matches_view(+given: Nat, asked: Nat, current: Nat, shown: Nat, seal: Nat, shown_rev: Nat, live_rev: Nat, shown_ctx: Nat, live_ctx: Nat) -> Bool:
+  Bool.and(matches(given, asked, current, shown, seal),
+    Bool.and(Nat.is_eq(shown_rev, live_rev), Nat.is_eq(shown_ctx, live_ctx)))
+
 def to_ledger(follower: Bool) -> Bool:
   Bool.not(follower)
+
+def writer(locked: Bool, follower: Bool) -> Bool:
+  Bool.and(locked, to_ledger(follower))
 
 def complete(+lines: Nat, torn: Bool) -> Nat:
   Bool.pick(Nat, torn, Nat.sub(lines, 1n), lines)
@@ -26,3 +33,6 @@ def advance(current: Nat, offered: Nat) -> Bool:
 
 def hit(first: Nat, last: Nat, +y: Nat) -> Bool:
   Bool.and(Nat.is_le(first, y), Nat.is_le(y, last))
+
+def settled(+now: Nat, +changed_at: Nat, settle_ms: Nat) -> Bool:
+  Bool.and(Nat.is_le(changed_at, now), Nat.is_le(settle_ms, Nat.sub(now, changed_at)))

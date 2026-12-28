@@ -1,0 +1,161 @@
+-- SPDX-License-Identifier: CC0-1.0
+from specs use
+    HoldState, HoldStep, HoldTrace, DisplayWitness,
+    HNone, HPending, HShown, HWithdrawn, HEffective,
+    Disp,
+    HsReceive, HsShow, HsWithdraw, HsRestart, HsCommit,
+    HTStop, HTMore,
+    min_hold_ms, effective_delay, display_complete,
+    elapsed_ok, receive, mark_shown_if, mark_shown, withdraw, restart, commit_if, commit,
+    is_effective, hold_inv, not_shown_yet, apply_step, run_hold, has_valid_show
+from Prim.Native.Nat use ℕ
+from std.Path use ◌≡◌
+from std.Bool use Bool, true, false, ◌||◌
+
+pub or_false_l : (a b : Bool) → (a || b) ≡ false → a ≡ false
+or_false_l true b h = grind
+or_false_l false b h = grind
+
+pub or_false_r : (a b : Bool) → (a || b) ≡ false → b ≡ false
+or_false_r true b h = grind
+or_false_r false b h = grind
+
+pub step_keeps_withdrawn : (step : HoldStep) → apply_step HWithdrawn step ≡ HWithdrawn
+unfolding apply_step receive mark_shown mark_shown_if withdraw restart commit
+step_keeps_withdrawn (HsReceive now delay) = grind
+step_keeps_withdrawn (HsShow now w) = grind
+step_keeps_withdrawn HsWithdraw = grind
+step_keeps_withdrawn HsRestart = grind
+step_keeps_withdrawn (HsCommit now) = grind
+
+pub withdrawn_is_final : (xs : HoldTrace) → run_hold xs HWithdrawn ≡ HWithdrawn
+unfolding run_hold
+withdrawn_is_final HTStop = grind
+withdrawn_is_final (HTMore h t) =
+  let s : apply_step HWithdrawn h ≡ HWithdrawn = step_keeps_withdrawn h in
+  grind (withdrawn_is_final t)
+
+pub withdraw_pending_final : (xs : HoldTrace) (r d : ℕ) →
+    is_effective (run_hold xs (withdraw (HPending r d))) ≡ false
+unfolding withdraw is_effective
+withdraw_pending_final xs r d = grind (withdrawn_is_final xs)
+
+pub withdraw_shown_final : (xs : HoldTrace) (s d : ℕ) →
+    is_effective (run_hold xs (withdraw (HShown s d))) ≡ false
+unfolding withdraw is_effective
+withdraw_shown_final xs s d = grind (withdrawn_is_final xs)
+
+pub restart_shown_final : (xs : HoldTrace) (s d : ℕ) →
+    is_effective (run_hold xs (restart (HShown s d))) ≡ false
+unfolding restart is_effective
+restart_shown_final xs s d = grind (withdrawn_is_final xs)
+
+pub step_keeps_unshown : (st : HoldState) (step : HoldStep) →
+    not_shown_yet st ≡ true →
+    has_valid_show (HTMore step HTStop) ≡ false →
+    not_shown_yet (apply_step st step) ≡ true
+unfolding apply_step receive mark_shown mark_shown_if withdraw restart commit not_shown_yet has_valid_show
+step_keeps_unshown HNone (HsReceive now delay) h1 h2 = grind
+step_keeps_unshown HNone (HsShow now w) h1 h2 = grind
+step_keeps_unshown HNone HsWithdraw h1 h2 = grind
+step_keeps_unshown HNone HsRestart h1 h2 = grind
+step_keeps_unshown HNone (HsCommit now) h1 h2 = grind
+step_keeps_unshown (HPending r d) (HsReceive now delay) h1 h2 = grind
+step_keeps_unshown (HPending r d) (HsShow now w) h1 h2 =
+  let hd : display_complete w ≡ false = or_false_l (display_complete w) false h2 in
+  grind hd
+step_keeps_unshown (HPending r d) HsWithdraw h1 h2 = grind
+step_keeps_unshown (HPending r d) HsRestart h1 h2 = grind
+step_keeps_unshown (HPending r d) (HsCommit now) h1 h2 = grind
+step_keeps_unshown HWithdrawn (HsReceive now delay) h1 h2 = grind
+step_keeps_unshown HWithdrawn (HsShow now w) h1 h2 = grind
+step_keeps_unshown HWithdrawn HsWithdraw h1 h2 = grind
+step_keeps_unshown HWithdrawn HsRestart h1 h2 = grind
+step_keeps_unshown HWithdrawn (HsCommit now) h1 h2 = grind
+step_keeps_unshown (HShown s d) step h1 h2 = grind
+step_keeps_unshown (HEffective s d at) step h1 h2 = grind
+
+pub trace_keeps_unshown : (xs : HoldTrace) (st : HoldState) →
+    not_shown_yet st ≡ true →
+    has_valid_show xs ≡ false →
+    not_shown_yet (run_hold xs st) ≡ true
+unfolding run_hold has_valid_show
+trace_keeps_unshown HTStop st h1 h2 = h1
+trace_keeps_unshown (HTMore (HsReceive now delay) t) st h1 h2 =
+  let hnext : not_shown_yet (apply_step st (HsReceive now delay)) ≡ true =
+    step_keeps_unshown st (HsReceive now delay) h1 grind in
+  trace_keeps_unshown t (apply_step st (HsReceive now delay)) hnext h2
+trace_keeps_unshown (HTMore (HsShow now w) t) st h1 h2 =
+  let hd : display_complete w ≡ false = or_false_l (display_complete w) (has_valid_show t) h2 in
+  let ht : has_valid_show t ≡ false = or_false_r (display_complete w) (has_valid_show t) h2 in
+  let hstep : has_valid_show (HTMore (HsShow now w) HTStop) ≡ false = grind hd in
+  let hnext : not_shown_yet (apply_step st (HsShow now w)) ≡ true =
+    step_keeps_unshown st (HsShow now w) h1 hstep in
+  trace_keeps_unshown t (apply_step st (HsShow now w)) hnext ht
+trace_keeps_unshown (HTMore HsWithdraw t) st h1 h2 =
+  let hnext : not_shown_yet (apply_step st HsWithdraw) ≡ true =
+    step_keeps_unshown st HsWithdraw h1 grind in
+  trace_keeps_unshown t (apply_step st HsWithdraw) hnext h2
+trace_keeps_unshown (HTMore HsRestart t) st h1 h2 =
+  let hnext : not_shown_yet (apply_step st HsRestart) ≡ true =
+    step_keeps_unshown st HsRestart h1 grind in
+  trace_keeps_unshown t (apply_step st HsRestart) hnext h2
+trace_keeps_unshown (HTMore (HsCommit now) t) st h1 h2 =
+  let hnext : not_shown_yet (apply_step st (HsCommit now)) ≡ true =
+    step_keeps_unshown st (HsCommit now) h1 grind in
+  trace_keeps_unshown t (apply_step st (HsCommit now)) hnext h2
+
+pub unshown_not_effective : (st : HoldState) →
+    not_shown_yet st ≡ true → is_effective st ≡ false
+unfolding not_shown_yet is_effective
+unshown_not_effective HNone h = grind
+unshown_not_effective (HPending r d) h = grind
+unshown_not_effective HWithdrawn h = grind
+unshown_not_effective (HShown s d) h = grind
+unshown_not_effective (HEffective s d at) h = grind
+
+pub unshown_trace_never_effective : (xs : HoldTrace) →
+    has_valid_show xs ≡ false →
+    is_effective (run_hold xs HNone) ≡ false
+unfolding not_shown_yet has_valid_show
+unshown_trace_never_effective xs h =
+  unshown_not_effective (run_hold xs HNone) (trace_keeps_unshown xs HNone grind h)
+
+pub show_preserves_inv : (st : HoldState) (now : ℕ) (w : DisplayWitness) →
+    hold_inv st ≡ true → hold_inv (mark_shown st now w) ≡ true
+unfolding mark_shown mark_shown_if hold_inv
+show_preserves_inv HNone now w h = grind
+show_preserves_inv (HPending r d) now w h = grind
+show_preserves_inv (HShown s d) now w h = grind
+show_preserves_inv HWithdrawn now w h = grind
+show_preserves_inv (HEffective s d at) now w h = grind
+
+pub commit_preserves_inv : (st : HoldState) (now : ℕ) →
+    hold_inv st ≡ true → hold_inv (commit st now) ≡ true
+unfolding commit commit_if hold_inv min_hold_ms
+commit_preserves_inv HNone now h = grind
+commit_preserves_inv (HPending r d) now h = grind
+commit_preserves_inv (HShown s d) now h = grind
+commit_preserves_inv HWithdrawn now h = grind
+commit_preserves_inv (HEffective s d at) now h = grind
+
+pub step_preserves_inv : (st : HoldState) (step : HoldStep) →
+    hold_inv st ≡ true → hold_inv (apply_step st step) ≡ true
+unfolding apply_step receive effective_delay min_hold_ms withdraw restart hold_inv
+step_preserves_inv st (HsReceive now delay) h = grind
+step_preserves_inv st (HsShow now w) h = show_preserves_inv st now w h
+step_preserves_inv st HsWithdraw h = grind
+step_preserves_inv st HsRestart h = grind
+step_preserves_inv st (HsCommit now) h = commit_preserves_inv st now h
+
+pub trace_preserves_inv : (xs : HoldTrace) (st : HoldState) →
+    hold_inv st ≡ true → hold_inv (run_hold xs st) ≡ true
+unfolding run_hold
+trace_preserves_inv HTStop st h = h
+trace_preserves_inv (HTMore step t) st h =
+  trace_preserves_inv t (apply_step st step) (step_preserves_inv st step h)
+
+pub effective_implies_full_delay : (xs : HoldTrace) →
+    hold_inv (run_hold xs HNone) ≡ true
+unfolding hold_inv
+effective_implies_full_delay xs = trace_preserves_inv xs HNone grind

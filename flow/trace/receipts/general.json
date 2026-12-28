@@ -709,11 +709,11 @@
         "wasm/kernel.rs": "498a18a7a48d11bdd3f2235055baa04bf287d971afdb0ed23ebb5d9e9ce75aa3",
         "wasm/lib.rs": "155dffd408d74781d9921ad46ea51743dc0f74fd5b3e6460ad8667bfc003d0c9"
       },
-      "wasmSha256": "ab3aeba7f7daa92eadf8d4479f6149d0ccd6a3389a68651f1ac8b88a9bb109f3"
+      "wasmSha256": "abcbb215c7b9c13b8223b576941a0aecc737eddc13a3292e3afaecf9084f26dc"
     }
   },
   "wasm": {
-    "sha256": "ab3aeba7f7daa92eadf8d4479f6149d0ccd6a3389a68651f1ac8b88a9bb109f3",
+    "sha256": "abcbb215c7b9c13b8223b576941a0aecc737eddc13a3292e3afaecf9084f26dc",
     "exported": [
       "digits",
       "encode",

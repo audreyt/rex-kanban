@@ -22,16 +22,19 @@ type Effect is Data:
 def on_action(act: AC.UiAction, dest: Effect) -> Effect:
   match act:
     case AC.ActNone{_}: Nothing{}
+    case AC.ActOpen{_, _}: Nothing{}
     case AC.ActQuit{}: Nothing{}
     case AC.ActSeen{_, _}: dest
     case AC.ActApprove{_, _, _}: dest
     case AC.ActDecline{_, _, _}: dest
     case AC.ActDismiss{_, _}: dest
+    case AC.ActCancelHold{_, _}: dest
+    case AC.ActStop{_}: dest
 
 # Includes boot and polling: forbidding only writes from keypresses would
 # still let an empty replica synthesize setup, or admit its local inbox.
 def key_target(follower: Bool) -> Effect:
-  Bool.pick(Effect, Rule.to_ledger(follower), AppendLedger{}, AppendInbox{})
+  Bool.pick(Effect, Rule.writer(True{}, follower), AppendLedger{}, AppendInbox{})
 
 def effect(role: Role, input: Input) -> Effect:
   match role input:

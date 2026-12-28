@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0d1320"/>
+  <rect x="80" y="96" width="96" height="320" rx="22" fill="#ff9257"/>
+  <rect x="208" y="96" width="96" height="224" rx="22" fill="#eef0f5"/>
+  <rect x="336" y="96" width="96" height="144" rx="22" fill="#a8b3c7"/>
+</svg>
+
+<!-- SPDX-License-Identifier: CC0-1.0 -->

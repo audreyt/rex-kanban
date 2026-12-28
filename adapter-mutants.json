@@ -1,0 +1,589 @@
+{
+  "format": "rk-adapter-mutants-v1",
+  "mutations": [
+    {
+      "name": "adapter-feed-stored-nonce",
+      "kernel": "web/gate", "laws": ["live_challenge_exact"],
+      "file": "web/account.mjs", "find": "which === 'owner' ? expectedNonce : askId",
+      "replace": "which === 'owner' ? detail?.nonce : askId",
+      "probe": "js:account_gate", "failure": "approval nonce mismatch"
+    },
+    {
+      "name": "adapter-hold-stalls-behind-pending",
+      "kernel": "rules/hold", "laws": ["due_despite_waiting"],
+      "file": "rules/hold/kernel.bend", "find": "case True{}: is_effective(commit(HShown{s,d},now))",
+      "replace": "case True{}: False{}", "probe": "bend", "failure": "due_while_waiting"
+    },
+    {
+      "name": "adapter-hold-early-with-pending",
+      "kernel": "rules/hold", "laws": ["never_early_on_tick"],
+      "file": "rules/hold/kernel.bend", "find": "case True{}: is_effective(commit(HShown{s,d},now))",
+      "replace": "case True{}: True{}", "probe": "bend", "failure": "due_while_waiting"
+    },
+    {
+      "name": "timer-without-key",
+      "kernel": "rules/review", "laws": ["unattended_never_starts"],
+      "file": "src/review_cursor.bend", "find": "Review.start_timer(pressed, current,", "replace": "Review.start_timer(True{}, current,",
+      "probe": "bend", "failure": "timer_input"
+    },
+    {
+      "name": "timer-for-other-view",
+      "kernel": "rules/review", "laws": ["timer_requires_complete_view"],
+      "file": "src/review_cursor.bend", "find": "String.eq(hid, id)", "replace": "True{}",
+      "probe": "bend", "failure": "timer_input"
+    },
+    {
+      "name": "text-without-continuation",
+      "kernel": "rules/review", "laws": ["no_clipping"],
+      "file": "src/width.bend", "find": "Bool.pick(String, wrap, \"> \", prefix)", "replace": "prefix",
+      "probe": "bend", "failure": "wrap_document"
+    },
+    {
+      "name": "display-unchecked",
+      "kernel": "rules/review", "laws": ["every_drawn_line"],
+      "file": "src/display.bend", "find": "agrees(text, rows), rows, Nil{}", "replace": "True{}, rows, Nil{}",
+      "probe": "bend", "failure": "checked_display"
+    },
+    {
+      "name": "review-drop-attachment",
+      "kernel": "rules/review", "laws": ["every_drawn_line"],
+      "file": "src/sign_text.bend", "find": "Review.document(S.encode(context),", "replace": "Review.document(\"\",",
+      "probe": "bend", "failure": "review_document"
+    },
+    {
+      "name": "review-miscount-wide-text",
+      "kernel": "rules/review", "laws": ["no_clipping"],
+      "file": "src/width.bend", "find": "Bool.pick(Nat, U32.is_lt(x, 128), 1n, 2n)", "replace": "Bool.pick(Nat, U32.is_lt(x, 128), 1n, 1n)",
+      "probe": "bend", "failure": "wrap_document"
+    },
+    {
+      "name": "review-skip-window",
+      "kernel": "rules/review", "laws": ["jump_does_not_advance", "missed_line", "every_drawn_line", "continuous_progress"],
+      "file": "src/review_cursor.bend", "find": "cap(ui, seen), ui", "replace": "ui, ui",
+      "probe": "bend", "failure": "drawn_windows"
+    },
+    {
+      "name": "review-credit-buffered-keys",
+      "kernel": "rules/review", "laws": ["incomplete"],
+      "file": "src/review_cursor.bend", "find": "Review.complete(total, seen, Bool.not(dirty))", "replace": "Review.complete(total, seen, True{})",
+      "probe": "bend", "failure": "drawn_windows"
+    },
+    {
+      "name": "review-mix-receipts",
+      "kernel": "rules/review", "laws": ["writer_namespace", "writer_only", "writer_unaffected"],
+      "file": "src/delivery.bend", "find": "Review.space(id, reserved(id))", "replace": "Review.space(id, False{})",
+      "probe": "bend", "failure": "receipt_space"
+    },
+    {
+      "name": "review-ignore-position",
+      "kernel": "rules/review", "laws": ["writer_namespace"],
+      "file": "src/writer_receipt.bend", "find": "E.show_nat(line)", "replace": "\"0\"",
+      "probe": "bend", "failure": "receipt_space"
+    },
+    {
+      "name": "review-allow-second-hold",
+      "kernel": "rules/review", "laws": ["one_live_target"],
+      "file": "src/hold_target.bend", "find": "free(M.policy_holds(pol), op, q)", "replace": "True{}",
+      "probe": "bend", "failure": "one_target"
+    },
+    {
+      "name": "review-only-cancel-first",
+      "kernel": "rules/review", "laws": ["cancel_every_copy", "cancel_leaves_other"],
+      "file": "src/hold_target.bend", "find": "cancel(rest, op, arg, restart)", "replace": "rest",
+      "probe": "bend", "failure": "one_target"
+    },
+    {
+      "name": "review-clock-gap",
+      "kernel": "rules/review", "laws": ["clock_rollback", "sleep_gap"],
+      "file": "src/hold_target.bend", "find": "Review.clock_ok(prev_wall, now, Nat.sub(tick, prev_tick))", "replace": "True{}",
+      "probe": "bend", "failure": "clock_gap"
+    },
+    {
+      "name": "review-shared-quota",
+      "kernel": "rules/review", "laws": ["desktop_independent", "phone_independent"],
+      "file": "web/resources.mjs", "find": "board.stream_slot(phone, desktop, mobile, own)", "replace": "board.stream_slot(phone, desktop + mobile, desktop + mobile, own)",
+      "probe": "js:resources", "failure": "independent streams"
+    },
+    {
+      "name": "review-board-mode",
+      "kernel": "rules/review", "laws": ["shared_write_refused"],
+      "file": "src/board_guard.c", "find": "if (mode != 0700 && !group) return 0;", "replace": "if (owner) mode = 0700;",
+      "probe": "js:board_mode", "failure": "directory mode"
+    },
+    {
+      "name": "review-ledger-owner",
+      "kernel": "rules/review", "laws": ["foreign_refused"],
+      "file": "src/board_guard.c", "find": "if (st.st_uid != root->st_uid) return 0;", "replace": "if (directory && st.st_uid != root->st_uid) return 0;",
+      "probe": "js:board_mode", "failure": "ledger owner"
+    },
+    {
+      "name": "review-ledger-mode",
+      "kernel": "rules/review", "laws": ["shared_write_refused"],
+      "file": "src/board_guard.c", "find": "(!required && bits == 0600)", "replace": "(!required)",
+      "probe": "js:board_mode", "failure": "ledger mode"
+    },
+    {
+      "name": "review-forget-signer-list",
+      "kernel": "rules/review", "laws": ["changed_signer_snapshot", "removed_signer_snapshot"],
+      "file": "src/fold_ops.bend", "find": "M.set_signers(raised, key)", "replace": "raised",
+      "probe": "bend", "failure": "signer_snapshot"
+    },
+    {
+      "name": "review-legacy-port",
+      "kernel": "rules/review", "laws": ["no_implicit_tcp"],
+      "file": "web/resources.mjs", "find": "raw.phonePort !== undefined", "replace": "false",
+      "probe": "js:resources", "failure": "Missing expected exception"
+    },
+    {
+      "name": "review-lose-choice",
+      "kernel": "rules/review", "laws": ["choice_registers"],
+      "file": "web/page/answers.js", "find": "core.is_answer(choices.has(kind),", "replace": "core.is_answer(false,",
+      "probe": "js:records", "failure": "localized choice"
+    },
+    {
+      "name": "adapter-order-drop-open-question",
+      "kernel": "rules",
+      "laws": ["question_wins"],
+      "file": "src/order.bend",
+      "find": "Rule.waiting(String.eq(st, \"blocked\"), M.job_has_open_q(qs, key))",
+      "replace": "Rule.waiting(String.eq(st, \"blocked\"), False{})",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-model-zero-news-revision",
+      "kernel": "rules",
+      "laws": ["unread_report"],
+      "file": "src/model.bend",
+      "find": "Rule.review(news_at, seen_at)",
+      "replace": "Rule.review(0n, seen_at)",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-order-flip-insert-before",
+      "kernel": "rules",
+      "laws": ["stable_tie", "newer_first"],
+      "file": "src/order.bend",
+      "find": "earlier(Rule.before(time, t), row, At{t, j}, tail, r => insert(tail, time, r))",
+      "replace": "earlier(False{}, row, At{t, j}, tail, r => insert(tail, time, r))",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-fold-const-zero-item-ver",
+      "kernel": "rules",
+      "laws": ["answer_bound"],
+      "file": "src/fold_ops.bend",
+      "find": "try_answer_sig(core, qid, core_item_ver(core, q_item_id(q)), seal, ts, Bool.and(M.q_needs_sig(core, q), Bool.not(signed)))",
+      "replace": "try_answer_sig(core, qid, 0n, seal, ts, Bool.and(M.q_needs_sig(core, q), Bool.not(signed)))",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-fold-ignore-amend-open-qs",
+      "kernel": "rules",
+      "laws": ["different_seal"],
+      "file": "src/fold.bend",
+      "find": "c2 = O.amend_open_qs(qs, c, k, ts)",
+      "replace": "c2 = c",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-model-ignore-view-rev-and-ctx",
+      "kernel": "rules",
+      "laws": ["different_card_rev", "different_context"],
+      "file": "src/model.bend",
+      "find": "Rule.matches_view(given, asked, current, shown, seal, shown_rev, live_rev, U32.to_nat(H.fnv32(shown_ctx)), U32.to_nat(H.fnv32(live_ctx)))",
+      "replace": "Rule.matches_view(given, asked, current, shown, seal, 0n, 0n, 0n, 0n)",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-role-follower-writes-ledger",
+      "kernel": "rules",
+      "laws": ["writer_requires_lock", "follower_cannot_write"],
+      "file": "src/role.bend",
+      "find": "Bool.pick(Effect, Rule.writer(True{}, follower), AppendLedger{}, AppendInbox{})",
+      "replace": "Bool.pick(Effect, Rule.writer(True{}, False{}), AppendLedger{}, AppendInbox{})",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-snapshot-ignore-partial-tail",
+      "kernel": "rules",
+      "laws": ["partial_tail"],
+      "file": "src/snapshot.bend",
+      "find": "Rule.complete(lines, partial)",
+      "replace": "Rule.complete(lines, False{})",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-snapshot-accept-equal-revision",
+      "kernel": "rules",
+      "laws": ["same_revision"],
+      "file": "src/snapshot.bend",
+      "find": "Bool.pick(Snapshot, Rule.advance(revision(current), revision(offered)), offered, current)",
+      "replace": "Bool.pick(Snapshot, True{}, offered, current)",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-screen-miss-hit-row",
+      "kernel": "rules",
+      "laws": ["last_row"],
+      "file": "src/screen.bend",
+      "find": "hit_lookup_chk(Rule.hit(y0, y1, y), t, _ => hit_lookup(rest, y))",
+      "replace": "hit_lookup_chk(False{}, t, _ => hit_lookup(rest, y))",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-screen-always-hit-row",
+      "kernel": "rules",
+      "laws": ["outside_row"],
+      "file": "src/screen.bend",
+      "find": "hit_lookup_chk(Rule.hit(y0, y1, y), t, _ => hit_lookup(rest, y))",
+      "replace": "hit_lookup_chk(True{}, t, _ => hit_lookup(rest, y))",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-channel-agent-treated-as-owner",
+      "kernel": "rules/channel",
+      "laws": [
+        "leq_refl", "leq_antisym", "leq_trans",
+        "join_comm", "join_assoc", "join_idem",
+        "join_upper_l", "join_upper_r", "join_least",
+        "admits_exact", "agent_step_noop",
+        "agent_trace_noninterference", "noninterference_erase_agent"
+      ],
+      "file": "src/inbox_gate.bend",
+      "find": "Bool.not(Ch.admits(Ch.ChAgent{}, channel_kind(ev)))",
+      "replace": "Bool.not(Ch.admits(Ch.ChOwner{}, channel_kind(ev)))",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-channel-owner-treated-as-agent",
+      "kernel": "rules/channel",
+      "laws": ["owner_admits_all"],
+      "file": "src/inbox_gate.bend",
+      "find": "ok = Bool.and(Ch.admits(Ch.ChOwner{}, k), is_owner_unsigned_ok(k))",
+      "replace": "ok = Bool.and(Ch.admits(Ch.ChAgent{}, k), is_owner_unsigned_ok(k))",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-channel-drop-risk-floors",
+      "kernel": "rules/channel",
+      "laws": [
+        "agent_cannot_lower_board_floor", "agent_cannot_lower_card_floor",
+        "protected_board_requires_sig", "protected_card_requires_sig"
+      ],
+      "file": "src/fold_ops.bend",
+      "find": "      +pol = cm_policy(cm)\n      +eff = Ch.effective_risk(M.policy_board_floor(pol), M.policy_card_floor(pol, jk), M.kind_risk(kd))\n      +n0 = core_next(c0)",
+      "replace": "      +pol = cm_policy(cm)\n      +eff = M.kind_risk(kd)\n      +n0 = core_next(c0)",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-hold-bypass-receive-and-shown",
+      "kernel": "rules/hold",
+      "laws": [
+        "receive_not_effective", "commit_unshown_denied",
+        "commit_before_delay_denied", "unshown_trace_never_effective",
+        "effective_implies_full_delay"
+      ],
+      "file": "src/fold_ops.bend",
+      "find": "commit_hold_eff(Bool.and(Hold.is_active(st), Hold.is_effective(st2)), app0, ts, eid, hid, id, op, q, sl, rev, ctx, txt, st2)",
+      "replace": "commit_hold_eff(True{}, app0, ts, eid, hid, id, op, q, sl, rev, ctx, txt, st2)",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-hold-drop-withdraw-and-restart",
+      "kernel": "rules/hold",
+      "laws": ["withdrawn_is_final", "withdraw_pending_final", "withdraw_shown_final", "restart_shown_final"],
+      "file": "src/hold_target.bend",
+      "find": "stop = Bool.pick(Hold.HoldState, restart, Hold.restart(st), Hold.withdraw(st))",
+      "replace": "stop = st",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-hold-never-mark-shown",
+      "kernel": "rules/hold",
+      "laws": ["commit_at_delay_effective"],
+      "file": "src/fold_ops.bend",
+      "find": "hs2 = M.hold_put(M.policy_holds(pol), hid, M.HoldRec{id, op, q, sl, rev, ctx, txt, Hold.mark_shown(st, ts, Hold.Disp{tty, tot, bot})})",
+      "replace": "hs2 = M.hold_put(M.policy_holds(pol), hid, M.HoldRec{id, op, q, sl, rev, ctx, txt, st})",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-hold-ignore-display-witness",
+      "kernel": "rules/hold",
+      "laws": ["no_tty_never_shown", "clipped_never_shown"],
+      "file": "src/fold_ops.bend",
+      "find": "Hold.mark_shown(st, ts, Hold.Disp{tty, tot, bot})",
+      "replace": "Hold.mark_shown(st, ts, Hold.Disp{True{}, 1n, 1n})",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-screen-bypass-change-cooldown",
+      "kernel": "rules",
+      "laws": ["change_cooldown_blocks_early", "change_cooldown_allows_after"],
+      "file": "src/screen.bend",
+      "find": "def view_settled_ok(ch_flag: Bool, now: Nat, ch_at: Nat) -> Bool:\n  Bool.pick(Bool, ch_flag, Rule.settled(now, ch_at, settle_ms()), True{})",
+      "replace": "def view_settled_ok(ch_flag: Bool, now: Nat, ch_at: Nat) -> Bool:\n  True{}",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-delivery-skip-hold-for-cli-passkey",
+      "kernel": "rules/hold",
+      "laws": [
+        "passkey_cli_always_refused", "passkey_without_nonce_refused",
+        "passkey_sensitive_never_direct", "passkey_web_sensitive_holds",
+        "web_without_nonce_refused", "ssh_cli_direct"
+      ],
+      "file": "src/delivery.bend",
+      "find": "decide_signed_disp(Hold.sig_disposition(op, fmt, key, server_nonce), key, policy_ok, crypto_ok,",
+      "replace": "decide_signed_disp(Hold.DispDirect{}, key, policy_ok, crypto_ok,",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-delivery-direct-bound-web-yes",
+      "kernel": "rules/hold",
+      "laws": ["passkey_sensitive_never_direct", "passkey_web_sensitive_holds"],
+      "file": "src/delivery.bend",
+      "find": "          Bool.pick(C.LedgerEvent, String.eq(ch, \"no\"),\n            C.EvAnswer{now, id, q, seal, \"no\", True{}},\n            C.EvReject{now, id, \"web_yes_requires_hold\"})",
+      "replace": "          C.EvAnswer{now, id, q, seal, ch, True{}}",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-delivery-ignore-min-hold-floor",
+      "kernel": "rules/hold",
+      "laws": ["min_delay_enforced", "commit_below_min_delay_denied"],
+      "file": "src/delivery.bend",
+      "find": "ValidHeld{op_str, q_or_arg, seal, card_rev, ctx_sha, Hold.effective_delay(req_delay), text}",
+      "replace": "ValidHeld{op_str, q_or_arg, seal, card_rev, ctx_sha, req_delay, text}",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-webauthn-fallback-origin-after-stop",
+      "kernel": "rules/hold",
+      "laws": ["passkey_without_nonce_refused"],
+      "file": "src/webauthn_sig.bend",
+      "find": "def active_origin_only(ma: Maybe<&2, String>) -> String:\n  match ma:\n    case Some{s}: strip_nl_pure(s)\n    case None{}: \"\"",
+      "replace": "def active_origin_only(ma: Maybe<&2, String>) -> String:\n  match ma:\n    case Some{s}: strip_nl_pure(s)\n    case None{}: \"http:\" ++ \"//rex-kanban.localhost:7430\"",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-webauthn-tls-fallback-http",
+      "kernel": "rules/hold",
+      "laws": ["passkey_without_nonce_refused"],
+      "file": "src/webauthn_sig.bend",
+      "find": "scheme = Bool.pick(String, has_tls_cfg(raw), \"https:\", \"http:\")",
+      "replace": "scheme : String = \"http:\"",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-native-accept-inbox-as-sig",
+      "kernel": "rules/hold",
+      "laws": ["passkey_cli_always_refused"],
+      "file": "src/native.c",
+      "find": "  if (allow_mode == 0) {\n    if (!is_sigs) return EACCES;\n    fname = rel + 5;\n  }",
+      "replace": "  if (allow_mode == 0) {\n    if (strcmp(rel, \"inbox\") == 0) { *out_buf = (char *)malloc(6); memcpy(*out_buf, \"inbox\", 6); *out_len = 5; return 0; }\n    if (!is_sigs) return EACCES;\n    fname = rel + 5;\n  }",
+      "probe": "js:native_sig_dir"
+    },
+    {
+      "name": "adapter-history-always-empty",
+      "kernel": "history",
+      "laws": ["keep_history"],
+      "file": "src/receipts.bend",
+      "find": "case 0n: History.contains(keys(idx), key)",
+      "replace": "case 0n: False{}",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-history-always-present",
+      "kernel": "history",
+      "laws": ["empty_is_new", "distinct_ids"],
+      "file": "src/receipts.bend",
+      "find": "case 0n: History.contains(keys(idx), key)",
+      "replace": "case 0n: True{}",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-flow-drop-waiting-flag",
+      "kernel": "flow",
+      "laws": ["waiting_wins", "push_lane", "partition_lane", "lanes_exact", "waiting_first"],
+      "file": "flow/flow.mjs",
+      "find": "const lane = K.lane_of(waiting, state, natural(newsAt), natural(seenAt));",
+      "replace": "const lane = K.lane_of(false, state, natural(newsAt), natural(seenAt));",
+      "probe": "js:flow_lanes"
+    },
+    {
+      "name": "adapter-flow-zero-since-timestamp",
+      "kernel": "flow",
+      "laws": [
+        "ordered_lane", "count_insert", "count_sort", "count_push",
+        "count_partition", "count_order_piles", "counts_exact",
+        "insert_sorted", "order_sorted", "sorted_piles", "lanes_sorted",
+        "insert_ties", "stable_ties"
+      ],
+      "file": "flow/flow.mjs",
+      "find": "rows = { $: \"More\", head: { $: \"Card\", idx, since: natural(since), lane }, tail: rows };",
+      "replace": "rows = { $: \"More\", head: { $: \"Card\", idx, since: 0, lane }, tail: rows };",
+      "probe": "js:flow_lanes"
+    },
+    {
+      "name": "adapter-flow-bypass-fresh-clock",
+      "kernel": "flow",
+      "laws": ["clock_exact", "clock_before_snapshot", "clock_too_old"],
+      "file": "flow/flow.mjs",
+      "find": "return nat(now) && nat(asOf) && nat(limit) && K.fresh(now, asOf, limit);",
+      "replace": "return nat(now) && nat(asOf) && nat(limit);",
+      "probe": "js:flow_fresh"
+    },
+    {
+      "name": "adapter-flow-zero-crossings",
+      "kernel": "flow",
+      "laws": ["crossings_chunks", "wip_balance"],
+      "file": "flow/flow.mjs",
+      "find": "arrivals += K.crossings(part, from, to, true);",
+      "replace": "arrivals += 0;",
+      "probe": "js:flow_metrics"
+    },
+    {
+      "name": "adapter-flow-zero-inside-and-area",
+      "kernel": "flow",
+      "laws": [
+        "inside_step", "zero_window", "total_step", "finite_little",
+        "area_exact", "wip_chunks", "total_chunks", "total_split_window"
+      ],
+      "file": "flow/flow.mjs",
+      "find": "area = natural(area + K.area(part, low, end));",
+      "replace": "area = natural(area + 0);",
+      "probe": "js:flow_metrics"
+    },
+    {
+      "name": "adapter-flow-ignore-dependencies",
+      "kernel": "flow",
+      "laws": [
+        "ready_exact", "blockers_exact", "resolve_done",
+        "assessment_exact", "resolve_reasons", "assessment_reasons"
+      ],
+      "file": "flow/flow.mjs",
+      "find": "const verdict = K.assess(roster, i, after);",
+      "replace": "const verdict = K.assess(roster, i, { $: \"Nil\" });",
+      "probe": "js:flow_ready"
+    },
+    {
+      "name": "adapter-attention-bypass-tap",
+      "kernel": "flow/attention",
+      "laws": ["tap_exact"],
+      "file": "web/actions.mjs",
+      "find": "attention.tap(target.key, target.revision, job.key, revision);",
+      "replace": "true;",
+      "probe": "js:attention_tap"
+    },
+    {
+      "name": "adapter-attention-freeze-revision",
+      "kernel": "flow/attention",
+      "laws": ["later_unread", "next_unread", "present_read"],
+      "file": "src/fold_ops.bend",
+      "find": "A.advance(rev), read_rev}), order}",
+      "replace": "rev, read_rev}), order}",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-attention-bypass-replay-dispatch",
+      "kernel": "flow/attention",
+      "laws": ["replay_skipped", "new_applied"],
+      "file": "web/page/board.bend",
+      "find": "history_item(A.dispatch(RS.recorded(ix,id)),event,tail(RS.record(ix,id)))",
+      "replace": "history_item(A.Apply{},event,tail(RS.record(ix,id)))",
+      "probe": "bend"
+    },
+    {
+      "name": "adapter-attention-force-chart-complete",
+      "kernel": "flow/attention",
+      "laws": ["gap_unknown", "outside_left", "outside_right", "inside_measured"],
+      "file": "web/page/chart.js",
+      "find": "const sample = attention.observe(complete, log.first ?? 0, valid ? asOf : 0, lo, lo + SLOT, n);",
+      "replace": "const sample = attention.observe(true, 0, valid ? asOf : 0, lo, lo + SLOT, n);",
+      "probe": "js:attention_chart"
+    },
+    {
+      "name": "adapter-trace-ignore-after-links",
+      "kernel": "flow/trace",
+      "laws": ["erase_exact", "one_less", "trace_complete"],
+      "file": "flow/trace/trace.mjs",
+      "find": "const link = after === null ? { $: \"Free\" } : { $: \"Needs\", target: intern(after) };",
+      "replace": "const link = { $: \"Free\" };",
+      "probe": "js:trace_path"
+    },
+    {
+      "name": "adapter-gate-force-key-live-true",
+      "kernel": "web/gate",
+      "laws": ["session_exact", "removed_key_denied", "expired_forbids_later"],
+      "file": "web/gate/gate.mjs",
+      "find": "&& K.admit(now, born, seen, life, idle, keyLive === true);",
+      "replace": "&& K.admit(now, born, seen, life, idle, true);",
+      "probe": "js:gate_wrapper"
+    },
+    {
+      "name": "adapter-account-skip-spend-invite-role",
+      "kernel": "web/gate",
+      "laws": ["invite_exact", "invite_role_spent", "invite_other_role_kept"],
+      "file": "web/account.mjs",
+      "find": "const nextMask = spendInviteRole(inv.mask, kind);",
+      "replace": "const nextMask = inv.mask;",
+      "probe": "js:account_gate"
+    },
+    {
+      "name": "adapter-server-ignore-stopped-sign",
+      "kernel": "web/gate",
+      "laws": ["sign_answer_exact"],
+      "file": "web/server.mjs",
+      "find": "    const { job, q, contextHash } = cards.questionAt(target);\n    if (!maySignAnswer({\n      stopped: Boolean(snapshot.stopped),",
+      "replace": "    const { job, q, contextHash } = cards.questionAt(target);\n    if (!maySignAnswer({\n      stopped: false,",
+      "probe": "js:server_sign_stopped"
+    },
+    {
+      "name": "adapter-account-reset-dual-store-on-take",
+      "kernel": "web/gate",
+      "laws": [
+        "live_challenge_exact", "take_exact", "mint_live_at_next",
+        "unissued_denied", "pool_size_bounded", "forgotten_stays_absent"
+      ],
+      "file": "web/account.mjs",
+      "find": "dual = taken.store;",
+      "replace": "dual = dual;",
+      "probe": "js:account_gate"
+    },
+    {
+      "name": "adapter-gate-merge-stranger-into-owner",
+      "kernel": "web/gate",
+      "laws": ["stranger_pool_isolated"],
+      "file": "web/gate/gate.mjs",
+      "find": "const nextDual = K.mint_stranger(dual, hashNat(board), hashNat(purpose), hashNat(nc), now, ttl, cap);",
+      "replace": "const nextDual = K.mint_owner(dual, hashNat(board), hashNat(purpose), hashNat(nc), now, ttl, cap);",
+      "probe": "js:gate_wrapper"
+    },
+    {
+      "name": "adapter-gate-restart-dual-noop",
+      "kernel": "web/gate",
+      "laws": ["pool_size_bounded", "forgotten_stays_absent"],
+      "file": "web/gate/gate.mjs",
+      "find": "return dualSnapshot(K.restart_dual(dual), strangerIds, ownerIds);",
+      "replace": "return dualSnapshot(dual, strangerIds, ownerIds);",
+      "probe": "js:gate_wrapper"
+    },
+    {
+      "name": "adapter-account-force-uv-flags",
+      "kernel": "web/gate",
+      "laws": ["flags_exact", "ext_exact", "finger_required"],
+      "file": "web/account.mjs",
+      "find": "if (!webauthnFlagsValid({ flags, hasTrailing }) || !challengeOk || !bindingOk || !originOk || !key || !signatureOk)",
+      "replace": "if (!webauthnFlagsValid({ flags: 0x05, hasTrailing: false }) || !challengeOk || !bindingOk || !originOk || !key || !signatureOk)",
+      "probe": "js:account_gate"
+    },
+    {
+      "name": "adapter-account-single-cookie-toss",
+      "kernel": "web/gate",
+      "laws": ["session_exact"],
+      "file": "web/account.mjs",
+      "find": "      if (pair.startsWith(`${cookieName}=`)) {\n        const val = pair.slice(cookieName.length + 1);\n        if (val) found.push(val);\n      }",
+      "replace": "      if (pair.startsWith(`${cookieName}=`)) {\n        const val = pair.slice(cookieName.length + 1);\n        if (val) return [val];\n      }",
+      "probe": "js:account_gate"
+    }
+  ]
+}

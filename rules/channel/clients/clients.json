@@ -1,0 +1,9 @@
+{
+  "format": "b2r-clients-v1",
+  "modules": [{"file":"noninterference.antt","theorems":["agent_step_noop","agent_trace_noninterference","noninterference_erase_agent"]}],
+  "bindings": [
+    {"file":"noninterference.antt","theorem":"agent_step_noop","law":"agent_step_noop"},
+    {"file":"noninterference.antt","theorem":"agent_trace_noninterference","law":"agent_trace_noninterference"},
+    {"file":"noninterference.antt","theorem":"noninterference_erase_agent","law":"noninterference_erase_agent"}
+  ]
+}

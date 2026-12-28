@@ -1,0 +1,22 @@
+-- SPDX-License-Identifier: CC0-1.0
+from specs use Stays, Stay, NoStay, total_2, wip, inside, active, tick_area
+from Prim.Native.Nat use ℕ, zero, suc, ◌+◌, ◌≤◌
+from std.Path use refl, sym, ◌≡◌
+
+pub empty_window : (xs : Stays) (lo : ℕ) → total_2 xs lo lo ≡ 0
+empty_window NoStay lo = refl
+empty_window (Stay e l xs) lo = omega (empty_window xs lo)
+
+-- One more tick adds precisely the stays occupying that tick, even at endpoints.
+pub advance : (xs : Stays) (lo t : ℕ) → lo ≤ t →
+    total_2 xs lo (suc t) ≡ total_2 xs lo t + wip xs t
+advance NoStay lo t h = refl
+advance (Stay e l xs) lo t h = grind (advance xs lo t h)
+
+pub finite_little : (n : ℕ) (xs : Stays) (lo : ℕ) →
+    tick_area n xs lo ≡ total_2 xs lo (lo + n)
+finite_little zero xs lo =
+  let endpoint : lo + 0 ≡ lo = omega in rw endpoint (sym (empty_window xs lo))
+finite_little (suc n) xs lo =
+  let endpoint : lo + suc n ≡ suc (lo + n) = omega in
+  rw endpoint (omega (finite_little n xs lo, advance xs lo (lo + n) omega))

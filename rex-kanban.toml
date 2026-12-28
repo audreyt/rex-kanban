@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: CC0-1.0
 name = "rex-kanban"
-author = "Audrey Tang <au@civic.ai>"
+author = "rex-kanban contributors"
 repository = "rex-kanban"
 action = "rex-kanban"
 rex_action_id = "rex_kanban"

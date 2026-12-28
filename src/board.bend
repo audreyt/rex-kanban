@@ -199,4 +199,4 @@ def split_lines_go(s: String, cur: String, acc: +List<String>) -> +List<String>:
       split_lines_nl(U32.is_eq(c, 10), c, cur, acc, cx => ax => split_lines_go(t, cx, ax))
 
 def fold_ledger(raw: String) -> BoardView:
-  build_board(F.fold_app(F.fold_lines(split_lines_go(raw, SNil{}, Nil{}), F.empty_fold())))
+  build_board(F.fold_app(F.fold_lines_48(split_lines_go(raw, SNil{}, Nil{}), F.empty_fold())))

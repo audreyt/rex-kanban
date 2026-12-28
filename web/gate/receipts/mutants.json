@@ -1,0 +1,710 @@
+{
+  "format": "b2r-assurance-v1",
+  "status": "passed",
+  "version": "0.5.0",
+  "locks": {
+    "bend": "f9980ebf605852713f254bcccb91d940c60353cbcf688b428688f6acce98199c",
+    "antt": "2832934509e015345ae8c21aa5ea875a745a9de821c8239d8ce543def8666a55"
+  },
+  "translation": {
+    "kernel": "kernel.bend",
+    "crateName": "web_gate",
+    "status": "matches-fresh-translation",
+    "bendInputs": {
+      "kernel.bend": "3fd6b9e897708ba146ba0748f0140ea376b87425c20aec8f21672cc9383c3b8f",
+      "MutantLaws.bend": "25cc3d3f50213d0c051d9ec54d1337dd21f19eed11584c9bc9a5acc4a656bb84"
+    },
+    "sourceInputs": {
+      "kernel": {
+        "path": "kernel.bend",
+        "sha256": "3fd6b9e897708ba146ba0748f0140ea376b87425c20aec8f21672cc9383c3b8f"
+      },
+      "laws": {
+        "path": "MutantLaws.bend",
+        "sha256": "25cc3d3f50213d0c051d9ec54d1337dd21f19eed11584c9bc9a5acc4a656bb84"
+      }
+    },
+    "files": {
+      "BUILD.bazel": "d1032542630de1b1b8cae56564a0789d7f8c39bb9851b493f98e773f76d27253",
+      "bend2rattle.manifest.json": "9c1a08f7769df9de4eff37566af24d6a3fe8e0f89d26c744dcb880a3ff95328c",
+      "proofs/Invariants.antt": "c7a26102393c87f247aa45a78312b53eca99cc260b179b62fc5611e1f9681020",
+      "proofs/Lib.antt": "c29b465c29343704428128e64240f9a21ad89352e5881a4177730705afe03692",
+      "roundtrip/Back.bend": "4348f4ae634720e189ea7c2963e23dd594d9e4beae7413fa354942b46f879a9f",
+      "roundtrip/LawsCore.bend": "33e2db6dae8cb5b8ab8fe6c53ad4397f36e4a48620ade8e75372267ce5c8fb06",
+      "roundtrip/Original.bend": "3fd6b9e897708ba146ba0748f0140ea376b87425c20aec8f21672cc9383c3b8f",
+      "roundtrip/bin.bend": "6aef990fc51db18e5393215e083f5c54ea3dc28eb55bdcd56f006fee08367168",
+      "specs/Lib.antt": "6e4e4deae076c20656009abaf33439b7616741479cdf5b58b00fdc58cd570eec",
+      "src/kernel.rt": "64b235b9d146052d658889000e1e33f6d907c16de5f5d75199423f01d53c6d71",
+      "src/laws.rt": "9383d8f832861a5700799be8b67b56ef6f6a936f2eab3b19ec3cffb00c617c5f",
+      "src/lib.rt": "c3a447118d21e7adfaf45b80ab9c0bbc6f75657c0155fe763e2ed2b017487c34"
+    }
+  },
+  "requireCore": true,
+  "readBack": {
+    "functions": 46,
+    "equations": 61,
+    "confirmed": 61,
+    "unread": [],
+    "outside": [],
+    "checkedBy": {
+      "le": "core",
+      "lt": "core",
+      "in_time": "core",
+      "expired": "core",
+      "admit": "core",
+      "role_open": "core",
+      "spend_role": "core",
+      "invite_ok": "core",
+      "may_sign_answer": "core",
+      "empty_pool": "core",
+      "pool_next": "core",
+      "pool_entries": "core",
+      "entries_len": "core",
+      "lookup": "core",
+      "all_below": "core",
+      "pool_valid": "core",
+      "prune_cons": "core",
+      "prune": "core",
+      "trim": "core",
+      "remove_cons": "core",
+      "remove_id": "core",
+      "mint_entries": "core",
+      "mint_pool": "core",
+      "prune_pool": "core",
+      "restart_pool": "core",
+      "accepts": "core",
+      "finish_take": "core",
+      "take_pool": "core",
+      "pool_of_take": "core",
+      "accepted_of_take": "core",
+      "empty_dual": "core",
+      "strangers_of": "core",
+      "owners_of": "core",
+      "mint_stranger": "core",
+      "mint_owner": "core",
+      "take_stranger_pool": "core",
+      "take_owner_pool": "core",
+      "restart_dual": "core",
+      "Nat_mod_go": "core",
+      "Nat_mod": "core",
+      "Nat_div_go": "core",
+      "Nat_div": "core",
+      "bit": "core",
+      "flags_ok": "core",
+      "ext_ok": "core",
+      "webauthn_flags_valid": "core"
+    },
+    "laws": 19,
+    "lawsCheckedBy": {
+      "absent_up": "core",
+      "absent_uv": "core",
+      "attested_bit": "core",
+      "trailing_without_ed": "core",
+      "at_expiry": "core",
+      "removed_key_session": "core",
+      "before_start": "core",
+      "second_role_enrol": "core",
+      "other_board": "core",
+      "other_purpose": "core",
+      "wrong_nonce": "core",
+      "survives_restart": "core",
+      "second_use": "core",
+      "stranger_isolated": "core",
+      "pool_exceeds_cap": "core",
+      "expired_not_pruned": "core",
+      "id_reused_after_mint": "core",
+      "stopped_board_sign": "core",
+      "expired_board_sign": "core"
+    },
+    "fallback": [],
+    "expanded": []
+  },
+  "sourceProof": {
+    "status": "unproved-allowed",
+    "laws": "MutantLaws.bend",
+    "proof": null,
+    "allowUnprovedLaws": true
+  },
+  "omittedGenerics": [],
+  "antt": {
+    "spec": {
+      "ok": true,
+      "declarations": 61,
+      "verdict": "accepted"
+    },
+    "source": {
+      "kernel": "kernel.bend",
+      "laws": "MutantLaws.bend",
+      "checkedSpec": true,
+      "checkedLaws": true,
+      "summary": "compared specs/Lib.antt and law statements against kernel.bend and MutantLaws.bend as written by bend2rattle."
+    },
+    "trust": {
+      "nativeExtensions": [
+        "nat"
+      ],
+      "nativeUsed": [
+        "Prim.Native.Nat.compare",
+        "Prim.Native.Nat.ℕ",
+        "Prim.Native.Nat.◌%◌",
+        "Prim.Native.Nat.◌*◌",
+        "Prim.Native.Nat.◌+◌",
+        "Prim.Native.Nat.◌-◌",
+        "Prim.Native.Nat.◌/◌"
+      ],
+      "cacheUsed": false,
+      "axioms": [],
+      "holes": 0
+    },
+    "laws": [
+      {
+        "name": "absent_up",
+        "declName": "law-absent_up",
+        "status": "proved"
+      },
+      {
+        "name": "absent_uv",
+        "declName": "law-absent_uv",
+        "status": "proved"
+      },
+      {
+        "name": "attested_bit",
+        "declName": "law-attested_bit",
+        "status": "proved"
+      },
+      {
+        "name": "trailing_without_ed",
+        "declName": "law-trailing_without_ed",
+        "status": "proved"
+      },
+      {
+        "name": "at_expiry",
+        "declName": "law-at_expiry",
+        "status": "proved"
+      },
+      {
+        "name": "removed_key_session",
+        "declName": "law-removed_key_session",
+        "status": "proved"
+      },
+      {
+        "name": "before_start",
+        "declName": "law-before_start",
+        "status": "proved"
+      },
+      {
+        "name": "second_role_enrol",
+        "declName": "law-second_role_enrol",
+        "status": "proved"
+      },
+      {
+        "name": "other_board",
+        "declName": "law-other_board",
+        "status": "proved"
+      },
+      {
+        "name": "other_purpose",
+        "declName": "law-other_purpose",
+        "status": "proved"
+      },
+      {
+        "name": "wrong_nonce",
+        "declName": "law-wrong_nonce",
+        "status": "proved"
+      },
+      {
+        "name": "survives_restart",
+        "declName": "law-survives_restart",
+        "status": "proved"
+      },
+      {
+        "name": "second_use",
+        "declName": "law-second_use",
+        "status": "proved"
+      },
+      {
+        "name": "stranger_isolated",
+        "declName": "law-stranger_isolated",
+        "status": "proved"
+      },
+      {
+        "name": "pool_exceeds_cap",
+        "declName": "law-pool_exceeds_cap",
+        "status": "proved"
+      },
+      {
+        "name": "expired_not_pruned",
+        "declName": "law-expired_not_pruned",
+        "status": "proved"
+      },
+      {
+        "name": "id_reused_after_mint",
+        "declName": "law-id_reused_after_mint",
+        "status": "proved"
+      },
+      {
+        "name": "stopped_board_sign",
+        "declName": "law-stopped_board_sign",
+        "status": "proved"
+      },
+      {
+        "name": "expired_board_sign",
+        "declName": "law-expired_board_sign",
+        "status": "proved"
+      }
+    ],
+    "theorems": []
+  },
+  "coverage": [
+    {
+      "law": "absent_up",
+      "declaration": "law-absent_up",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "absent_uv",
+      "declaration": "law-absent_uv",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "attested_bit",
+      "declaration": "law-attested_bit",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "trailing_without_ed",
+      "declaration": "law-trailing_without_ed",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "at_expiry",
+      "declaration": "law-at_expiry",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "removed_key_session",
+      "declaration": "law-removed_key_session",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "before_start",
+      "declaration": "law-before_start",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "second_role_enrol",
+      "declaration": "law-second_role_enrol",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "other_board",
+      "declaration": "law-other_board",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "other_purpose",
+      "declaration": "law-other_purpose",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "wrong_nonce",
+      "declaration": "law-wrong_nonce",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "survives_restart",
+      "declaration": "law-survives_restart",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "second_use",
+      "declaration": "law-second_use",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "stranger_isolated",
+      "declaration": "law-stranger_isolated",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "pool_exceeds_cap",
+      "declaration": "law-pool_exceeds_cap",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "expired_not_pruned",
+      "declaration": "law-expired_not_pruned",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "id_reused_after_mint",
+      "declaration": "law-id_reused_after_mint",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "stopped_board_sign",
+      "declaration": "law-stopped_board_sign",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "expired_board_sign",
+      "declaration": "law-expired_board_sign",
+      "readBack": "core",
+      "proof": "generated"
+    }
+  ],
+  "clients": [],
+  "clientsManifestSha256": null,
+  "mutations": {
+    "planSha256": "4cba70951553bb08bc3cfbaa12a45829df2ea9a8de46c97d4a91ee5e5e70f651",
+    "results": [
+      {
+        "name": "ignore-user-presence",
+        "target": {
+          "kind": "law",
+          "law": "absent_up"
+        },
+        "kernelSha256": "2b28645c05a7ad012706deb4dc8edc7cedb59e603b98f6463435608c3e883109",
+        "specSha256": "42efabbac22f458e1a09fad96ab05a9d911946d9625f877e7df2d72c87d989d4",
+        "refuted": [
+          {
+            "name": "absent_up",
+            "declName": "law-absent_up",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.webauthn_flags_valid 4 false ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "ignore-user-verification",
+        "target": {
+          "kind": "law",
+          "law": "absent_uv"
+        },
+        "kernelSha256": "bdb2153961486840526daaad9946f3d280ec480749745ca6a51b52eb4a9aca46",
+        "specSha256": "b99ef155ddcf7157fbacfdd29fda9ba859496a643c2672e541792ee08aa5a80e",
+        "refuted": [
+          {
+            "name": "absent_uv",
+            "declName": "law-absent_uv",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.webauthn_flags_valid 1 false ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "accept-attested-data",
+        "target": {
+          "kind": "law",
+          "law": "attested_bit"
+        },
+        "kernelSha256": "a1eced2ce695ca007667ddb37181ba781fbc83f4b8007a10ac19f68f7e470ec8",
+        "specSha256": "edfd24f84c842108ff5c2b9f9da0ec64a9897b81114e902353c9d6265dcf0492",
+        "refuted": [
+          {
+            "name": "attested_bit",
+            "declName": "law-attested_bit",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.webauthn_flags_valid 69 false ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "accept-trailing-without-ed",
+        "target": {
+          "kind": "law",
+          "law": "trailing_without_ed"
+        },
+        "kernelSha256": "8326cb5b3c410975361f6fff167a25957b597e447058240c3a8f6fcecd07a9e4",
+        "specSha256": "d8c4ac5d16af76f8ee93e843f6307977b998b2dc9d167ac756ea5eeaa793ba63",
+        "refuted": [
+          {
+            "name": "trailing_without_ed",
+            "declName": "law-trailing_without_ed",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.webauthn_flags_valid 5 true ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "extend-deadline",
+        "target": {
+          "kind": "law",
+          "law": "at_expiry"
+        },
+        "kernelSha256": "226e6694f16870673a1da8d790d73ffe3f25517a561606c12f408d5670c1b1dd",
+        "specSha256": "e8aa5700312645dee1b5156e803737651c8a0ac463d0342f2a91b7b0fc3df9a7",
+        "refuted": [
+          {
+            "name": "at_expiry",
+            "declName": "law-at_expiry",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.accepts (specs.Live 3 1 9 2) 3 1 9 3 1 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "ignore-removed-key",
+        "target": {
+          "kind": "law",
+          "law": "removed_key_session"
+        },
+        "kernelSha256": "92a7bfbb2963a83e5ef7e3bd269388928a12426c5fb1de346db1a1792d07998e",
+        "specSha256": "d95075bb2be576c47e0c002e3a2cdb9344eb916764454991e8da4d405834fbe9",
+        "refuted": [
+          {
+            "name": "removed_key_session",
+            "declName": "law-removed_key_session",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.admit 10 2 5 100 50 false ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "ignore-clock-rollback",
+        "target": {
+          "kind": "law",
+          "law": "before_start"
+        },
+        "kernelSha256": "00aaf41c55a514a6c4d5b2b5668675ecf158466f2ed1ce97df854443321cf304",
+        "specSha256": "31ebe563c5fc9ce5f3f84eaaa7f6ecf5376b92eeff5765325f63e036231b9556",
+        "refuted": [
+          {
+            "name": "before_start",
+            "declName": "law-before_start",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.invite_ok 1 2 10 (specs.InvMask true true) specs.RoleLogin ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "reuse-invite-role",
+        "target": {
+          "kind": "law",
+          "law": "second_role_enrol"
+        },
+        "kernelSha256": "a5aaf10ebbaebe9188ac9bb7beadf5749ec0460ab539c8594ef3f57e57620c14",
+        "specSha256": "b160ff9b43b1aaa85a63ee231d81db7ab9cccfccfe10525852988afcf8b8db7c",
+        "refuted": [
+          {
+            "name": "second_role_enrol",
+            "declName": "law-second_role_enrol",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.invite_ok 3 2 10 (specs.spend_role (specs.InvMask true true) specs.RoleLogin) specs.RoleLogin ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "ignore-board",
+        "target": {
+          "kind": "law",
+          "law": "other_board"
+        },
+        "kernelSha256": "03cff39807d72cf84540f6112a3144a55efe8b1318b60609fc9e306d523020ea",
+        "specSha256": "62dc47686fd8608d79f56f35ad6b6cdb930858f69d09f421e6a9ee972730e3b7",
+        "refuted": [
+          {
+            "name": "other_board",
+            "declName": "law-other_board",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.accepts (specs.Live 3 1 9 2) 4 1 9 2 1 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "ignore-purpose",
+        "target": {
+          "kind": "law",
+          "law": "other_purpose"
+        },
+        "kernelSha256": "391381c26bc30b064ee05ad70494fcc8091773e65a0c1dd3b66e890bc8fc8c8c",
+        "specSha256": "112a80d2bf5675e8348f3296bcd7a2d993550e15769aaa76008c12a77ab99cfc",
+        "refuted": [
+          {
+            "name": "other_purpose",
+            "declName": "law-other_purpose",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.accepts (specs.Live 3 1 9 2) 3 2 9 2 1 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "ignore-nonce",
+        "target": {
+          "kind": "law",
+          "law": "wrong_nonce"
+        },
+        "kernelSha256": "9042e9eed9f50ba36a0ebbab9abe07ea496182d37678b7c2b696372bb2171d9e",
+        "specSha256": "e3f403799a618592551734cce50c2e9520e4febd4d2d70743e9e2d50b49c9528",
+        "refuted": [
+          {
+            "name": "wrong_nonce",
+            "declName": "law-wrong_nonce",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.accepts (specs.Live 3 1 9 2) 3 1 10 2 1 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "keep-live-on-restart",
+        "target": {
+          "kind": "law",
+          "law": "survives_restart"
+        },
+        "kernelSha256": "3237cef6d29120a72fcae5ba6eb6616ff6181ff45dbaade28261ebc51386e1ce",
+        "specSha256": "df30743edc38b491a8aa06f1c808e73426290553eadfa95bd747b270402dd316",
+        "refuted": [
+          {
+            "name": "survives_restart",
+            "declName": "law-survives_restart",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.lookup (specs.pool_entries (specs.restart_pool (specs.mint_pool specs.empty_pool 3 1 9 2 10 4))) 1 ≡ specs.Unissued`"
+          }
+        ]
+      },
+      {
+        "name": "keep-taken-entry",
+        "target": {
+          "kind": "law",
+          "law": "second_use"
+        },
+        "kernelSha256": "bb6d232c9910302d071d2c286375b771bdcdeafcf2ae93ac298c60d762aa9464",
+        "specSha256": "96959e65f087d98c6597fded58a157fbe718395898f5c84edb3669ca57b09bd9",
+        "refuted": [
+          {
+            "name": "second_use",
+            "declName": "law-second_use",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.accepted_of_take (specs.take_pool (specs.pool_of_take (specs.take_pool (specs.mint_pool specs.empty_pool 3 1 9 2 10 4) 1 3 1 9 2 10)) 1 3 1 9 2 10) ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "mix-stranger-into-owner",
+        "target": {
+          "kind": "law",
+          "law": "stranger_isolated"
+        },
+        "kernelSha256": "2a50c8aabffebea04aa5e9be646bbf48365f6d4d46ee32bf8341ac81033d4464",
+        "specSha256": "1cd1c8e6f6a54710b66ad0d22d7c1fdd50c87f5fb7d2e88f05de741c7d71c7c0",
+        "refuted": [
+          {
+            "name": "stranger_isolated",
+            "declName": "law-stranger_isolated",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.lookup (specs.pool_entries (specs.owners_of (specs.mint_stranger specs.empty_dual 3 1 9 2 10 4))) 1 ≡ specs.Unissued`"
+          }
+        ]
+      },
+      {
+        "name": "skip-trim-on-mint",
+        "target": {
+          "kind": "law",
+          "law": "pool_exceeds_cap"
+        },
+        "kernelSha256": "f225f5f05760fc16dda9e92f2f96d3597940a243d97e8f74a7166f826fec6f3e",
+        "specSha256": "a9b9ea25d938084f3656c877e943eeefbff19fda8d99a6eba762c9673464909d",
+        "refuted": [
+          {
+            "name": "pool_exceeds_cap",
+            "declName": "law-pool_exceeds_cap",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `leb (specs.entries_len (specs.pool_entries (specs.mint_pool (specs.mint_pool specs.empty_pool 3 1 9 2 10 1) 3 1 10 3 10 1))) 1 ≡ true`"
+          }
+        ]
+      },
+      {
+        "name": "skip-prune-expired",
+        "target": {
+          "kind": "law",
+          "law": "expired_not_pruned"
+        },
+        "kernelSha256": "81ea3f1b2bdbc174c24e8e42f39e9c56a42dfb9a3b412afe8100f2b8392564ea",
+        "specSha256": "09dc2f769c7d874f56ff6f16adf1827867188b36cd559fb1aa4fe5b4bee51236",
+        "refuted": [
+          {
+            "name": "expired_not_pruned",
+            "declName": "law-expired_not_pruned",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.entries_len (specs.prune (specs.Entry 1 3 1 9 2 specs.Empty) 12 10) ≡ 0`"
+          }
+        ]
+      },
+      {
+        "name": "freeze-next-id",
+        "target": {
+          "kind": "law",
+          "law": "id_reused_after_mint"
+        },
+        "kernelSha256": "38d121beb72be45e764ce4ad08044321d54a18c723a2a7e33675b375308fa0e1",
+        "specSha256": "7c85eed56fb601711bc5f464666faee6e2908895c5afcc5a1e5278b362f97945",
+        "refuted": [
+          {
+            "name": "id_reused_after_mint",
+            "declName": "law-id_reused_after_mint",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `ltb 1 (specs.pool_next (specs.mint_pool specs.empty_pool 3 1 9 2 10 4)) ≡ true`"
+          }
+        ]
+      },
+      {
+        "name": "allow-sign-when-stopped",
+        "target": {
+          "kind": "law",
+          "law": "stopped_board_sign"
+        },
+        "kernelSha256": "106c5d5534eda48dd8ecdb26f5195a02a8d017f8316c30eaa9ed5100a12468a6",
+        "specSha256": "774cf81a39bef45683d0d9bd27228bb1e01ece1a1d1bbe5d41f123807694e9e6",
+        "refuted": [
+          {
+            "name": "stopped_board_sign",
+            "declName": "law-stopped_board_sign",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.may_sign_answer true 5 5 10 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "allow-sign-when-expired",
+        "target": {
+          "kind": "law",
+          "law": "expired_board_sign"
+        },
+        "kernelSha256": "e4d8bd0ccf5caad95d084679ceae5a790b59080d425bf453fd8cf4577529c261",
+        "specSha256": "88e066752753d66ef9f37481031f0d1d9c53163872b4b15e57445454d138a578",
+        "refuted": [
+          {
+            "name": "expired_board_sign",
+            "declName": "law-expired_board_sign",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.may_sign_answer false 10 5 10 ≡ false`"
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": null,
+  "wasm": {
+    "binary": "not-requested"
+  },
+  "rattle": "not-run",
+  "binaryEquivalence": "not-proved"
+}

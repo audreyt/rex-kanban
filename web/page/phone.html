@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f7f5">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1320">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>rex-kanban</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/page/style.css">
+  <script type="module" src="/page/phone.js"></script>
+</head>
+<body data-surface="phone">
+  <main id="gate" class="gate">
+    <div class="gate-head">
+      <h1>rex-kanban</h1>
+      <button id="gate-lang-toggle" class="plain-button framed compact" type="button">繁中</button>
+    </div>
+    <p id="gate-text" role="status">Connecting…</p>
+    <form id="gate-code-form" class="write gate-code-form" hidden>
+      <label for="gate-code">One-time setup code</label>
+      <input id="gate-code" type="text" autocomplete="off" spellcheck="false" required>
+      <button class="main-button" type="submit">Continue with setup code</button>
+    </form>
+    <button id="gate-act" class="main-button" type="button" hidden></button>
+    <p id="gate-error" class="error" role="alert"></p>
+  </main>
+
+  <div id="board" class="board" hidden>
+    <header class="top">
+      <h1>rex-kanban</h1>
+      <p id="live" class="live" role="status"></p>
+      <input id="find" type="search" placeholder="Filter cards" aria-label="Filter cards" autocomplete="off" spellcheck="false">
+      <div class="top-actions">
+        <button id="lang-toggle" class="plain-button framed compact" type="button">繁中</button>
+        <button id="theme-toggle" class="plain-button framed compact icon-btn" type="button" aria-label="Theme: Auto" title="Theme: Auto"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g data-icon="auto"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13Z" fill="currentColor" stroke="none"/></g><g data-icon="light" hidden><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/></g><g data-icon="dark" hidden><path d="M15.5 12.2A6 6 0 0 1 7.8 4.5a6.2 6.2 0 1 0 7.7 7.7Z"/></g></svg></button>
+        <button id="leave" class="plain-button compact" type="button">Sign out</button>
+      </div>
+    </header>
+    <div id="offline" class="offline" role="status" hidden><p id="offline-text"></p></div>
+    <div id="notice" class="notice" role="status" hidden><p id="notice-text"></p><button id="notice-act" class="plain-button" type="button"></button></div>
+    <section class="flow" aria-label="Past 24 hours">
+      <p id="flow-text"></p>
+      <svg id="flow-line" viewBox="0 0 480 40" preserveAspectRatio="none" role="img" aria-label="Work in progress every half hour"><path></path></svg>
+    </section>
+    <div class="work">
+      <div id="lanes" class="lanes"></div>
+      <aside id="detail" class="detail" aria-label="Card details" tabindex="-1" hidden>
+        <button id="close" class="plain-button close" type="button">Close</button>
+        <div id="detail-body"></div>
+        <form id="reply" class="write">
+          <label for="reply-words">Add a note about this card</label>
+          <textarea id="reply-words" rows="3" maxlength="2000" required></textarea>
+          <button class="plain-button framed" type="submit">Send note</button>
+          <p class="error" role="alert"></p>
+        </form>
+        <div id="history"></div>
+      </aside>
+    </div>
+    <nav id="tabs" class="tabs" aria-label="Lanes"></nav>
+  </div>
+  <noscript>rex-kanban web view requires JavaScript.</noscript>
+</body>
+</html>
+
+<!-- SPDX-License-Identifier: CC0-1.0 -->

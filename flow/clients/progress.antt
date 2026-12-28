@@ -1,0 +1,63 @@
+-- SPDX-License-Identifier: CC0-1.0
+from specs use
+    Roster, CardStatus, MissingKey, Listed, ListNat, NilNat, ConNat, status, present, finished,
+    resolve, blockers, actionable, keep_blocker, assess, assess_status, start_report
+from Prim.Native.Nat use ℕ, zero, suc, ◌<◌
+from std.Bool use Bool, true, false
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use refl, sym, ◌≡◌
+
+pub grant : (s : CardStatus) (bad : ListNat) → present s ≡ true → finished s ≡ false →
+    bad ≡ NilNat → start_report (assess_status s bad) ≡ true
+unfolding present finished start_report assess_status actionable
+grant MissingKey bad p d b = grind
+grant (Listed false) bad p d b = grind
+grant (Listed true) bad p d b = grind
+
+-- Raw keys enter resolve. Presence, completion and the returned verdict all
+-- use the same translated Bend directory; there is no oracle of resolved edges.
+mod _ (tree : Roster) (rank : ℕ → ℕ) (after : ℕ → ListNat) where
+  abbrev pub Closed : ℕ → ListNat → Type 0
+  Closed k NilNat = Unit {0}
+  Closed k (ConNat j t) =
+    (present (status tree j) ≡ true) × ((rank j < rank k) × Closed k t)
+
+  abbrev pub Smaller : ℕ → Type 0
+  Smaller k = (j : ℕ) × ((present (status tree j) ≡ true) ×
+                          ((finished (status tree j) ≡ false) × (rank j < rank k)))
+
+  pub inspect_head : (k j : ℕ) (t : ListNat) (b : Bool) → b ≡ finished (status tree j) →
+    Closed k (ConNat j t) → (blockers (resolve t tree) ≡ NilNat) ⊎ Smaller k →
+    (keep_blocker b j (blockers (resolve t tree)) ≡ NilNat) ⊎ Smaller k
+  unfolding keep_blocker
+  inspect_head k j t true e h tail = tail
+  inspect_head k j t false e h tail = inr (j, (h.0, (sym e, h.1.0)))
+
+  pub inspect : (k : ℕ) (xs : ListNat) → Closed k xs → (blockers (resolve xs tree) ≡ NilNat) ⊎ Smaller k
+  unfolding blockers resolve
+  inspect k NilNat h = inl refl
+  inspect k (ConNat j t) h = inspect_head k j t (finished (status tree j)) refl h (inspect k t h.1.1)
+
+  abbrev pub Witness : Type 0
+  Witness = (j : ℕ) × ((present (status tree j) ≡ true) × ((finished (status tree j) ≡ false) ×
+      (start_report (assess tree j (after j)) ≡ true)))
+
+  abbrev pub Search : ℕ → Type 0
+  Search n = (k : ℕ) → rank k < n → present (status tree k) ≡ true → finished (status tree k) ≡ false → Witness
+
+  pub follow : (n k : ℕ) → rank k < suc n → present (status tree k) ≡ true → finished (status tree k) ≡ false →
+      Search n → (blockers (resolve (after k) tree) ≡ NilNat) ⊎ Smaller k → Witness
+  unfolding assess
+  follow n k bound here unfinished recurse (inl none) =
+    (k, (here, (unfinished, grant (status tree k) (blockers (resolve (after k) tree)) here unfinished none)))
+  follow n k bound here unfinished recurse (inr (j, (member, (undone, less)))) =
+    recurse j omega member undone
+
+  mod _ (closed : (k : ℕ) → present (status tree k) ≡ true → Closed k (after k)) where
+    pub descend : (n : ℕ) → Search n
+    descend zero k h member undone = absurd (omega)
+    descend (suc n) k h member undone =
+      follow n k h member undone (descend n) (inspect k (after k) (closed k member))
+
+    pub acyclic_progress : (k : ℕ) → present (status tree k) ≡ true → finished (status tree k) ≡ false → Witness
+    acyclic_progress k here unfinished = descend (suc (rank k)) k omega here unfinished

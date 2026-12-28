@@ -17,14 +17,23 @@ def apply_job_res(c: K.State, cm: M.ClockMeta, eid: String, u: O.UpsertRes, qs: 
 
 def apply_event(+app: M.AppState, line_no: Nat, ev: C.LedgerEvent) -> M.AppState:
   match app:
-    case M.AppState{+c, M.CMeta{+la, +sl_cur, +rseq, +cseq}, jobs, order, qs, se, eq, rej}:
+    case M.AppState{+c, M.CMeta{+la, +sl_cur, +rseq, +cseq, +bid, +pol}, jobs, order, +qs, se, eq, rej}:
       match ev:
         case C.EvSetup{raw_ts, eid, sun}:
           +ts = O.clamp_now(raw_ts, la)
-          M.AppState{O.apply_setup(c, ts, sun), M.CMeta{ts, 0n, 0n, 0n}, jobs, order, qs, Map.set(&2, String, se, eid, "ok"), eq, rej}
-        case C.EvJob{raw_ts, eid, k, nm, st, ask, rep, nxt}:
+          M.AppState{O.apply_setup(c, ts, sun), M.CMeta{ts, 0n, 0n, 0n, bid, pol}, jobs, order, qs, Map.set(&2, String, se, eid, "ok"), eq, rej}
+        case C.EvBoardId{raw_ts, eid, new_bid}:
           +ts = O.clamp_now(raw_ts, la)
-          apply_job_res(c, M.CMeta{ts, sl_cur, rseq, cseq}, eid, O.upsert_job(jobs, order, k, nm, st, ask, rep, nxt, ts), qs, se, eq, rej)
+          bid2 = Bool.pick(String, String.is_empty(bid), new_bid, bid)
+          M.AppState{c, M.CMeta{ts, sl_cur, rseq, cseq, bid2, pol}, jobs, order, qs, Map.set(&2, String, se, eid, "ok"), eq, rej}
+        case C.EvOwnerNote{raw_ts, eid, k, ti, +par, src, bd}:
+          +ts = O.clamp_now(raw_ts, la)
+          nxt = Bool.pick(String, String.is_empty(par), "", "Card: " ++ par)
+          apply_job_res(c, M.CMeta{ts, sl_cur, rseq, cseq, bid, pol}, eid, O.upsert_job(jobs, order, k, ti, "stopped", bd, src, nxt, ts), qs, se, eq, rej)
+        case C.EvJob{raw_ts, eid, +k, nm, st, ask, rep, nxt}:
+          +ts = O.clamp_now(raw_ts, la)
+          c2 = O.amend_open_qs(qs, c, k, ts)
+          apply_job_res(c2, M.CMeta{ts, sl_cur, rseq, cseq, bid, pol}, eid, O.upsert_job(jobs, order, k, nm, st, ask, rep, nxt, ts), qs, se, eq, rej)
         case C.EvAsk{raw_ts, eid, jk, kd, ti, bd, dt, rc, wh, mw, cs}:
           +ts = O.clamp_now(raw_ts, la)
           O.apply_ask(app, ts, eid, line_no, jk, kd, ti, bd, dt, rc, wh, mw, cs)
@@ -40,27 +49,37 @@ def apply_event(+app: M.AppState, line_no: Nat, ev: C.LedgerEvent) -> M.AppState
           O.apply_withdraw(app, O.clamp_now(raw_ts, la), eid, qid, r)
         case C.EvSeen{raw_ts, eid, jk}:
           +ts = O.clamp_now(raw_ts, la)
-          M.AppState{c, M.CMeta{ts, sl_cur, rseq, cseq}, O.mark_seen_job(jobs, jk, ts), order, qs, Map.set(&2, String, se, eid, "ok"), eq, rej}
+          M.AppState{c, M.CMeta{ts, sl_cur, rseq, cseq, bid, pol}, O.mark_seen_job(jobs, jk, ts), order, qs, Map.set(&2, String, se, eid, "ok"), eq, rej}
         case C.EvStop{raw_ts, eid}:
           +ts = O.clamp_now(raw_ts, la)
           c2 = O.core_step_state(K.step(c, K.Brake{0n, K.Stop{}}))
           sl2 = Bool.pick(Nat, Nat.is_eq(sl_cur, 0n), line_no, sl_cur)
-          M.AppState{c2, M.CMeta{ts, sl2, rseq, cseq}, jobs, order, qs, Map.set(&2, String, se, eid, "ok"), eq, rej}
+          M.AppState{c2, M.CMeta{ts, sl2, rseq, cseq, bid, pol}, jobs, order, qs, Map.set(&2, String, se, eid, "ok"), eq, rej}
         case C.EvResume{raw_ts, eid}:
           +ts = O.clamp_now(raw_ts, la)
           c2 = O.core_step_state(K.step(c, K.Owner{0n, O.core_next(c), ts, K.Resume{}}))
-          M.AppState{c2, M.CMeta{ts, 0n, rseq, cseq}, jobs, order, qs, Map.set(&2, String, se, eid, "ok"), eq, rej}
+          M.AppState{c2, M.CMeta{ts, 0n, rseq, cseq, bid, pol}, jobs, order, qs, Map.set(&2, String, se, eid, "ok"), eq, rej}
         case C.EvRenew{raw_ts, eid, sun}:
           +ts = O.clamp_now(raw_ts, la)
           c2 = O.core_step_state(K.step(c, K.Owner{0n, O.core_next(c), ts, K.Renew{sun}}))
-          M.AppState{c2, M.CMeta{ts, sl_cur, 1n+rseq, cseq}, jobs, order, qs, Map.set(&2, String, se, eid, "ok"), eq, rej}
+          M.AppState{c2, M.CMeta{ts, sl_cur, 1n+rseq, cseq, bid, pol}, jobs, order, qs, Map.set(&2, String, se, eid, "ok"), eq, rej}
         case C.EvClockReset{raw_ts, eid, target}:
           ts = O.clamp_now(raw_ts, la)
           c2 = O.apply_clock_reset(c, ts)
-          M.AppState{c2, M.CMeta{target, sl_cur, rseq, 1n+cseq}, jobs, order, qs, Map.set(&2, String, se, eid, "ok"), eq, rej}
+          M.AppState{c2, M.CMeta{target, sl_cur, rseq, 1n+cseq, bid, pol}, jobs, order, qs, Map.set(&2, String, se, eid, "ok"), eq, rej}
         case C.EvReject{raw_ts, +eid, r}:
           +ts = O.clamp_now(raw_ts, la)
-          M.AppState{c, M.CMeta{ts, sl_cur, rseq, cseq}, jobs, order, qs, Map.set(&2, String, se, eid, "refused"), eq, Map.set(&2, String, rej, eid, r)}
+          M.AppState{c, M.CMeta{ts, sl_cur, rseq, cseq, bid, pol}, jobs, order, qs, Map.set(&2, String, se, eid, "refused"), eq, Map.set(&2, String, rej, eid, r)}
+        case C.EvPolicy{raw_ts, eid, sc, k, lv}:
+          O.apply_policy(app, O.clamp_now(raw_ts, la), eid, sc, k, lv)
+        case C.EvHoldStart{raw_ts, eid, op, qid, sl, rev, ctx, dly, txt}:
+          O.apply_hold_start(app, O.clamp_now(raw_ts, la), eid, op, qid, sl, rev, ctx, dly, txt)
+        case C.EvHoldShown{raw_ts, eid, hid, tty, tot, bot}:
+          O.apply_hold_shown(app, O.clamp_now(raw_ts, la), eid, hid, tty, tot, bot)
+        case C.EvHoldCancel{raw_ts, eid, hid, rsn}:
+          O.apply_hold_cancel(app, O.clamp_now(raw_ts, la), eid, hid, rsn)
+        case C.EvHoldCommit{raw_ts, eid, hid}:
+          O.apply_hold_commit(app, O.clamp_now(raw_ts, la), eid, hid)
 
 type FoldAcc is Data:
   FoldAcc{line_no: Nat, bad_lines: Nat, app: M.AppState, receipts: RS.Index}
@@ -89,10 +108,18 @@ def fold_parsed(acc: FoldAcc, parsed: Maybe<&2, C.LedgerEvent>) -> FoldAcc:
 def fold_line(acc: FoldAcc, line: String) -> FoldAcc:
   fold_parsed(acc, CP.parse_line(line))
 
+def fold_line_48(acc: FoldAcc, line: String) -> FoldAcc:
+  fold_parsed(acc, CP.parse_line_48(line))
+
 def fold_lines(lines: +List<String>, acc: FoldAcc) -> FoldAcc:
   match lines:
     case Nil{}: acc
     case Con{h, t}: fold_lines(t, fold_line(acc, h))
+
+def fold_lines_48(lines: +List<String>, acc: FoldAcc) -> FoldAcc:
+  match lines:
+    case Nil{}: acc
+    case Con{h, t}: fold_lines_48(t, fold_line_48(acc, h))
 
 def recorded(acc: FoldAcc, key: String) -> Bool:
   match acc:

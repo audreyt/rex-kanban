@@ -1,0 +1,62 @@
+-- SPDX-License-Identifier: CC0-1.0
+from specs use
+    Row, Rows, More, End, Lane, Waiting, ReviewLane, Stopped, Working, DoneLane,
+    Piles, Five, lane, goes_first, insert_at, ordered, push, partition, order_piles, lanes
+from std.List use List, Permᴰ, [], ◌++◌, ◌∷◌
+use std.List.Permᴰ as P
+from std.Bool use Bool, true, false
+from std.Path use refl
+
+abbrev pub rows : Rows → List Row
+rows End = []
+rows (More r t) = r ∷ rows t
+
+abbrev pub joined : Piles → List Row
+joined (Five a b c d e) = rows a ++ (rows b ++ (rows c ++ (rows d ++ rows e)))
+
+pub insert_perm : (xs : Rows) (r : Row) (b : Bool) →
+    Permᴰ (rows (insert_at xs r b)) (r ∷ rows xs)
+unfolding insert_at
+insert_perm End r b = P.refl (r ∷ [])
+insert_perm (More h t) r true = P.refl (r ∷ h ∷ rows t)
+insert_perm (More h t) r false =
+  P.trans (P.cons refl (insert_perm t r (goes_first r t))) (P.swap refl refl)
+
+pub sort_perm : (xs : Rows) → Permᴰ (rows (ordered xs)) (rows xs)
+unfolding ordered
+sort_perm End = P.nil
+sort_perm (More r t) = P.trans (insert_perm (ordered t) r (goes_first r (ordered t)))
+                               (P.cons refl (sort_perm t))
+
+pub pull : (r : Row) (pre left right : List Row) → Permᴰ left (r ∷ right) →
+    Permᴰ (pre ++ left) (r ∷ (pre ++ right))
+pull r pre left right h = P.trans (P.append_left pre h) (P.middle r pre right)
+
+pub push_perm : (g : Lane) (r : Row) (p : Piles) →
+    Permᴰ (joined (push g r p)) (r ∷ joined p)
+unfolding push
+push_perm Waiting r (Five a b c d e) = P.refl _
+push_perm ReviewLane r (Five a b c d e) = P.middle r (rows a) _
+push_perm Stopped r (Five a b c d e) = pull r (rows a) _ _ (P.middle r (rows b) _)
+push_perm Working r (Five a b c d e) =
+  pull r (rows a) _ _ (pull r (rows b) _ _ (P.middle r (rows c) _))
+push_perm DoneLane r (Five a b c d e) =
+  pull r (rows a) _ _ (pull r (rows b) _ _ (pull r (rows c) _ _ (P.middle r (rows d) _)))
+
+pub partition_perm : (xs : Rows) → Permᴰ (joined (partition xs)) (rows xs)
+unfolding partition
+partition_perm End = P.nil
+partition_perm (More r t) = P.trans (push_perm (lane r) r (partition t)) (P.cons refl (partition_perm t))
+
+pub append_both : {a b c d : List Row} → Permᴰ a b → Permᴰ c d → Permᴰ (a ++ c) (b ++ d)
+append_both {a} {b} {c} {d} p q = P.trans (P.append_right c p) (P.append_left b q)
+
+pub ordered_piles_perm : (p : Piles) → Permᴰ (joined (order_piles p)) (joined p)
+unfolding order_piles
+ordered_piles_perm (Five a b c d e) =
+  append_both (sort_perm a) (append_both (sort_perm b) (append_both (sort_perm c)
+    (append_both (sort_perm d) (sort_perm e))))
+
+pub lanes_perm : (xs : Rows) → Permᴰ (joined (lanes xs)) (rows xs)
+unfolding lanes
+lanes_perm xs = P.trans (ordered_piles_perm (partition xs)) (partition_perm xs)

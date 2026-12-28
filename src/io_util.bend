@@ -26,7 +26,7 @@ def load_partial(f: File, acc: F.FoldAcc, quiet: Bool) -> IO(File & (F.FoldAcc &
 def load_line_nl(has_nl: Bool, f: File, acc: F.FoldAcc, ln: String, quiet: Bool,
   cont: File -> F.FoldAcc -> IO(File & (F.FoldAcc & Bool))) -> IO(File & (F.FoldAcc & Bool)):
   match has_nl:
-    case True{}: cont(f, F.fold_line(acc, IS.strip_nl(ln)))
+    case True{}: cont(f, F.fold_line_48(acc, IS.strip_nl(ln)))
     case False{}: load_partial(f, acc, quiet)
 
 def load_line_nonempty(empty: Bool, f: File, acc: F.FoldAcc, +ln: String, quiet: Bool,
@@ -84,43 +84,18 @@ def load_ledger(+dir: String, quiet: Bool) -> IO(LoadRes):
     r : Result<&1, &1, U32 & String, File> <- File.open(dir ++ "/ledger", "r")
     load_opened(r, quiet, sz)
 
-def verify_code_ok(ok: Bool, next: Unit -> IO(Bool)) -> IO(Bool):
-  match ok:
-    case True{}: IO.pure(Bool, True{})
-    case False{}: next(Unit{})
-
-def verify_one_r(r: Result<&1, &1, U32 & String, U32 & (String & String)>, next: Unit -> IO(Bool)) -> IO(Bool):
+def verify_res_bool(r: Result<&1, &1, U32 & String, U32>) -> Bool:
   match r:
-    case Done{(code, _)}: verify_code_ok(U32.is_eq(code, 0), next)
-    case Fail{_}: next(Unit{})
+    case Done{v}: U32.is_eq(v, 1)
+    case Fail{_}: False{}
 
-def verify_principals(+keys: String, +sig: String, +payload: String, ps: +List<String>) -> IO(Bool):
-  match ps:
-    case Nil{}: IO.pure(Bool, False{})
-    case Con{pr, rest}:
-      do IO<Bool>:
-        args : List<String> = Con{"-Y", Con{"verify", Con{"-f", Con{keys, Con{"-I", Con{pr, Con{"-n", Con{"kanban", Con{"-s", Con{sig, Nil{}}}}}}}}}}}
-        r : Result<&1, &1, U32 & String, U32 & (String & String)> <- Process.run("ssh-keygen", args, payload, 4096, 5000)
-        verify_one_r(r, _ => verify_principals(keys, sig, payload, rest))
-
-def find_pr_ok(ok: Bool, keys: String, sig: String, payload: String, out: String) -> IO(Bool):
-  match ok:
-    case False{}: IO.pure(Bool, False{})
-    case True{}: verify_principals(keys, sig, payload, IS.split_nl_acc(out, SNil{}, Nil{}))
-
-def find_pr_r(r: Result<&1, &1, U32 & String, U32 & (String & String)>, keys: String, sig: String, payload: String) -> IO(Bool):
-  match r:
-    case Fail{_}: IO.pure(Bool, False{})
-    case Done{(code, (out, _))}: find_pr_ok(U32.is_eq(code, 0), keys, sig, payload, out)
-
-def verify_ssh_if(bad: Bool, +keys: String, +sig: String, payload: String) -> IO(Bool):
+def verify_ssh_sig_if(bad: Bool, dir: String, keys: String, sig_pem: String, payload: String) -> IO(Bool):
   match bad:
     case True{}: IO.pure(Bool, False{})
     case False{}:
       do IO<Bool>:
-        args : List<String> = Con{"-Y", Con{"find-principals", Con{"-f", Con{keys, Con{"-s", Con{sig, Nil{}}}}}}}
-        r : Result<&1, &1, U32 & String, U32 & (String & String)> <- Process.run("ssh-keygen", args, "", 4096, 5000)
-        find_pr_r(r, keys, sig, payload)
+        r : Result<&1, &1, U32 & String, U32> <- N.verify_ssh_sig_c(dir, keys, sig_pem, payload)
+        return verify_res_bool(r)
 
-def verify_ssh_sig(+keys: String, +sig: String, payload: String) -> IO(Bool):
-  verify_ssh_if(Bool.or(String.is_empty(keys), String.is_empty(sig)), keys, sig, payload)
+def verify_ssh_sig_pem(dir: String, +keys: String, +sig_pem: String, payload: String) -> IO(Bool):
+  verify_ssh_sig_if(Bool.or(String.is_empty(keys), String.is_empty(sig_pem)), dir, keys, sig_pem, payload)

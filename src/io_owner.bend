@@ -4,9 +4,11 @@ import ./io_sys.bend as IS
 import ./io_tui.bend as IT
 import ./native.bend as N
 import ./role.bend as R
+import ./width.bend as U
+import ../rules/kernel.bend as Rule
 
 def busy(dir: String) -> IO(Unit):
-  IO.die(Unit, 1, "kanban: already running in " ++ dir)
+  IO.die(Unit, 1, "kanban: already running in " ++ U.sanitize(dir))
 
 def home_owned(ok: Bool, lock: File, +dir: String, keys: String, argv: +List<String>, pid: String) -> IO(Unit):
   match ok:
@@ -28,7 +30,7 @@ def home_lock(r: Result<&1, &1, U32 & String, File>, +dir: String, keys: String,
         IS.rm_file(dir ++ "/lock")
         file : Result<&1, &1, U32 & String, File> <- File.open(dir ++ "/lock", "x")
         ok : Bool <- IS.append_opened(file, pid ++ "\n")
-        home_owned(ok, lock, dir, keys, argv, pid)
+        home_owned(Rule.writer(ok, False{}), lock, dir, keys, argv, pid)
 
 def run_tui(+dir: String, keys: String, argv: +List<String>, follow: Bool) -> IO(Unit):
   match follow:

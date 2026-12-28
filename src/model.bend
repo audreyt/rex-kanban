@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: CC0-1.0
 import Base
 import ../rules/kernel.bend as Rule
+import ../rules/channel/kernel.bend as Ch
+import ../rules/hold/kernel.bend as Hold
 import ../core/kernel.bend as K
 import ./words.bend as W
+import ./fnv.bend as H
 
 # Pure domain model: jobs, questions, groups, clock/auth metadata, and Rex status.
 
@@ -49,8 +52,28 @@ type JobRec is Data:
     seen_revision: Nat
   }
 
+type HoldRec is Data:
+  HoldRec{
+    hold_eid: String,
+    op: String,
+    qid: Nat,
+    seal: Nat,
+    card_rev: Nat,
+    ctx_sha: String,
+    sign_text: String,
+    state: Hold.HoldState
+  }
+
+type BoardPolicy is Data:
+  Policy{
+    board_floor: Ch.RiskLevel,
+    card_floors: +Map<&2, Ch.RiskLevel>,
+    holds: +List<HoldRec>,
+    signers: String
+  }
+
 type ClockMeta is Data:
-  CMeta{last_at: Nat, stop_line: Nat, renew_seq: Nat, clock_seq: Nat}
+  CMeta{last_at: Nat, stop_line: Nat, renew_seq: Nat, clock_seq: Nat, board_id: String, policy: BoardPolicy}
 
 type AppState is Data:
   AppState{
@@ -64,9 +87,137 @@ type AppState is Data:
     rejections: +Map<&2, String>
   }
 
+def empty_policy() -> BoardPolicy:
+  Policy{Ch.RlLocal{}, Map.new(&2, Ch.RiskLevel), Nil{}, ""}
+
 def empty_app() -> AppState:
   s0 = K.initial(0n, K.PairCost{0n, 0n}, 3n, 3600000n, 180000n)
-  AppState{s0, CMeta{0n, 0n, 0n, 0n}, Map.new(&2, JobRec), Nil{}, Nil{}, Map.new(&2, String), Map.new(&2, Nat), Map.new(&2, String)}
+  AppState{s0, CMeta{0n, 0n, 0n, 0n, "", empty_policy()}, Map.new(&2, JobRec), Nil{}, Nil{}, Map.new(&2, String), Map.new(&2, Nat), Map.new(&2, String)}
+
+def kind_risk(+kd: String) -> Ch.RiskLevel:
+  Bool.pick(Ch.RiskLevel, W.kind_is_undoable(kd), Ch.RlLocal{},
+    Bool.pick(Ch.RiskLevel, W.kind_is_protected(kd), Ch.RlProtected{}, Ch.RlUnknown{}))
+
+def parse_risk(+lv: String) -> Ch.RiskLevel:
+  Bool.pick(Ch.RiskLevel, String.eq(lv, "protected"), Ch.RlProtected{},
+    Bool.pick(Ch.RiskLevel, String.eq(lv, "unknown"), Ch.RlUnknown{}, Ch.RlLocal{}))
+
+def risk_to_core(r: Ch.RiskLevel) -> K.Risk:
+  match r:
+    case Ch.RlLocal{}: K.Local{}
+    case Ch.RlProtected{}: K.Protected{}
+    case Ch.RlUnknown{}: K.Unknown{}
+
+def policy_board_floor(p: BoardPolicy) -> Ch.RiskLevel:
+  match p:
+    case Policy{bf, _, _, _}: bf
+
+def map_get_risk_val(p: Map<&2, Ch.RiskLevel> & Ch.RiskLevel) -> Ch.RiskLevel:
+  match p:
+    case (_, v): v
+
+def get_card_floor_has(m: +Map<&2, Ch.RiskLevel>, key: String, has: Bool) -> Ch.RiskLevel:
+  match has:
+    case False{}: Ch.RlLocal{}
+    case True{}: map_get_risk_val(Map.get(Ch.RiskLevel, Ch.RlLocal{}, m, key))
+
+def get_card_floor_p(p: Map<&2, Ch.RiskLevel> & Bool, key: String) -> Ch.RiskLevel:
+  match p:
+    case (m2, has): get_card_floor_has(m2, key, has)
+
+def policy_card_floor(p: BoardPolicy, +key: String) -> Ch.RiskLevel:
+  match p:
+    case Policy{_, cf, _, _}: get_card_floor_p(Map.has(&2, Ch.RiskLevel, cf, key), key)
+
+def policy_holds(p: BoardPolicy) -> +List<HoldRec>:
+  match p:
+    case Policy{_, _, hs, _}: hs
+
+def policy_signers(p: BoardPolicy) -> String:
+  match p:
+    case Policy{_, _, _, ids}: ids
+
+def set_signers(p: BoardPolicy, ids: String) -> BoardPolicy:
+  match p:
+    case Policy{bf, cf, hs, _}: Policy{bf, cf, hs, ids}
+
+def policy_raise_board(p: BoardPolicy, lv: Ch.RiskLevel) -> BoardPolicy:
+  match p:
+    case Policy{bf, cf, hs, ids}: Policy{Ch.risk_join(bf, lv), cf, hs, ids}
+
+def policy_raise_card(p: BoardPolicy, +key: String, lv: Ch.RiskLevel) -> BoardPolicy:
+  match p:
+    case Policy{bf, +cf, hs, ids}:
+      cur = get_card_floor_p(Map.has(&2, Ch.RiskLevel, cf, key), key)
+      Policy{bf, Map.set(&2, Ch.RiskLevel, cf, key, Ch.risk_join(cur, lv)), hs, ids}
+
+def policy_set_holds(p: BoardPolicy, hs: +List<HoldRec>) -> BoardPolicy:
+  match p:
+    case Policy{bf, cf, _, ids}: Policy{bf, cf, hs, ids}
+
+def hold_find(hs: +List<HoldRec>, +hid: String) -> Maybe<&2, HoldRec>:
+  match hs:
+    case Nil{}: None{}
+    case Con{HoldRec{+id, op, q, sl, rev, ctx, txt, st}, t}:
+      Bool.pick(Maybe<&2, HoldRec>, String.eq(id, hid),
+        Some{HoldRec{id, op, q, sl, rev, ctx, txt, st}},
+        hold_find(t, hid))
+
+def hold_put(hs: +List<HoldRec>, +hid: String, +h: HoldRec) -> +List<HoldRec>:
+  match hs:
+    case Nil{}: Con{h, Nil{}}
+    case Con{HoldRec{+id, op, q, sl, rev, ctx, txt, st}, +t}:
+      Bool.pick(+List<HoldRec>, String.eq(id, hid),
+        Con{h, t},
+        Con{HoldRec{id, op, q, sl, rev, ctx, txt, st}, hold_put(t, hid, h)})
+
+def hold_is_pending(st: Hold.HoldState) -> Bool:
+  match st:
+    case Hold.HPending{_, _}: True{}
+    case _: False{}
+
+def hold_is_shown(st: Hold.HoldState) -> Bool:
+  match st:
+    case Hold.HShown{_, _}: True{}
+    case _: False{}
+
+def first_pending_hold(hs: +List<HoldRec>) -> Maybe<&2, HoldRec>:
+  match hs:
+    case Nil{}: None{}
+    case Con{HoldRec{id, op, q, sl, rev, ctx, txt, +st}, t}:
+      Bool.pick(Maybe<&2, HoldRec>, hold_is_pending(st),
+        Some{HoldRec{id, op, q, sl, rev, ctx, txt, st}},
+        first_pending_hold(t))
+
+def first_shown_hold(hs: +List<HoldRec>) -> Maybe<&2, HoldRec>:
+  match hs:
+    case Nil{}: None{}
+    case Con{HoldRec{id, op, q, sl, rev, ctx, txt, +st}, t}:
+      Bool.pick(Maybe<&2, HoldRec>, hold_is_shown(st),
+        Some{HoldRec{id, op, q, sl, rev, ctx, txt, st}},
+        first_shown_hold(t))
+
+def first_active_hold(hs: +List<HoldRec>) -> Maybe<&2, HoldRec>:
+  match hs:
+    case Nil{}: None{}
+    case Con{HoldRec{id, op, q, sl, rev, ctx, txt, +st}, t}:
+      Bool.pick(Maybe<&2, HoldRec>, Hold.is_active(st),
+        Some{HoldRec{id, op, q, sl, rev, ctx, txt, st}},
+        first_active_hold(t))
+
+def active_holds_of(hs: +List<HoldRec>) -> +List<HoldRec>:
+  match hs:
+    case Nil{}: Nil{}
+    case Con{HoldRec{id, op, q, sl, rev, ctx, txt, +st}, +t}:
+      +rest = active_holds_of(t)
+      Bool.pick(+List<HoldRec>, Hold.is_active(st),
+        Con{HoldRec{id, op, q, sl, rev, ctx, txt, st}, rest},
+        rest)
+
+def match_view_str(+given: Nat, asked: Nat, current: Nat, shown: Nat, seal: Nat, shown_rev: Nat, live_rev: Nat, +shown_ctx: String, +live_ctx: String) -> Bool:
+  Bool.and(
+    Rule.matches_view(given, asked, current, shown, seal, shown_rev, live_rev, U32.to_nat(H.fnv32(shown_ctx)), U32.to_nat(H.fnv32(live_ctx))),
+    String.eq(shown_ctx, live_ctx))
 
 def core_stopped(c: K.State) -> Bool:
   match c:
@@ -239,3 +390,13 @@ def compute_status(app: AppState) -> RexStatus:
   match app:
     case AppState{_, _, jobs, order, +qs, _, _, _}:
       compute_status_q(jobs, order, qs, first_open_q(qs))
+
+def job_needs_review_m(mj: Maybe<&2, JobRec>, qs: +List<QRec>) -> Bool:
+  match mj:
+    case None{}: False{}
+    case Some{j}: group_eq(job_group(qs, j), GrpReady{})
+
+def job_needs_review(app: AppState, key: String) -> Bool:
+  match app:
+    case AppState{_, _, jobs, _, qs, _, _, _}:
+      job_needs_review_m(get_job(jobs, key), qs)

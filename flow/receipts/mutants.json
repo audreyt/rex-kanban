@@ -1,0 +1,449 @@
+{
+  "format": "b2r-assurance-v1",
+  "status": "passed",
+  "version": "0.5.0",
+  "locks": {
+    "bend": "f9980ebf605852713f254bcccb91d940c60353cbcf688b428688f6acce98199c",
+    "antt": "2832934509e015345ae8c21aa5ea875a745a9de821c8239d8ce543def8666a55"
+  },
+  "translation": {
+    "kernel": "kernel.bend",
+    "crateName": "flow_kernel",
+    "status": "matches-fresh-translation",
+    "bendInputs": {
+      "kernel.bend": "7b665e73d5cc32dd0a219165bd43b974c4c9d98130dc1dabba1ee69e125a066f",
+      "MutantLaws.bend": "fb002802bc3d77d19cc18ac52f0675f816d9a8f36542e1881484d01d29ea90c0"
+    },
+    "sourceInputs": {
+      "kernel": {
+        "path": "kernel.bend",
+        "sha256": "7b665e73d5cc32dd0a219165bd43b974c4c9d98130dc1dabba1ee69e125a066f"
+      },
+      "laws": {
+        "path": "MutantLaws.bend",
+        "sha256": "fb002802bc3d77d19cc18ac52f0675f816d9a8f36542e1881484d01d29ea90c0"
+      }
+    },
+    "files": {
+      "BUILD.bazel": "69343a073ca825cf2e3ebdfcaf8a0c6ebde1df5c6e5663c9cbef5b5053479101",
+      "bend2rattle.manifest.json": "83a0eb6b5ffd4a548d0abdc11f6269b6f1bdd8dc2d9e838a24a9d867d0cc1891",
+      "proofs/Invariants.antt": "097546317a6359865004a1e202d76b10a30bdfd74c8adc097f33a847d2eb22ae",
+      "proofs/Lib.antt": "3402656c827034fe98aec745e12af9d0d6e60ef64b9fb92f41fc8653b6706b3b",
+      "roundtrip/Back.bend": "2f2b8530d8d120c46a8908b410b9b2c81c37b79e17d88d0438ca587ba19f5487",
+      "roundtrip/Laws.bend": "c4a924c388e8210de230d348c710b926d1edac6f73e63ae90df76830b9d5b229",
+      "roundtrip/LawsCore.bend": "d48c819fefb725671849953bd67de7ec8a7e181bf0061674c3dbdc70f28acd04",
+      "roundtrip/Original.bend": "7b665e73d5cc32dd0a219165bd43b974c4c9d98130dc1dabba1ee69e125a066f",
+      "roundtrip/bin.bend": "6aef990fc51db18e5393215e083f5c54ea3dc28eb55bdcd56f006fee08367168",
+      "roundtrip/bin_lemmas.bend": "bdf028972757d78993d4a3d84067369b7d58f505a0160d8bb808cd82d9be4841",
+      "roundtrip/u32_lemmas.bend": "83611e521dcc80b89bb3706d899a0982b6f6ee4116948a57ba1f891c197ce2ba",
+      "roundtrip/word_lemmas.bend": "5d961f9ddf20a844ebefc92d7e2f375340bd583855a89eab6b3666c64a5f5f6d",
+      "specs/Lib.antt": "34856a2a38c0fca6c00f8317388f9b43908c682be24ab71d0890b743ee353c57",
+      "src/kernel.rt": "c6f603c41b6ecc842b6eb179cc86ec1d9477cdf1f61aede424c0a6129a55efb2",
+      "src/laws.rt": "6c7350f46a04ef2336c46aec896300efdee398d9c038a78693dbeb409fc716ec",
+      "src/lib.rt": "c3a447118d21e7adfaf45b80ab9c0bbc6f75657c0155fe763e2ed2b017487c34"
+    }
+  },
+  "requireCore": true,
+  "readBack": {
+    "functions": 35,
+    "equations": 69,
+    "confirmed": 69,
+    "unread": [],
+    "outside": [],
+    "checkedBy": {
+      "Char_is_eq": "core",
+      "String_eq": "core",
+      "lane_of": "core",
+      "stamp": "core",
+      "lane": "core",
+      "goes_first": "core",
+      "insert_at": "core",
+      "ordered": "core",
+      "push": "core",
+      "partition": "core",
+      "order_piles": "core",
+      "lanes": "core",
+      "fresh": "core",
+      "active": "core",
+      "wip": "core",
+      "crossed": "core",
+      "crossings": "core",
+      "inside": "core",
+      "total_2": "core",
+      "elapsed": "core",
+      "area": "core",
+      "tick_area": "core",
+      "keep_blocker": "core",
+      "blockers": "core",
+      "actionable": "core",
+      "left_of": "core",
+      "seek": "core",
+      "status": "core",
+      "present": "core",
+      "finished": "core",
+      "resolve": "core",
+      "assess_status": "core",
+      "assess": "core",
+      "two_ties": "core",
+      "handoff": "core"
+    },
+    "laws": 10,
+    "lawsCheckedBy": {
+      "waits_even_when_done": "core",
+      "working_card_not_lost": "core",
+      "tie_order": "core",
+      "leave_not_occupied": "core",
+      "handoff_counts_both": "core",
+      "clipped_not_whole": "core",
+      "not_live_from_future": "core",
+      "actual_blocker": "core",
+      "nonzero_between_samples": "core",
+      "missing_key_blocks": "core"
+    },
+    "fallback": [],
+    "expanded": []
+  },
+  "sourceProof": {
+    "status": "unproved-allowed",
+    "laws": "MutantLaws.bend",
+    "proof": null,
+    "allowUnprovedLaws": true
+  },
+  "omittedGenerics": [],
+  "antt": {
+    "spec": {
+      "ok": true,
+      "declarations": 61,
+      "verdict": "accepted"
+    },
+    "source": {
+      "kernel": "kernel.bend",
+      "laws": "MutantLaws.bend",
+      "checkedSpec": true,
+      "checkedLaws": true,
+      "summary": "compared specs/Lib.antt and law statements against kernel.bend and MutantLaws.bend as written by bend2rattle."
+    },
+    "trust": {
+      "nativeExtensions": [
+        "nat"
+      ],
+      "nativeUsed": [
+        "Prim.Native.Nat.compare",
+        "Prim.Native.Nat.max",
+        "Prim.Native.Nat.min",
+        "Prim.Native.Nat.ℕ",
+        "Prim.Native.Nat.◌%◌",
+        "Prim.Native.Nat.◌*◌",
+        "Prim.Native.Nat.◌+◌",
+        "Prim.Native.Nat.◌-◌"
+      ],
+      "cacheUsed": false,
+      "axioms": [],
+      "holes": 0
+    },
+    "laws": [
+      {
+        "name": "waits_even_when_done",
+        "declName": "law-waits_even_when_done",
+        "status": "proved"
+      },
+      {
+        "name": "working_card_not_lost",
+        "declName": "law-working_card_not_lost",
+        "status": "proved"
+      },
+      {
+        "name": "tie_order",
+        "declName": "law-tie_order",
+        "status": "proved"
+      },
+      {
+        "name": "leave_not_occupied",
+        "declName": "law-leave_not_occupied",
+        "status": "proved"
+      },
+      {
+        "name": "handoff_counts_both",
+        "declName": "law-handoff_counts_both",
+        "status": "proved"
+      },
+      {
+        "name": "clipped_not_whole",
+        "declName": "law-clipped_not_whole",
+        "status": "proved"
+      },
+      {
+        "name": "not_live_from_future",
+        "declName": "law-not_live_from_future",
+        "status": "proved"
+      },
+      {
+        "name": "actual_blocker",
+        "declName": "law-actual_blocker",
+        "status": "proved"
+      },
+      {
+        "name": "nonzero_between_samples",
+        "declName": "law-nonzero_between_samples",
+        "status": "proved"
+      },
+      {
+        "name": "missing_key_blocks",
+        "declName": "law-missing_key_blocks",
+        "status": "proved"
+      }
+    ],
+    "theorems": []
+  },
+  "coverage": [
+    {
+      "law": "waits_even_when_done",
+      "declaration": "law-waits_even_when_done",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "working_card_not_lost",
+      "declaration": "law-working_card_not_lost",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "tie_order",
+      "declaration": "law-tie_order",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "leave_not_occupied",
+      "declaration": "law-leave_not_occupied",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "handoff_counts_both",
+      "declaration": "law-handoff_counts_both",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "clipped_not_whole",
+      "declaration": "law-clipped_not_whole",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "not_live_from_future",
+      "declaration": "law-not_live_from_future",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "actual_blocker",
+      "declaration": "law-actual_blocker",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "nonzero_between_samples",
+      "declaration": "law-nonzero_between_samples",
+      "readBack": "core",
+      "proof": "generated"
+    },
+    {
+      "law": "missing_key_blocks",
+      "declaration": "law-missing_key_blocks",
+      "readBack": "core",
+      "proof": "generated"
+    }
+  ],
+  "clients": [],
+  "clientsManifestSha256": null,
+  "mutations": {
+    "planSha256": "2dffc497195362c7d78f9b07a891ac7e7612892987c20964f32f58dd4384e400",
+    "results": [
+      {
+        "name": "hide-waiting",
+        "target": {
+          "kind": "law",
+          "law": "waits_even_when_done"
+        },
+        "kernelSha256": "df2175c1f1b406f75394087c228352fff237945861fe45c263763d4a99cc1f6a",
+        "specSha256": "6d3fed686172796b7332c0a35f952446e13dc699b7dced543f2330b555b69fb7",
+        "refuted": [
+          {
+            "name": "waits_even_when_done",
+            "declName": "law-waits_even_when_done",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.lane_of true specs.lit_done 1 1 ≡ specs.Waiting`"
+          }
+        ]
+      },
+      {
+        "name": "drop-working-card",
+        "target": {
+          "kind": "law",
+          "law": "working_card_not_lost"
+        },
+        "kernelSha256": "992310b2c59f577f5199d75d7f1f823cab725c1b63602bb6e0ba39a18d3fdbc4",
+        "specSha256": "97e0b16f425026b736f7a72307b395a0551394d7649fea04167cc6a6788f5877",
+        "refuted": [
+          {
+            "name": "working_card_not_lost",
+            "declName": "law-working_card_not_lost",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.lanes (specs.More (specs.Card 7 1 specs.Working) specs.End) ≡ specs.Five specs.End specs.End specs.End (specs.More (specs.Card 7 1 specs.Working) specs.End) specs.End`"
+          }
+        ]
+      },
+      {
+        "name": "reverse-equal-waits",
+        "target": {
+          "kind": "law",
+          "law": "tie_order"
+        },
+        "kernelSha256": "5afcad5d3abd7de24b01d1e26a03f87264fbd7fac17f2abe2dd7e71ec8d04763",
+        "specSha256": "3b1c6e884ac019e7affcc4ad0361d5976a8f11cf1d971f618a306702bb43272b",
+        "refuted": [
+          {
+            "name": "tie_order",
+            "declName": "law-tie_order",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.ordered specs.two_ties ≡ specs.two_ties`"
+          }
+        ]
+      },
+      {
+        "name": "close-stay-one-tick-late",
+        "target": {
+          "kind": "law",
+          "law": "leave_not_occupied"
+        },
+        "kernelSha256": "9ef032ee5216d29b8176d040966eaa3344feba6e9dae397ba9dac751f07a5b23",
+        "specSha256": "cc4d99f712e3798dce34fa0a6499f202995631b7cad89dd03e01f8ae354d89be",
+        "refuted": [
+          {
+            "name": "leave_not_occupied",
+            "declName": "law-leave_not_occupied",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.wip (specs.Stay 1 3 specs.NoStay) 3 ≡ 0`"
+          }
+        ]
+      },
+      {
+        "name": "net-wip-hides-handoff",
+        "target": {
+          "kind": "law",
+          "law": "handoff_counts_both"
+        },
+        "kernelSha256": "7c978925f22f5c0e840bf6beb199a6e5e44ea382563ef5f8de476e2b27343e55",
+        "specSha256": "80f010cab179427c050b11314a109aa6cae39f8c87638bd36414fa8ab8af2af5",
+        "refuted": [
+          {
+            "name": "handoff_counts_both",
+            "declName": "law-handoff_counts_both",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.ConNat (specs.crossings specs.handoff 2 3 true) (specs.ConNat (specs.crossings specs.handoff 2 3 false) specs.NilNat) ≡ specs.ConNat 1 (specs.ConNat 1 specs.NilNat)`"
+          }
+        ]
+      },
+      {
+        "name": "ignore-window-start",
+        "target": {
+          "kind": "law",
+          "law": "clipped_not_whole"
+        },
+        "kernelSha256": "04c94849d5a970d38665a41340a8f0e11bbf97e3cc99c35fa7366680df9d8392",
+        "specSha256": "852cf031e854e012f92187fed75cfab4992550a868f499010a657704130f33c2",
+        "refuted": [
+          {
+            "name": "clipped_not_whole",
+            "declName": "law-clipped_not_whole",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.inside 2 10 4 6 ≡ 2`"
+          }
+        ]
+      },
+      {
+        "name": "accept-future-snapshot",
+        "target": {
+          "kind": "law",
+          "law": "not_live_from_future"
+        },
+        "kernelSha256": "7339a67e5d64ff371548bfffb4611268e9a2c6ce152ef52780011b0d93ba97d5",
+        "specSha256": "f53cc8caacca9ed750d7525ec4f6cece9436e0b8bec70960c3cf00ff16b647fa",
+        "refuted": [
+          {
+            "name": "not_live_from_future",
+            "declName": "law-not_live_from_future",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.fresh 5 6 10 ≡ false`"
+          }
+        ]
+      },
+      {
+        "name": "hide-unfinished-edge",
+        "target": {
+          "kind": "law",
+          "law": "actual_blocker"
+        },
+        "kernelSha256": "a1bd7571b5190c818d1f2998f9111b6c378c3e5af8170bd513f73789ad407abe",
+        "specSha256": "f4b6a1f31e791b29e1075d9033307ea5f8ccc363369823e956c90104ae2f71a3",
+        "refuted": [
+          {
+            "name": "actual_blocker",
+            "declName": "law-actual_blocker",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.blockers (specs.Edge 3 true (specs.Edge 5 false specs.NoEdge)) ≡ specs.ConNat 5 specs.NilNat`"
+          },
+          {
+            "name": "missing_key_blocks",
+            "declName": "law-missing_key_blocks",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.assess (specs.Person 1 false) 1 (specs.ConNat 0 specs.NilNat) ≡ specs.Verdict false (specs.ConNat 0 specs.NilNat)`"
+          }
+        ]
+      },
+      {
+        "name": "lose-between-sample-area",
+        "target": {
+          "kind": "law",
+          "law": "nonzero_between_samples"
+        },
+        "kernelSha256": "c92dd04371c7bee5d832fd7616ce911e5f4958231b6eefbd6c81b3380f477311",
+        "specSha256": "201b8a1559b38adfce2b9c06828aa2f980d7c0d3c9ea18109d6884cdef4f2a80",
+        "refuted": [
+          {
+            "name": "nonzero_between_samples",
+            "declName": "law-nonzero_between_samples",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.area (specs.Stay 1 2 specs.NoStay) 0 3 ≡ 1`"
+          }
+        ]
+      },
+      {
+        "name": "pretend-missing-card-is-done",
+        "target": {
+          "kind": "law",
+          "law": "missing_key_blocks"
+        },
+        "kernelSha256": "7de2c7202dd489372a399c2e024d7a48dfd09d48f3d0458bc43ef342fe81637f",
+        "specSha256": "0d48e96590563fb2ad81b0847e9157a126c6a09983fdf8f62c1e4639d935f882",
+        "refuted": [
+          {
+            "name": "missing_key_blocks",
+            "declName": "law-missing_key_blocks",
+            "status": "refuted",
+            "detail": "`grind`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `specs.assess (specs.Person 1 false) 1 (specs.ConNat 0 specs.NilNat) ≡ specs.Verdict false (specs.ConNat 0 specs.NilNat)`"
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": null,
+  "wasm": {
+    "binary": "not-requested"
+  },
+  "rattle": "not-run",
+  "binaryEquivalence": "not-proved"
+}

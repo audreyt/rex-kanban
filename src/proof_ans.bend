@@ -103,34 +103,36 @@ def try_non_yes_ns(is_no: Bool, core: K.State, +qid: Nat, seal: Nat, ts: Nat) ->
       c0 : K.State = K.St{n, p, b, t, fls, sp, its, bd, ch, dp, rs, al, fl}
       try_refuse_ok_ns(O.check_open_seal(K.q_lookup(bd, qid), seal), c0, qid, ts)
 
-def try_ans_sig_ns(+core: K.State, +qid: Nat, +seal: Nat, +ts: Nat, blk: Bool,
-  h: {dec_not_start(K.judge(core, K.Owner{0n, 0n, ts, K.AnswerQ{qid, 0n, seal}})) == True{} : Bool}) ->
-  {O.ans_released(O.try_answer_sig(core, qid, seal, ts, blk)) == False{} : Bool}:
+def try_ans_sig_ns(+core: K.State, +qid: Nat, +ver: Nat, +seal: Nat, +ts: Nat, blk: Bool,
+  h: {dec_not_start(K.judge(core, K.Owner{0n, 0n, ts, K.AnswerQ{qid, ver, seal}})) == True{} : Bool}) ->
+  {O.ans_released(O.try_answer_sig(core, qid, ver, seal, ts, blk)) == False{} : Bool}:
   match blk:
     case True{}: {==}
     case False{}:
-      +cand = K.judge(core, K.Owner{0n, 0n, ts, K.AnswerQ{qid, 0n, seal}})
+      +cand = K.judge(core, K.Owner{0n, 0n, ts, K.AnswerQ{qid, ver, seal}})
       pick_commit_ns(K.gate(core, cand), core, cand, h)
 
-def try_ans_choice_ns(is_yes: Bool, +core: K.State, q: M.QRec, +qid: Nat, +seal: Nat, choice: String, +signed: Bool, +ts: Nat,
-  h: {dec_not_start(K.judge(core, K.Owner{0n, 0n, ts, K.AnswerQ{qid, 0n, seal}})) == True{} : Bool}) ->
+def try_ans_choice_ns(is_yes: Bool, +core: K.State, +q: M.QRec, +qid: Nat, +seal: Nat, choice: String, +signed: Bool, +ts: Nat,
+  h: @ver: Nat -> {dec_not_start(K.judge(core, K.Owner{0n, 0n, ts, K.AnswerQ{qid, ver, seal}})) == True{} : Bool}) ->
   {O.ans_released(O.try_answer_choice(is_yes, core, q, qid, seal, choice, signed, ts)) == False{} : Bool}:
   match is_yes:
-    case True{}: try_ans_sig_ns(core, qid, seal, ts, Bool.and(M.q_needs_sig(core, q), Bool.not(signed)), h)
+    case True{}:
+      +v = O.core_item_ver(core, O.q_item_id(q))
+      try_ans_sig_ns(core, qid, v, seal, ts, Bool.and(M.q_needs_sig(core, q), Bool.not(signed)), h(v))
     case False{}: try_non_yes_ns(String.eq(choice, "no"), core, qid, seal, ts)
 
 def try_ans_from_ns(+core: K.State, mq: Maybe<&2, M.QRec>, +qid: Nat, +seal: Nat, +choice: String, +signed: Bool, +ts: Nat,
-  h: {dec_not_start(K.judge(core, K.Owner{0n, 0n, ts, K.AnswerQ{qid, 0n, seal}})) == True{} : Bool}) ->
+  h: @ver: Nat -> {dec_not_start(K.judge(core, K.Owner{0n, 0n, ts, K.AnswerQ{qid, ver, seal}})) == True{} : Bool}) ->
   {O.ans_released(O.try_answer_m(core, mq, qid, seal, choice, signed, ts)) == False{} : Bool}:
   match mq:
     case None{}: {==}
     case Some{q}: try_ans_choice_ns(String.eq(choice, "yes"), core, q, qid, seal, choice, signed, ts, h)
 
-def ans_q_closed_ns(n: Nat, ts: Nat, items: +List<K.Item>, qid: Nat, seal: Nat, st: K.QStatus,
+def ans_q_closed_ns(n: Nat, ts: Nat, items: +List<K.Item>, qid: Nat, ver: Nat, seal: Nat, st: K.QStatus,
   closed: {K.q_is_open(st) == False{} : Bool}) ->
-  {dec_not_start(K.answer_q(n, ts, items, qid, 0n, seal, st)) == True{} : Bool}:
+  {dec_not_start(K.answer_q(n, ts, items, qid, ver, seal, st)) == True{} : Bool}:
   match st closed:
-    case K.QOpen{it, qv, pl, rp} bad: A.absurd({dec_not_start(K.answer_q(n, ts, items, qid, 0n, seal, K.QOpen{it, qv, pl, rp})) == True{} : Bool}, A.true_ne_false(bad))
+    case K.QOpen{it, qv, pl, rp} bad: A.absurd({dec_not_start(K.answer_q(n, ts, items, qid, ver, seal, K.QOpen{it, qv, pl, rp})) == True{} : Bool}, A.true_ne_false(bad))
     case K.QReplaced{_} _: {==}
     case K.QSpent{_} _: {==}
     case K.QClosed{_} _: {==}
