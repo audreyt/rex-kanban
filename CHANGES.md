@@ -1,4 +1,17 @@
-# rex-kanban 0.2.0 — candidate
+# rex-kanban — changes since 0.2.0
+
+* Any unreadable ledger line now fails closed instead of being silently
+  skipped: the board stops (`stopped=1`), increments `bad`, records the
+  first damaged `stop_line`, preserves open questions while blocking
+  approvals, and shows a `LEDGER DAMAGE` banner on the terminal screen.
+  Eight Bend laws replace the former `unreadable_leaves_state` law.
+* Unsigned `stop`, `dismiss` and `withdraw` CLI commands without
+  `--owner` are now refused immediately (`requires --owner`, exit 1, zero
+  inbox rows written) instead of returning success and being dropped by
+  the inbox gate. Nine Bend laws and an adapter mutant
+  (`adapter-cli-route-unsigned-accepts-stop`) enforce the routing.
+
+# rex-kanban 0.2.0
 
 ## Changes since the previous candidate
 

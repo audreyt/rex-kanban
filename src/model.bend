@@ -69,7 +69,8 @@ type BoardPolicy is Data:
     board_floor: Ch.RiskLevel,
     card_floors: +Map<&2, Ch.RiskLevel>,
     holds: +List<HoldRec>,
-    signers: String
+    signers: String,
+    bad_lines: Nat
   }
 
 type ClockMeta is Data:
@@ -88,7 +89,7 @@ type AppState is Data:
   }
 
 def empty_policy() -> BoardPolicy:
-  Policy{Ch.RlLocal{}, Map.new(&2, Ch.RiskLevel), Nil{}, ""}
+  Policy{Ch.RlLocal{}, Map.new(&2, Ch.RiskLevel), Nil{}, "", 0n}
 
 def empty_app() -> AppState:
   s0 = K.initial(0n, K.PairCost{0n, 0n}, 3n, 3600000n, 180000n)
@@ -110,7 +111,7 @@ def risk_to_core(r: Ch.RiskLevel) -> K.Risk:
 
 def policy_board_floor(p: BoardPolicy) -> Ch.RiskLevel:
   match p:
-    case Policy{bf, _, _, _}: bf
+    case Policy{bf, _, _, _, _}: bf
 
 def map_get_risk_val(p: Map<&2, Ch.RiskLevel> & Ch.RiskLevel) -> Ch.RiskLevel:
   match p:
@@ -127,33 +128,45 @@ def get_card_floor_p(p: Map<&2, Ch.RiskLevel> & Bool, key: String) -> Ch.RiskLev
 
 def policy_card_floor(p: BoardPolicy, +key: String) -> Ch.RiskLevel:
   match p:
-    case Policy{_, cf, _, _}: get_card_floor_p(Map.has(&2, Ch.RiskLevel, cf, key), key)
+    case Policy{_, cf, _, _, _}: get_card_floor_p(Map.has(&2, Ch.RiskLevel, cf, key), key)
 
 def policy_holds(p: BoardPolicy) -> +List<HoldRec>:
   match p:
-    case Policy{_, _, hs, _}: hs
+    case Policy{_, _, hs, _, _}: hs
 
 def policy_signers(p: BoardPolicy) -> String:
   match p:
-    case Policy{_, _, _, ids}: ids
+    case Policy{_, _, _, ids, _}: ids
+
+def policy_bad_lines(p: BoardPolicy) -> Nat:
+  match p:
+    case Policy{_, _, _, _, bad}: bad
+
+def inc_bad_lines(p: BoardPolicy) -> BoardPolicy:
+  match p:
+    case Policy{bf, cf, hs, ids, bad}: Policy{bf, cf, hs, ids, 1n+bad}
+
+def app_bad_lines(app: AppState) -> Nat:
+  match app:
+    case AppState{_, CMeta{_, _, _, _, _, pol}, _, _, _, _, _, _}: policy_bad_lines(pol)
 
 def set_signers(p: BoardPolicy, ids: String) -> BoardPolicy:
   match p:
-    case Policy{bf, cf, hs, _}: Policy{bf, cf, hs, ids}
+    case Policy{bf, cf, hs, _, bad}: Policy{bf, cf, hs, ids, bad}
 
 def policy_raise_board(p: BoardPolicy, lv: Ch.RiskLevel) -> BoardPolicy:
   match p:
-    case Policy{bf, cf, hs, ids}: Policy{Ch.risk_join(bf, lv), cf, hs, ids}
+    case Policy{bf, cf, hs, ids, bad}: Policy{Ch.risk_join(bf, lv), cf, hs, ids, bad}
 
 def policy_raise_card(p: BoardPolicy, +key: String, lv: Ch.RiskLevel) -> BoardPolicy:
   match p:
-    case Policy{bf, +cf, hs, ids}:
+    case Policy{bf, +cf, hs, ids, bad}:
       cur = get_card_floor_p(Map.has(&2, Ch.RiskLevel, cf, key), key)
-      Policy{bf, Map.set(&2, Ch.RiskLevel, cf, key, Ch.risk_join(cur, lv)), hs, ids}
+      Policy{bf, Map.set(&2, Ch.RiskLevel, cf, key, Ch.risk_join(cur, lv)), hs, ids, bad}
 
 def policy_set_holds(p: BoardPolicy, hs: +List<HoldRec>) -> BoardPolicy:
   match p:
-    case Policy{bf, cf, _, ids}: Policy{bf, cf, hs, ids}
+    case Policy{bf, cf, _, ids, bad}: Policy{bf, cf, hs, ids, bad}
 
 def hold_find(hs: +List<HoldRec>, +hid: String) -> Maybe<&2, HoldRec>:
   match hs:

@@ -9,17 +9,9 @@ import ./fold.bend as F
 import ./screen_list.bend as SL
 import ./screen.bend as SC
 
-# Proofs of Laws 2, 3, 5 (tap), and 6 (answer gate).
+# Proofs of Laws 3, 5 (tap), and 6 (answer gate).
 
-# Law 2, 3, 5
-def prove_unreadable(acc: F.FoldAcc, +line: String, bad: {CP.parse_line(line) == None{} : Maybe<&2, C.LedgerEvent>}) ->
-  {F.fold_app(F.fold_line(acc, line)) == F.fold_app(acc) : M.AppState}:
-  match acc:
-    case F.FoldAcc{ln, bd, +app, seen}:
-      %Equal.sym(Maybe<&2, C.LedgerEvent>, CP.parse_line(line), None{}, bad) :
-        {F.fold_app(F.fold_parsed(F.FoldAcc{ln, bd, app, seen}, _)) == app : M.AppState}
-      {==}
-
+# Law 3, 5
 def prove_fold_append(xs: +List<String>, ys: +List<String>, acc: F.FoldAcc) ->
   {F.fold_lines(List.append(&2, String, xs, ys), acc) == F.fold_lines(ys, F.fold_lines(xs, acc)) : F.FoldAcc}:
   match xs:

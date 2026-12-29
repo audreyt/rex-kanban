@@ -39,6 +39,10 @@ def last_at_of(app: M.AppState) -> Nat:
   match app:
     case M.AppState{_, M.CMeta{la, _, _, _, _, _}, _, _, _, _, _, _}: la
 
+def stop_line_of(app: M.AppState) -> Nat:
+  match app:
+    case M.AppState{_, M.CMeta{_, sl, _, _, _, _}, _, _, _, _, _, _}: sl
+
 def board_id_of(app: M.AppState) -> String:
   match app:
     case M.AppState{_, M.CMeta{_, _, _, _, bid, _}, _, _, _, _, _, _}: bid

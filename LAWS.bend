@@ -49,12 +49,58 @@ law wit_codec_special_chars:
       "同意", "理由", "停著", "沒有"}}
     : Maybe<&2, C.LedgerEvent>}
 
-# 2-3. Unreadable line invariance and ledger fold associativity
-law unreadable_leaves_state:
+# 2-3. Unreadable line fails closed (stops board, records damage, preserves questions) and ledger fold associativity
+law unreadable_stops_board:
   for acc: F.FoldAcc
   for line: String
   for bad: {CP.parse_line(line) == None{} : Maybe<&2, C.LedgerEvent>}
-  {F.fold_app(F.fold_line(acc, line)) == F.fold_app(acc) : M.AppState}
+  for owner0: {K.member(LV.policy_of(LV.core_of(F.fold_app(acc))), 0n) == True{} : Bool}
+  {M.core_stopped(LV.core_of(F.fold_app(F.fold_line(acc, line)))) == True{} : Bool}
+law unreadable_counts_damage:
+  for acc: F.FoldAcc
+  for line: String
+  for bad: {CP.parse_line(line) == None{} : Maybe<&2, C.LedgerEvent>}
+  {M.app_bad_lines(F.fold_app(F.fold_line(acc, line))) == 1n+M.app_bad_lines(F.fold_app(acc)) : Nat}
+law unreadable_sets_stop_line:
+  for acc: F.FoldAcc
+  for line: String
+  for bad: {CP.parse_line(line) == None{} : Maybe<&2, C.LedgerEvent>}
+  for clear: {LV.stop_line_of(F.fold_app(acc)) == 0n : Nat}
+  {LV.stop_line_of(F.fold_app(F.fold_line(acc, line))) == 1n+F.fold_line_no(acc) : Nat}
+law unreadable_preserves_stop_line:
+  for acc: F.FoldAcc
+  for line: String
+  for bad: {CP.parse_line(line) == None{} : Maybe<&2, C.LedgerEvent>}
+  for already: {Nat.is_eq(LV.stop_line_of(F.fold_app(acc)), 0n) == False{} : Bool}
+  {LV.stop_line_of(F.fold_app(F.fold_line(acc, line))) == LV.stop_line_of(F.fold_app(acc)) : Nat}
+law unreadable_preserves_questions:
+  for acc: F.FoldAcc
+  for line: String
+  for bad: {CP.parse_line(line) == None{} : Maybe<&2, C.LedgerEvent>}
+  {LV.qs_of(F.fold_app(F.fold_line(acc, line))) == LV.qs_of(F.fold_app(acc)) : +List<M.QRec>}
+law unreadable_blocks_approval:
+  for acc: F.FoldAcc
+  for line: String
+  for bad: {CP.parse_line(line) == None{} : Maybe<&2, C.LedgerEvent>}
+  for owner0: {K.member(LV.policy_of(LV.core_of(F.fold_app(acc))), 0n) == True{} : Bool}
+  for qid: Nat
+  for seal: Nat
+  for choice: String
+  for signed: Bool
+  for ts: Nat
+  {O.ans_released(O.try_answer(F.fold_app(F.fold_line(acc, line)), qid, seal, choice, signed, ts)) == False{} : Bool}
+law damaged_screen_warns:
+  for en: Bool
+  for app: M.AppState
+  for cols: Nat
+  for dmg: {Nat.is_lt(0n, M.app_bad_lines(app)) == True{} : Bool}
+  {Nat.is_lt(0n, SC.damage_banner_lines(en, app, cols)) == True{} : Bool}
+law clean_screen_no_damage_banner:
+  for en: Bool
+  for app: M.AppState
+  for cols: Nat
+  for clean: {M.app_bad_lines(app) == 0n : Nat}
+  {SC.damage_banner_lines(en, app, cols) == 0n : Nat}
 law fold_append:
   @xs: +List<String> -> @ys: +List<String> -> @acc: F.FoldAcc ->
   {F.fold_lines(List.append(&2, String, xs, ys), acc) == F.fold_lines(ys, F.fold_lines(xs, acc)) : F.FoldAcc}
@@ -368,3 +414,55 @@ law tui_cooling_blocks_approve:
   @drawn_hits: +List<SL.HitRow> -> @cols: Nat -> @rows: Nat ->
   {AC.is_approve_act(AC.handle_in_ctx(en, OS.TeYes{}, app, SL.ModeCard{jk, sc, notice},
     SC.CardCtx{sha, lns, txt, ok, bq, sqid, sseal, ch, True{}}, drawn_hits, cols, rows)) == False{} : Bool}
+
+# 15. Review fixes: CLI refuses any unsigned command that the gate always drops (F4)
+law cli_refuses_dropped_agent_event:
+  for now: Nat
+  for ev: C.LedgerEvent
+  for dropped: {IG.admit_parsed(now, Some{ev}) == None{} : Maybe<&2, C.LedgerEvent>}
+  {IG.route_unsigned(False{}, ev) == IG.CliRefuse{} : IG.CliChannel}
+law cli_refuses_dropped_owner_event:
+  for now: Nat
+  for ev: C.LedgerEvent
+  for dropped: {IG.admit_owner_parsed(now, Some{ev}) == None{} : Maybe<&2, C.LedgerEvent>}
+  {IG.route_unsigned(True{}, ev) == IG.CliRefuse{} : IG.CliChannel}
+law cli_stop_without_owner_refused:
+  for ts: Nat
+  for eid: String
+  {IG.route_unsigned(False{}, C.EvStop{ts, eid}) == IG.CliRefuse{} : IG.CliChannel}
+law cli_dismiss_without_owner_refused:
+  for ts: Nat
+  for eid: String
+  for q: Nat
+  {IG.route_unsigned(False{}, C.EvDismiss{ts, eid, q}) == IG.CliRefuse{} : IG.CliChannel}
+law cli_withdraw_without_owner_refused:
+  for ts: Nat
+  for eid: String
+  for q: Nat
+  for r: Nat
+  {IG.route_unsigned(False{}, C.EvWithdraw{ts, eid, q, r}) == IG.CliRefuse{} : IG.CliChannel}
+law cli_stop_with_owner_routes_owner:
+  for ts: Nat
+  for eid: String
+  {IG.route_unsigned(True{}, C.EvStop{ts, eid}) == IG.CliOwner{} : IG.CliChannel}
+law cli_dismiss_with_owner_routes_owner:
+  for ts: Nat
+  for eid: String
+  for q: Nat
+  {IG.route_unsigned(True{}, C.EvDismiss{ts, eid, q}) == IG.CliOwner{} : IG.CliChannel}
+law cli_withdraw_with_owner_routes_owner:
+  for ts: Nat
+  for eid: String
+  for q: Nat
+  for r: Nat
+  {IG.route_unsigned(True{}, C.EvWithdraw{ts, eid, q, r}) == IG.CliOwner{} : IG.CliChannel}
+law cli_job_without_owner_routes_agent:
+  for ts: Nat
+  for eid: String
+  for k: String
+  for nm: String
+  for st: String
+  for ask: String
+  for rep: String
+  for nxt: String
+  {IG.route_unsigned(False{}, C.EvJob{ts, eid, k, nm, st, ask, rep, nxt}) == IG.CliAgent{} : IG.CliChannel}

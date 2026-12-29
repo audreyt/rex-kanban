@@ -35,6 +35,7 @@ import ./src/proof_sign.bend as SP
 import ./src/proof_snapshot.bend as SS
 import ./src/display.bend as Display
 import ./src/proof_display.bend as ProofDisplay
+import ./src/proof_review_fixes.bend as PR
 
 def L.displayed_text_unique(a,b,w,v,head,tail,first,second):
   ProofDisplay.unique(a,b,
@@ -68,8 +69,29 @@ def L.wit_codec_special_chars():
       "標題\t含跳格", "內文\n換行", SCon{Chr{27}, "[31m紅字\t與\r換行"},
       "同意", "理由", "停著", "沒有"})
 
-def L.unreadable_leaves_state(acc, line, bad):
-  PT.prove_unreadable(acc, line, bad)
+def L.unreadable_stops_board(acc, line, bad, owner0):
+  PR.prove_unreadable_stops_board(acc, line, bad, owner0)
+
+def L.unreadable_counts_damage(acc, line, bad):
+  PR.prove_unreadable_counts_damage(acc, line, bad)
+
+def L.unreadable_sets_stop_line(acc, line, bad, clear):
+  PR.prove_unreadable_sets_stop_line(acc, line, bad, clear)
+
+def L.unreadable_preserves_stop_line(acc, line, bad, already):
+  PR.prove_unreadable_preserves_stop_line(acc, line, bad, already)
+
+def L.unreadable_preserves_questions(acc, line, bad):
+  PR.prove_unreadable_preserves_questions(acc, line, bad)
+
+def L.unreadable_blocks_approval(acc, line, bad, owner0, qid, seal, choice, signed, ts):
+  PR.prove_unreadable_blocks_approval(acc, line, bad, owner0, qid, seal, choice, signed, ts)
+
+def L.damaged_screen_warns(en, app, cols, dmg):
+  PR.prove_damaged_screen_warns(en, app, cols, dmg)
+
+def L.clean_screen_no_damage_banner(en, app, cols, clean):
+  PR.prove_clean_screen_no_damage(en, app, cols, clean)
 
 def L.fold_append(xs, ys, acc):
   PT.prove_fold_append(xs, ys, acc)
@@ -287,3 +309,21 @@ def L.inbox_never_admits_hold_commit(now, ts, eid, hid):
   DP.inbox_refuses_hold_commit(now, ts, eid, hid)
 def L.tui_cooling_blocks_approve(en, app, jk, sc, notice, sha, lns, txt, ok, bq, sqid, sseal, ch, drawn_hits, cols, rows):
   PF.prove_tui_cooling_blocks_approve(en, app, jk, sc, notice, sha, lns, txt, ok, bq, sqid, sseal, ch, drawn_hits, cols, rows)
+def L.cli_refuses_dropped_agent_event(now, ev, dropped):
+  PR.prove_cli_refuses_dropped_agent(now, ev, dropped)
+def L.cli_refuses_dropped_owner_event(now, ev, dropped):
+  PR.prove_cli_refuses_dropped_owner(now, ev, dropped)
+def L.cli_stop_without_owner_refused(ts, eid):
+  {==}
+def L.cli_dismiss_without_owner_refused(ts, eid, q):
+  {==}
+def L.cli_withdraw_without_owner_refused(ts, eid, q, r):
+  {==}
+def L.cli_stop_with_owner_routes_owner(ts, eid):
+  {==}
+def L.cli_dismiss_with_owner_routes_owner(ts, eid, q):
+  {==}
+def L.cli_withdraw_with_owner_routes_owner(ts, eid, q, r):
+  {==}
+def L.cli_job_without_owner_routes_agent(ts, eid, k, nm, st, ask, rep, nxt):
+  {==}

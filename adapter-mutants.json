@@ -584,6 +584,15 @@
       "find": "      if (pair.startsWith(`${cookieName}=`)) {\n        const val = pair.slice(cookieName.length + 1);\n        if (val) found.push(val);\n      }",
       "replace": "      if (pair.startsWith(`${cookieName}=`)) {\n        const val = pair.slice(cookieName.length + 1);\n        if (val) return [val];\n      }",
       "probe": "js:account_gate"
+    },
+    {
+      "name": "adapter-cli-route-unsigned-accepts-stop",
+      "kernel": "rules/channel",
+      "laws": ["admits_exact", "owner_admits_all"],
+      "file": "src/inbox_gate.bend",
+      "find": "Bool.pick(CliChannel, Ch.admits(Ch.ChAgent{}, channel_kind(ev)), CliAgent{}, CliRefuse{})",
+      "replace": "CliAgent{}",
+      "probe": "bend"
     }
   ]
 }

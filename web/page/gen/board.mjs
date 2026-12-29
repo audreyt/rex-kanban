@@ -65,13 +65,21 @@ function f32_read(s) {
 }
 
 const f32_round = function f32_round(s) {
-  const d = Number(s), a = Math.abs(d), f = Math.fround(a), g = 2 * a - Math.min(f, 340282366920938500000000000000000000000);
-  if (g === f || Math.fround(g) !== g || g === 1 / 0)
+  const d = Number(s);
+  const a = Math.abs(d);
+  const f = Math.fround(a);
+  const g = 2 * a - Math.min(f, 2 ** 128);
+  if (g === f || Math.fround(g) !== g || g === Infinity) {
     return Math.sign(d) * f;
+  }
   let k = 0;
-  while (a * 2 ** k % 1 !== 0)
+  while (a * 2 ** k % 1 !== 0) {
     k += 1;
-  const [, i, r, e] = /(\d*)\.?(\d*)(?:e([+-]?\d+))?$/i.exec(s), n = Number(e ?? 0) - r.length, x = BigInt(i + r) * 2n ** BigInt(k) * 10n ** BigInt(Math.max(n, 0)), y = BigInt(a * 2 ** k) * 10n ** BigInt(Math.max(-n, 0));
+  }
+  const [, i, r, e] = /(\d*)\.?(\d*)(?:e([+-]?\d+))?$/i.exec(s);
+  const n = Number(e ?? 0) - r.length;
+  const x = BigInt(i + r) * 2n ** BigInt(k) * 10n ** BigInt(Math.max(n, 0));
+  const y = BigInt(a * 2 ** k) * 10n ** BigInt(Math.max(-n, 0));
   return Math.sign(d) * (x === y || x > y !== g > f ? f : g);
 };
 
@@ -713,10 +721,10 @@ function $______src_board_split_lines_go(_s_0, _cur_0, _acc_0) {
 
 function $______src_board_split_lines_go_c0(_t_1) {
   return (_x_0) => {
-    return run_clo($______src_board_split_lines_go_c1(_t_1,_x_0));
+    return run_clo($______src_board_split_lines_go_c1(_x_0,_t_1));
   }
 }
-function $______src_board_split_lines_go_c1(_t_1,_x_0) {
+function $______src_board_split_lines_go_c1(_x_0,_t_1) {
   return (_x_1) => {
     return $______src_board_split_lines_go(_t_1, _x_0, _x_1);
   }
@@ -1601,20 +1609,20 @@ function $______src_codec_parse_parse_head48(_sp_0) {
 
 function $______src_codec_parse_parse_head48_c0(_tag_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_head48_c1(_x_0,_tag_0));
+    return run_clo($______src_codec_parse_parse_head48_c1(_tag_0,_x_0));
   }
 }
-function $______src_codec_parse_parse_head48_c1(_x_0,_tag_0) {
+function $______src_codec_parse_parse_head48_c1(_tag_0,_x_0) {
   return (_x_1) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_1), run_clo($______src_codec_parse_parse_head48_c2(_x_0,_tag_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_1), run_clo($______src_codec_parse_parse_head48_c2(_tag_0,_x_0)));
   }
 }
-function $______src_codec_parse_parse_head48_c2(_x_0,_tag_0) {
+function $______src_codec_parse_parse_head48_c2(_tag_0,_x_0) {
   return (_x_2) => {
-    return run_clo($______src_codec_parse_parse_head48_c3(_x_0,_tag_0,_x_2));
+    return run_clo($______src_codec_parse_parse_head48_c3(_tag_0,_x_2,_x_0));
   }
 }
-function $______src_codec_parse_parse_head48_c3(_x_0,_tag_0,_x_2) {
+function $______src_codec_parse_parse_head48_c3(_tag_0,_x_2,_x_0) {
   return (_x_3) => {
     return $______src_codec_parse_parse_body48(_tag_0, _x_0, _x_2, _x_3);
   }
@@ -2131,7 +2139,7 @@ function $______core_kernel_initial(_sunset_0, _cap_0, _limit_0, _span_0, _ttl_0
 }
 
 function $______src_model_empty_policy() {
-  return {$: "Policy", "board_floor": {$: "RlLocal"}, "card_floors": $$Map_new(), "holds": {$: "Nil"}, "signers": ""};
+  return {$: "Policy", "board_floor": {$: "RlLocal"}, "card_floors": $$Map_new(), "holds": {$: "Nil"}, "signers": "", "bad_lines": 0};
 }
 
 function $Map_new() {
@@ -2144,7 +2152,7 @@ function $______src_fold_fold_parsed(_acc_0, _parsed_0) {
   const _app_0 = _acc_0["app"];
   const _seen_0 = _acc_0["receipts"];
   if (_parsed_0.$ === "None") {
-    return {$: "FoldAcc", "line_no": nat_chk(_ln_0 + 1), "bad_lines": nat_chk(_bad_0 + 1), "app": _app_0, "receipts": _seen_0};
+    return {$: "FoldAcc", "line_no": nat_chk(_ln_0 + 1), "bad_lines": nat_chk(_bad_0 + 1), "app": $$______src_fold_record_damage(_app_0, nat_chk(_ln_0 + 1)), "receipts": _seen_0};
   } else {
     const _ev_0 = _parsed_0["value"];
     const _eid_0 = $$______src_codec_ev_eid(_ev_0);
@@ -2198,10 +2206,10 @@ function $______src_escape_show_nat_go(_fuel_0, _n_0, _acc_0) {
 
 function $______src_escape_show_nat_go_c0(_f_0) {
   return (_x_0) => {
-    return run_clo($______src_escape_show_nat_go_c1(_f_0,_x_0));
+    return run_clo($______src_escape_show_nat_go_c1(_x_0,_f_0));
   }
 }
-function $______src_escape_show_nat_go_c1(_f_0,_x_0) {
+function $______src_escape_show_nat_go_c1(_x_0,_f_0) {
   return (_x_1) => {
     return $______src_escape_show_nat_go(_f_0, _x_0, _x_1);
   }
@@ -2440,11 +2448,11 @@ function $______src_scan_collect(_s_0, _k_0) {
     const _t_0 = _s_0.slice(0, char_len(_s_0));
     const _x_0 = char_code(_t_0);
     const _t_1 = _s_0.slice(char_len(_s_0));
-    return $______src_scan_split((_x_0 === 9), _k_0, _t_1, run_clo($______src_scan_collect_c0(_k_0,_t_0,_t_1)));
+    return $______src_scan_split((_x_0 === 9), _k_0, _t_1, run_clo($______src_scan_collect_c0(_t_1,_t_0,_k_0)));
   }
 }
 
-function $______src_scan_collect_c0(_k_0,_t_0,_t_1) {
+function $______src_scan_collect_c0(_t_1,_t_0,_k_0) {
   return (_x_1) => {
     return $______src_scan_collect(_t_1, (_t_0 + _k_0));
   }
@@ -2762,6 +2770,26 @@ function $______core_kernel_initial_screen() {
   return {$: "ScreenPol", "owner_sw": {$: "Sw", "pictures": false, "pointer": false, "commands": false, "notifications": false}, "actor_caps": {$: "Caps", "pictures_end": 0, "pointer_end": 0, "commands_end": 0, "notifications_end": 0}, "presence": {$: "OwnerPresenceUnknown"}, "preapproved": {$: "Nil"}, "latches": {$: "Paused", "actor": true, "screen": true}, "vault": {$: "Nil"}};
 }
 
+function $______src_fold_record_damage(_app_0, _line_no_0) {
+  const _c_0 = _app_0["core"];
+  const _t_0 = _app_0["clock"];
+  const _la_0 = _t_0["last_at"];
+  const _sl_cur_0 = _t_0["stop_line"];
+  const _rseq_0 = _t_0["renew_seq"];
+  const _cseq_0 = _t_0["clock_seq"];
+  const _bid_0 = _t_0["board_id"];
+  const _pol_0 = _t_0["policy"];
+  const _jobs_0 = _app_0["jobs"];
+  const _order_0 = _app_0["job_order"];
+  const _qs_0 = _app_0["questions"];
+  const _se_0 = _app_0["seen_eids"];
+  const _eq_0 = _app_0["eid_qid"];
+  const _rej_0 = _app_0["rejections"];
+  const _c2_0 = $$______src_fold_ops_core_step_state($$______core_kernel_step(_c_0, {$: "Brake", "device": 0, "cut": {$: "Stop"}}));
+  const _sl2_0 = $$Bool_pick($$Nat_is_eq(_sl_cur_0, 0), _line_no_0, _sl_cur_0);
+  return {$: "AppState", "core": _c2_0, "clock": {$: "CMeta", "last_at": _la_0, "stop_line": _sl2_0, "renew_seq": _rseq_0, "clock_seq": _cseq_0, "board_id": _bid_0, "policy": $$______src_model_inc_bad_lines(_pol_0)}, "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": _se_0, "eid_qid": _eq_0, "rejections": _rej_0};
+}
+
 function $______src_fold_apply_once(_d_0, _app_0, _line_0, _ev_0) {
   if (_d_0.$ === "Skip") {
     return _app_0;
@@ -2865,431 +2893,431 @@ function $______src_codec_pull_str_sp(_sp_0) {
 }
 
 function $______src_codec_parse_parse_setup48(_ts_0, _eid_0, _s_0) {
-  return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_s_0), run_clo($______src_codec_parse_parse_setup48_c0(_eid_0,_ts_0)));
+  return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_s_0), run_clo($______src_codec_parse_parse_setup48_c0(_ts_0,_eid_0)));
 }
 
-function $______src_codec_parse_parse_setup48_c0(_eid_0,_ts_0) {
+function $______src_codec_parse_parse_setup48_c0(_ts_0,_eid_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_setup48_c1(_eid_0,_ts_0,_x_0));
+    return run_clo($______src_codec_parse_parse_setup48_c1(_ts_0,_eid_0,_x_0));
   }
 }
-function $______src_codec_parse_parse_setup48_c1(_eid_0,_ts_0,_x_0) {
+function $______src_codec_parse_parse_setup48_c1(_ts_0,_eid_0,_x_0) {
   return (_x_1) => {
     return $______src_codec_fin_ev(_x_1, {$: "EvSetup", "ts": _ts_0, "eid": _eid_0, "sunset": _x_0});
   }
 }
 function $______src_codec_parse_parse_board_id(_ts_0, _eid_0, _s_0) {
-  return $______src_codec_parse_bind_str($$______src_codec_pull_str(_s_0), run_clo($______src_codec_parse_parse_board_id_c0(_ts_0,_eid_0)));
+  return $______src_codec_parse_bind_str($$______src_codec_pull_str(_s_0), run_clo($______src_codec_parse_parse_board_id_c0(_eid_0,_ts_0)));
 }
 
-function $______src_codec_parse_parse_board_id_c0(_ts_0,_eid_0) {
+function $______src_codec_parse_parse_board_id_c0(_eid_0,_ts_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_board_id_c1(_ts_0,_x_0,_eid_0));
+    return run_clo($______src_codec_parse_parse_board_id_c1(_eid_0,_x_0,_ts_0));
   }
 }
-function $______src_codec_parse_parse_board_id_c1(_ts_0,_x_0,_eid_0) {
+function $______src_codec_parse_parse_board_id_c1(_eid_0,_x_0,_ts_0) {
   return (_x_1) => {
     return $______src_codec_fin_ev(_x_1, {$: "EvBoardId", "ts": _ts_0, "eid": _eid_0, "board_id": _x_0});
   }
 }
 function $______src_codec_parse_parse_owner_note(_ts_0, _eid_0, _s_0) {
-  return $______src_codec_parse_bind_str($$______src_codec_pull_str(_s_0), run_clo($______src_codec_parse_parse_owner_note_c0(_eid_0,_ts_0)));
+  return $______src_codec_parse_bind_str($$______src_codec_pull_str(_s_0), run_clo($______src_codec_parse_parse_owner_note_c0(_ts_0,_eid_0)));
 }
 
-function $______src_codec_parse_parse_owner_note_c0(_eid_0,_ts_0) {
+function $______src_codec_parse_parse_owner_note_c0(_ts_0,_eid_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_owner_note_c1(_eid_0,_x_0,_ts_0));
+    return run_clo($______src_codec_parse_parse_owner_note_c1(_ts_0,_eid_0,_x_0));
   }
 }
-function $______src_codec_parse_parse_owner_note_c1(_eid_0,_x_0,_ts_0) {
+function $______src_codec_parse_parse_owner_note_c1(_ts_0,_eid_0,_x_0) {
   return (_x_1) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_1), run_clo($______src_codec_parse_parse_owner_note_c2(_eid_0,_x_0,_ts_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_1), run_clo($______src_codec_parse_parse_owner_note_c2(_ts_0,_eid_0,_x_0)));
   }
 }
-function $______src_codec_parse_parse_owner_note_c2(_eid_0,_x_0,_ts_0) {
+function $______src_codec_parse_parse_owner_note_c2(_ts_0,_eid_0,_x_0) {
   return (_x_2) => {
-    return run_clo($______src_codec_parse_parse_owner_note_c3(_eid_0,_x_2,_x_0,_ts_0));
+    return run_clo($______src_codec_parse_parse_owner_note_c3(_ts_0,_eid_0,_x_2,_x_0));
   }
 }
-function $______src_codec_parse_parse_owner_note_c3(_eid_0,_x_2,_x_0,_ts_0) {
+function $______src_codec_parse_parse_owner_note_c3(_ts_0,_eid_0,_x_2,_x_0) {
   return (_x_3) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_3), run_clo($______src_codec_parse_parse_owner_note_c4(_eid_0,_x_2,_x_0,_ts_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_3), run_clo($______src_codec_parse_parse_owner_note_c4(_ts_0,_eid_0,_x_2,_x_0)));
   }
 }
-function $______src_codec_parse_parse_owner_note_c4(_eid_0,_x_2,_x_0,_ts_0) {
+function $______src_codec_parse_parse_owner_note_c4(_ts_0,_eid_0,_x_2,_x_0) {
   return (_x_4) => {
-    return run_clo($______src_codec_parse_parse_owner_note_c5(_eid_0,_x_2,_x_4,_x_0,_ts_0));
+    return run_clo($______src_codec_parse_parse_owner_note_c5(_ts_0,_eid_0,_x_2,_x_0,_x_4));
   }
 }
-function $______src_codec_parse_parse_owner_note_c5(_eid_0,_x_2,_x_4,_x_0,_ts_0) {
+function $______src_codec_parse_parse_owner_note_c5(_ts_0,_eid_0,_x_2,_x_0,_x_4) {
   return (_x_5) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_5), run_clo($______src_codec_parse_parse_owner_note_c6(_eid_0,_x_2,_x_4,_x_0,_ts_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_5), run_clo($______src_codec_parse_parse_owner_note_c6(_ts_0,_eid_0,_x_2,_x_0,_x_4)));
   }
 }
-function $______src_codec_parse_parse_owner_note_c6(_eid_0,_x_2,_x_4,_x_0,_ts_0) {
+function $______src_codec_parse_parse_owner_note_c6(_ts_0,_eid_0,_x_2,_x_0,_x_4) {
   return (_x_6) => {
-    return run_clo($______src_codec_parse_parse_owner_note_c7(_eid_0,_x_2,_x_6,_x_4,_x_0,_ts_0));
+    return run_clo($______src_codec_parse_parse_owner_note_c7(_ts_0,_x_6,_eid_0,_x_2,_x_0,_x_4));
   }
 }
-function $______src_codec_parse_parse_owner_note_c7(_eid_0,_x_2,_x_6,_x_4,_x_0,_ts_0) {
+function $______src_codec_parse_parse_owner_note_c7(_ts_0,_x_6,_eid_0,_x_2,_x_0,_x_4) {
   return (_x_7) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_7), run_clo($______src_codec_parse_parse_owner_note_c8(_eid_0,_x_2,_x_6,_x_4,_x_0,_ts_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_7), run_clo($______src_codec_parse_parse_owner_note_c8(_ts_0,_x_6,_eid_0,_x_2,_x_0,_x_4)));
   }
 }
-function $______src_codec_parse_parse_owner_note_c8(_eid_0,_x_2,_x_6,_x_4,_x_0,_ts_0) {
+function $______src_codec_parse_parse_owner_note_c8(_ts_0,_x_6,_eid_0,_x_2,_x_0,_x_4) {
   return (_x_8) => {
-    return run_clo($______src_codec_parse_parse_owner_note_c9(_eid_0,_x_2,_x_6,_x_4,_x_0,_ts_0,_x_8));
+    return run_clo($______src_codec_parse_parse_owner_note_c9(_ts_0,_x_6,_eid_0,_x_2,_x_0,_x_8,_x_4));
   }
 }
-function $______src_codec_parse_parse_owner_note_c9(_eid_0,_x_2,_x_6,_x_4,_x_0,_ts_0,_x_8) {
+function $______src_codec_parse_parse_owner_note_c9(_ts_0,_x_6,_eid_0,_x_2,_x_0,_x_8,_x_4) {
   return (_x_9) => {
     return $______src_codec_fin_ev(_x_9, {$: "EvOwnerNote", "ts": _ts_0, "eid": _eid_0, "key": _x_0, "title": _x_2, "parent": _x_4, "source": _x_6, "body": _x_8});
   }
 }
 function $______src_codec_parse_parse_job(_ts_0, _eid_0, _s_0) {
-  return $______src_codec_parse_bind_str($$______src_codec_pull_str(_s_0), run_clo($______src_codec_parse_parse_job_c0(_ts_0,_eid_0)));
+  return $______src_codec_parse_bind_str($$______src_codec_pull_str(_s_0), run_clo($______src_codec_parse_parse_job_c0(_eid_0,_ts_0)));
 }
 
-function $______src_codec_parse_parse_job_c0(_ts_0,_eid_0) {
+function $______src_codec_parse_parse_job_c0(_eid_0,_ts_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_job_c1(_ts_0,_x_0,_eid_0));
+    return run_clo($______src_codec_parse_parse_job_c1(_eid_0,_x_0,_ts_0));
   }
 }
-function $______src_codec_parse_parse_job_c1(_ts_0,_x_0,_eid_0) {
+function $______src_codec_parse_parse_job_c1(_eid_0,_x_0,_ts_0) {
   return (_x_1) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_1), run_clo($______src_codec_parse_parse_job_c2(_ts_0,_x_0,_eid_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_1), run_clo($______src_codec_parse_parse_job_c2(_eid_0,_x_0,_ts_0)));
   }
 }
-function $______src_codec_parse_parse_job_c2(_ts_0,_x_0,_eid_0) {
+function $______src_codec_parse_parse_job_c2(_eid_0,_x_0,_ts_0) {
   return (_x_2) => {
-    return run_clo($______src_codec_parse_parse_job_c3(_ts_0,_x_0,_x_2,_eid_0));
+    return run_clo($______src_codec_parse_parse_job_c3(_eid_0,_x_0,_ts_0,_x_2));
   }
 }
-function $______src_codec_parse_parse_job_c3(_ts_0,_x_0,_x_2,_eid_0) {
+function $______src_codec_parse_parse_job_c3(_eid_0,_x_0,_ts_0,_x_2) {
   return (_x_3) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_3), run_clo($______src_codec_parse_parse_job_c4(_ts_0,_x_0,_x_2,_eid_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_3), run_clo($______src_codec_parse_parse_job_c4(_eid_0,_x_0,_ts_0,_x_2)));
   }
 }
-function $______src_codec_parse_parse_job_c4(_ts_0,_x_0,_x_2,_eid_0) {
+function $______src_codec_parse_parse_job_c4(_eid_0,_x_0,_ts_0,_x_2) {
   return (_x_4) => {
-    return run_clo($______src_codec_parse_parse_job_c5(_ts_0,_x_0,_x_4,_x_2,_eid_0));
+    return run_clo($______src_codec_parse_parse_job_c5(_eid_0,_x_4,_x_0,_ts_0,_x_2));
   }
 }
-function $______src_codec_parse_parse_job_c5(_ts_0,_x_0,_x_4,_x_2,_eid_0) {
+function $______src_codec_parse_parse_job_c5(_eid_0,_x_4,_x_0,_ts_0,_x_2) {
   return (_x_5) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_5), run_clo($______src_codec_parse_parse_job_c6(_ts_0,_x_0,_x_4,_x_2,_eid_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_5), run_clo($______src_codec_parse_parse_job_c6(_eid_0,_x_4,_x_0,_ts_0,_x_2)));
   }
 }
-function $______src_codec_parse_parse_job_c6(_ts_0,_x_0,_x_4,_x_2,_eid_0) {
+function $______src_codec_parse_parse_job_c6(_eid_0,_x_4,_x_0,_ts_0,_x_2) {
   return (_x_6) => {
-    return run_clo($______src_codec_parse_parse_job_c7(_ts_0,_x_0,_x_4,_x_2,_eid_0,_x_6));
+    return run_clo($______src_codec_parse_parse_job_c7(_eid_0,_x_4,_x_0,_x_6,_ts_0,_x_2));
   }
 }
-function $______src_codec_parse_parse_job_c7(_ts_0,_x_0,_x_4,_x_2,_eid_0,_x_6) {
+function $______src_codec_parse_parse_job_c7(_eid_0,_x_4,_x_0,_x_6,_ts_0,_x_2) {
   return (_x_7) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_7), run_clo($______src_codec_parse_parse_job_c8(_ts_0,_x_0,_x_4,_x_2,_eid_0,_x_6)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_7), run_clo($______src_codec_parse_parse_job_c8(_eid_0,_x_4,_x_0,_x_6,_ts_0,_x_2)));
   }
 }
-function $______src_codec_parse_parse_job_c8(_ts_0,_x_0,_x_4,_x_2,_eid_0,_x_6) {
+function $______src_codec_parse_parse_job_c8(_eid_0,_x_4,_x_0,_x_6,_ts_0,_x_2) {
   return (_x_8) => {
-    return run_clo($______src_codec_parse_parse_job_c9(_ts_0,_x_0,_x_8,_x_4,_x_2,_eid_0,_x_6));
+    return run_clo($______src_codec_parse_parse_job_c9(_eid_0,_x_4,_x_8,_x_0,_x_6,_ts_0,_x_2));
   }
 }
-function $______src_codec_parse_parse_job_c9(_ts_0,_x_0,_x_8,_x_4,_x_2,_eid_0,_x_6) {
+function $______src_codec_parse_parse_job_c9(_eid_0,_x_4,_x_8,_x_0,_x_6,_ts_0,_x_2) {
   return (_x_9) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_9), run_clo($______src_codec_parse_parse_job_c10(_ts_0,_x_0,_x_8,_x_4,_x_2,_eid_0,_x_6)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_9), run_clo($______src_codec_parse_parse_job_c10(_eid_0,_x_4,_x_8,_x_0,_x_6,_ts_0,_x_2)));
   }
 }
-function $______src_codec_parse_parse_job_c10(_ts_0,_x_0,_x_8,_x_4,_x_2,_eid_0,_x_6) {
+function $______src_codec_parse_parse_job_c10(_eid_0,_x_4,_x_8,_x_0,_x_6,_ts_0,_x_2) {
   return (_x_10) => {
-    return run_clo($______src_codec_parse_parse_job_c11(_ts_0,_x_0,_x_8,_x_4,_x_2,_eid_0,_x_10,_x_6));
+    return run_clo($______src_codec_parse_parse_job_c11(_eid_0,_x_4,_x_8,_x_0,_x_6,_ts_0,_x_10,_x_2));
   }
 }
-function $______src_codec_parse_parse_job_c11(_ts_0,_x_0,_x_8,_x_4,_x_2,_eid_0,_x_10,_x_6) {
+function $______src_codec_parse_parse_job_c11(_eid_0,_x_4,_x_8,_x_0,_x_6,_ts_0,_x_10,_x_2) {
   return (_x_11) => {
     return $______src_codec_fin_ev(_x_11, {$: "EvJob", "ts": _ts_0, "eid": _eid_0, "key": _x_0, "name": _x_2, "state": _x_4, "asked": _x_6, "report": _x_8, "next_step": _x_10});
   }
 }
 function $______src_codec_parse_parse_ask(_ts_0, _eid_0, _s_0) {
-  return $______src_codec_parse_bind_str($$______src_codec_pull_str(_s_0), run_clo($______src_codec_parse_parse_ask_c0(_eid_0,_ts_0)));
+  return $______src_codec_parse_bind_str($$______src_codec_pull_str(_s_0), run_clo($______src_codec_parse_parse_ask_c0(_ts_0,_eid_0)));
 }
 
-function $______src_codec_parse_parse_ask_c0(_eid_0,_ts_0) {
+function $______src_codec_parse_parse_ask_c0(_ts_0,_eid_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_ask_c1(_eid_0,_ts_0,_x_0));
+    return run_clo($______src_codec_parse_parse_ask_c1(_ts_0,_x_0,_eid_0));
   }
 }
-function $______src_codec_parse_parse_ask_c1(_eid_0,_ts_0,_x_0) {
+function $______src_codec_parse_parse_ask_c1(_ts_0,_x_0,_eid_0) {
   return (_x_1) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_1), run_clo($______src_codec_parse_parse_ask_c2(_eid_0,_ts_0,_x_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_1), run_clo($______src_codec_parse_parse_ask_c2(_ts_0,_x_0,_eid_0)));
   }
 }
-function $______src_codec_parse_parse_ask_c2(_eid_0,_ts_0,_x_0) {
+function $______src_codec_parse_parse_ask_c2(_ts_0,_x_0,_eid_0) {
   return (_x_2) => {
-    return run_clo($______src_codec_parse_parse_ask_c3(_eid_0,_ts_0,_x_0,_x_2));
+    return run_clo($______src_codec_parse_parse_ask_c3(_ts_0,_x_0,_x_2,_eid_0));
   }
 }
-function $______src_codec_parse_parse_ask_c3(_eid_0,_ts_0,_x_0,_x_2) {
+function $______src_codec_parse_parse_ask_c3(_ts_0,_x_0,_x_2,_eid_0) {
   return (_x_3) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_3), run_clo($______src_codec_parse_parse_ask_c4(_eid_0,_ts_0,_x_0,_x_2)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_3), run_clo($______src_codec_parse_parse_ask_c4(_ts_0,_x_0,_x_2,_eid_0)));
   }
 }
-function $______src_codec_parse_parse_ask_c4(_eid_0,_ts_0,_x_0,_x_2) {
+function $______src_codec_parse_parse_ask_c4(_ts_0,_x_0,_x_2,_eid_0) {
   return (_x_4) => {
-    return run_clo($______src_codec_parse_parse_ask_c5(_eid_0,_x_4,_ts_0,_x_0,_x_2));
+    return run_clo($______src_codec_parse_parse_ask_c5(_ts_0,_x_0,_x_4,_x_2,_eid_0));
   }
 }
-function $______src_codec_parse_parse_ask_c5(_eid_0,_x_4,_ts_0,_x_0,_x_2) {
+function $______src_codec_parse_parse_ask_c5(_ts_0,_x_0,_x_4,_x_2,_eid_0) {
   return (_x_5) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_5), run_clo($______src_codec_parse_parse_ask_c6(_eid_0,_x_4,_ts_0,_x_0,_x_2)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_5), run_clo($______src_codec_parse_parse_ask_c6(_ts_0,_x_0,_x_4,_x_2,_eid_0)));
   }
 }
-function $______src_codec_parse_parse_ask_c6(_eid_0,_x_4,_ts_0,_x_0,_x_2) {
+function $______src_codec_parse_parse_ask_c6(_ts_0,_x_0,_x_4,_x_2,_eid_0) {
   return (_x_6) => {
-    return run_clo($______src_codec_parse_parse_ask_c7(_eid_0,_x_4,_ts_0,_x_0,_x_6,_x_2));
+    return run_clo($______src_codec_parse_parse_ask_c7(_ts_0,_x_0,_x_4,_x_2,_eid_0,_x_6));
   }
 }
-function $______src_codec_parse_parse_ask_c7(_eid_0,_x_4,_ts_0,_x_0,_x_6,_x_2) {
+function $______src_codec_parse_parse_ask_c7(_ts_0,_x_0,_x_4,_x_2,_eid_0,_x_6) {
   return (_x_7) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_7), run_clo($______src_codec_parse_parse_ask_c8(_eid_0,_x_4,_ts_0,_x_0,_x_6,_x_2)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_7), run_clo($______src_codec_parse_parse_ask_c8(_ts_0,_x_0,_x_4,_x_2,_eid_0,_x_6)));
   }
 }
-function $______src_codec_parse_parse_ask_c8(_eid_0,_x_4,_ts_0,_x_0,_x_6,_x_2) {
+function $______src_codec_parse_parse_ask_c8(_ts_0,_x_0,_x_4,_x_2,_eid_0,_x_6) {
   return (_x_8) => {
-    return run_clo($______src_codec_parse_parse_ask_c9(_eid_0,_x_4,_x_8,_ts_0,_x_0,_x_6,_x_2));
+    return run_clo($______src_codec_parse_parse_ask_c9(_ts_0,_x_8,_x_0,_x_4,_x_2,_eid_0,_x_6));
   }
 }
-function $______src_codec_parse_parse_ask_c9(_eid_0,_x_4,_x_8,_ts_0,_x_0,_x_6,_x_2) {
+function $______src_codec_parse_parse_ask_c9(_ts_0,_x_8,_x_0,_x_4,_x_2,_eid_0,_x_6) {
   return (_x_9) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_9), run_clo($______src_codec_parse_parse_ask_c10(_eid_0,_x_4,_x_8,_ts_0,_x_0,_x_6,_x_2)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_9), run_clo($______src_codec_parse_parse_ask_c10(_ts_0,_x_8,_x_0,_x_4,_x_2,_eid_0,_x_6)));
   }
 }
-function $______src_codec_parse_parse_ask_c10(_eid_0,_x_4,_x_8,_ts_0,_x_0,_x_6,_x_2) {
+function $______src_codec_parse_parse_ask_c10(_ts_0,_x_8,_x_0,_x_4,_x_2,_eid_0,_x_6) {
   return (_x_10) => {
-    return run_clo($______src_codec_parse_parse_ask_c11(_eid_0,_x_4,_x_8,_ts_0,_x_0,_x_6,_x_10,_x_2));
+    return run_clo($______src_codec_parse_parse_ask_c11(_ts_0,_x_8,_x_0,_x_4,_x_10,_x_2,_eid_0,_x_6));
   }
 }
-function $______src_codec_parse_parse_ask_c11(_eid_0,_x_4,_x_8,_ts_0,_x_0,_x_6,_x_10,_x_2) {
+function $______src_codec_parse_parse_ask_c11(_ts_0,_x_8,_x_0,_x_4,_x_10,_x_2,_eid_0,_x_6) {
   return (_x_11) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_11), run_clo($______src_codec_parse_parse_ask_c12(_eid_0,_x_4,_x_8,_ts_0,_x_0,_x_6,_x_10,_x_2)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_11), run_clo($______src_codec_parse_parse_ask_c12(_ts_0,_x_8,_x_0,_x_4,_x_10,_x_2,_eid_0,_x_6)));
   }
 }
-function $______src_codec_parse_parse_ask_c12(_eid_0,_x_4,_x_8,_ts_0,_x_0,_x_6,_x_10,_x_2) {
+function $______src_codec_parse_parse_ask_c12(_ts_0,_x_8,_x_0,_x_4,_x_10,_x_2,_eid_0,_x_6) {
   return (_x_12) => {
-    return run_clo($______src_codec_parse_parse_ask_c13(_eid_0,_x_4,_x_12,_x_8,_ts_0,_x_0,_x_6,_x_10,_x_2));
+    return run_clo($______src_codec_parse_parse_ask_c13(_ts_0,_x_8,_x_0,_x_12,_x_4,_x_10,_x_2,_eid_0,_x_6));
   }
 }
-function $______src_codec_parse_parse_ask_c13(_eid_0,_x_4,_x_12,_x_8,_ts_0,_x_0,_x_6,_x_10,_x_2) {
+function $______src_codec_parse_parse_ask_c13(_ts_0,_x_8,_x_0,_x_12,_x_4,_x_10,_x_2,_eid_0,_x_6) {
   return (_x_13) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_13), run_clo($______src_codec_parse_parse_ask_c14(_eid_0,_x_4,_x_12,_x_8,_ts_0,_x_0,_x_6,_x_10,_x_2)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_13), run_clo($______src_codec_parse_parse_ask_c14(_ts_0,_x_8,_x_0,_x_12,_x_4,_x_10,_x_2,_eid_0,_x_6)));
   }
 }
-function $______src_codec_parse_parse_ask_c14(_eid_0,_x_4,_x_12,_x_8,_ts_0,_x_0,_x_6,_x_10,_x_2) {
+function $______src_codec_parse_parse_ask_c14(_ts_0,_x_8,_x_0,_x_12,_x_4,_x_10,_x_2,_eid_0,_x_6) {
   return (_x_14) => {
-    return run_clo($______src_codec_parse_parse_ask_c15(_eid_0,_x_4,_x_12,_x_8,_ts_0,_x_0,_x_6,_x_14,_x_10,_x_2));
+    return run_clo($______src_codec_parse_parse_ask_c15(_ts_0,_x_8,_x_0,_x_12,_x_4,_x_10,_x_2,_x_14,_eid_0,_x_6));
   }
 }
-function $______src_codec_parse_parse_ask_c15(_eid_0,_x_4,_x_12,_x_8,_ts_0,_x_0,_x_6,_x_14,_x_10,_x_2) {
+function $______src_codec_parse_parse_ask_c15(_ts_0,_x_8,_x_0,_x_12,_x_4,_x_10,_x_2,_x_14,_eid_0,_x_6) {
   return (_x_15) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_15), run_clo($______src_codec_parse_parse_ask_c16(_eid_0,_x_4,_x_12,_x_8,_ts_0,_x_0,_x_6,_x_14,_x_10,_x_2)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_15), run_clo($______src_codec_parse_parse_ask_c16(_ts_0,_x_8,_x_0,_x_12,_x_4,_x_10,_x_2,_x_14,_eid_0,_x_6)));
   }
 }
-function $______src_codec_parse_parse_ask_c16(_eid_0,_x_4,_x_12,_x_8,_ts_0,_x_0,_x_6,_x_14,_x_10,_x_2) {
+function $______src_codec_parse_parse_ask_c16(_ts_0,_x_8,_x_0,_x_12,_x_4,_x_10,_x_2,_x_14,_eid_0,_x_6) {
   return (_x_16) => {
-    return run_clo($______src_codec_parse_parse_ask_c17(_eid_0,_x_4,_x_12,_x_8,_ts_0,_x_16,_x_0,_x_6,_x_14,_x_10,_x_2));
+    return run_clo($______src_codec_parse_parse_ask_c17(_ts_0,_x_8,_x_16,_x_0,_x_12,_x_4,_x_10,_x_2,_x_14,_eid_0,_x_6));
   }
 }
-function $______src_codec_parse_parse_ask_c17(_eid_0,_x_4,_x_12,_x_8,_ts_0,_x_16,_x_0,_x_6,_x_14,_x_10,_x_2) {
+function $______src_codec_parse_parse_ask_c17(_ts_0,_x_8,_x_16,_x_0,_x_12,_x_4,_x_10,_x_2,_x_14,_eid_0,_x_6) {
   return (_x_17) => {
     return $______src_codec_fin_ev(_x_17, {$: "EvAsk", "ts": _ts_0, "eid": _eid_0, "job_key": _x_0, "kind": _x_2, "title": _x_4, "body": _x_6, "details": _x_8, "rec": _x_10, "why": _x_12, "meanwhile": _x_14, "cost": _x_16});
   }
 }
 function $______src_codec_parse_parse_replace48(_ts_0, _eid_0, _s_0) {
-  return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_s_0), run_clo($______src_codec_parse_parse_replace48_c0(_ts_0,_eid_0)));
+  return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_s_0), run_clo($______src_codec_parse_parse_replace48_c0(_eid_0,_ts_0)));
 }
 
-function $______src_codec_parse_parse_replace48_c0(_ts_0,_eid_0) {
+function $______src_codec_parse_parse_replace48_c0(_eid_0,_ts_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_replace48_c1(_ts_0,_eid_0,_x_0));
+    return run_clo($______src_codec_parse_parse_replace48_c1(_eid_0,_ts_0,_x_0));
   }
 }
-function $______src_codec_parse_parse_replace48_c1(_ts_0,_eid_0,_x_0) {
+function $______src_codec_parse_parse_replace48_c1(_eid_0,_ts_0,_x_0) {
   return (_x_1) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_1), run_clo($______src_codec_parse_parse_replace48_c2(_ts_0,_eid_0,_x_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_1), run_clo($______src_codec_parse_parse_replace48_c2(_eid_0,_ts_0,_x_0)));
   }
 }
-function $______src_codec_parse_parse_replace48_c2(_ts_0,_eid_0,_x_0) {
+function $______src_codec_parse_parse_replace48_c2(_eid_0,_ts_0,_x_0) {
   return (_x_2) => {
-    return run_clo($______src_codec_parse_parse_replace48_c3(_ts_0,_eid_0,_x_2,_x_0));
+    return run_clo($______src_codec_parse_parse_replace48_c3(_eid_0,_ts_0,_x_2,_x_0));
   }
 }
-function $______src_codec_parse_parse_replace48_c3(_ts_0,_eid_0,_x_2,_x_0) {
+function $______src_codec_parse_parse_replace48_c3(_eid_0,_ts_0,_x_2,_x_0) {
   return (_x_3) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_3), run_clo($______src_codec_parse_parse_replace48_c4(_ts_0,_eid_0,_x_2,_x_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_3), run_clo($______src_codec_parse_parse_replace48_c4(_eid_0,_ts_0,_x_2,_x_0)));
   }
 }
-function $______src_codec_parse_parse_replace48_c4(_ts_0,_eid_0,_x_2,_x_0) {
+function $______src_codec_parse_parse_replace48_c4(_eid_0,_ts_0,_x_2,_x_0) {
   return (_x_4) => {
-    return run_clo($______src_codec_parse_parse_replace48_c5(_ts_0,_eid_0,_x_2,_x_4,_x_0));
+    return run_clo($______src_codec_parse_parse_replace48_c5(_eid_0,_ts_0,_x_2,_x_0,_x_4));
   }
 }
-function $______src_codec_parse_parse_replace48_c5(_ts_0,_eid_0,_x_2,_x_4,_x_0) {
+function $______src_codec_parse_parse_replace48_c5(_eid_0,_ts_0,_x_2,_x_0,_x_4) {
   return (_x_5) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_5), run_clo($______src_codec_parse_parse_replace48_c6(_ts_0,_eid_0,_x_2,_x_4,_x_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_5), run_clo($______src_codec_parse_parse_replace48_c6(_eid_0,_ts_0,_x_2,_x_0,_x_4)));
   }
 }
-function $______src_codec_parse_parse_replace48_c6(_ts_0,_eid_0,_x_2,_x_4,_x_0) {
+function $______src_codec_parse_parse_replace48_c6(_eid_0,_ts_0,_x_2,_x_0,_x_4) {
   return (_x_6) => {
-    return run_clo($______src_codec_parse_parse_replace48_c7(_ts_0,_eid_0,_x_2,_x_6,_x_4,_x_0));
+    return run_clo($______src_codec_parse_parse_replace48_c7(_eid_0,_ts_0,_x_6,_x_2,_x_0,_x_4));
   }
 }
-function $______src_codec_parse_parse_replace48_c7(_ts_0,_eid_0,_x_2,_x_6,_x_4,_x_0) {
+function $______src_codec_parse_parse_replace48_c7(_eid_0,_ts_0,_x_6,_x_2,_x_0,_x_4) {
   return (_x_7) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_7), run_clo($______src_codec_parse_parse_replace48_c8(_ts_0,_eid_0,_x_2,_x_6,_x_4,_x_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_7), run_clo($______src_codec_parse_parse_replace48_c8(_eid_0,_ts_0,_x_6,_x_2,_x_0,_x_4)));
   }
 }
-function $______src_codec_parse_parse_replace48_c8(_ts_0,_eid_0,_x_2,_x_6,_x_4,_x_0) {
+function $______src_codec_parse_parse_replace48_c8(_eid_0,_ts_0,_x_6,_x_2,_x_0,_x_4) {
   return (_x_8) => {
-    return run_clo($______src_codec_parse_parse_replace48_c9(_ts_0,_eid_0,_x_2,_x_6,_x_4,_x_8,_x_0));
+    return run_clo($______src_codec_parse_parse_replace48_c9(_eid_0,_ts_0,_x_6,_x_2,_x_8,_x_0,_x_4));
   }
 }
-function $______src_codec_parse_parse_replace48_c9(_ts_0,_eid_0,_x_2,_x_6,_x_4,_x_8,_x_0) {
+function $______src_codec_parse_parse_replace48_c9(_eid_0,_ts_0,_x_6,_x_2,_x_8,_x_0,_x_4) {
   return (_x_9) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_9), run_clo($______src_codec_parse_parse_replace48_c10(_ts_0,_eid_0,_x_2,_x_6,_x_4,_x_8,_x_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_9), run_clo($______src_codec_parse_parse_replace48_c10(_eid_0,_ts_0,_x_6,_x_2,_x_8,_x_0,_x_4)));
   }
 }
-function $______src_codec_parse_parse_replace48_c10(_ts_0,_eid_0,_x_2,_x_6,_x_4,_x_8,_x_0) {
+function $______src_codec_parse_parse_replace48_c10(_eid_0,_ts_0,_x_6,_x_2,_x_8,_x_0,_x_4) {
   return (_x_10) => {
-    return run_clo($______src_codec_parse_parse_replace48_c11(_ts_0,_eid_0,_x_2,_x_10,_x_6,_x_4,_x_8,_x_0));
+    return run_clo($______src_codec_parse_parse_replace48_c11(_eid_0,_ts_0,_x_6,_x_10,_x_2,_x_8,_x_0,_x_4));
   }
 }
-function $______src_codec_parse_parse_replace48_c11(_ts_0,_eid_0,_x_2,_x_10,_x_6,_x_4,_x_8,_x_0) {
+function $______src_codec_parse_parse_replace48_c11(_eid_0,_ts_0,_x_6,_x_10,_x_2,_x_8,_x_0,_x_4) {
   return (_x_11) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_11), run_clo($______src_codec_parse_parse_replace48_c12(_ts_0,_eid_0,_x_2,_x_10,_x_6,_x_4,_x_8,_x_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_11), run_clo($______src_codec_parse_parse_replace48_c12(_eid_0,_ts_0,_x_6,_x_10,_x_2,_x_8,_x_0,_x_4)));
   }
 }
-function $______src_codec_parse_parse_replace48_c12(_ts_0,_eid_0,_x_2,_x_10,_x_6,_x_4,_x_8,_x_0) {
+function $______src_codec_parse_parse_replace48_c12(_eid_0,_ts_0,_x_6,_x_10,_x_2,_x_8,_x_0,_x_4) {
   return (_x_12) => {
-    return run_clo($______src_codec_parse_parse_replace48_c13(_ts_0,_eid_0,_x_2,_x_10,_x_6,_x_4,_x_12,_x_8,_x_0));
+    return run_clo($______src_codec_parse_parse_replace48_c13(_eid_0,_ts_0,_x_6,_x_10,_x_2,_x_8,_x_0,_x_12,_x_4));
   }
 }
-function $______src_codec_parse_parse_replace48_c13(_ts_0,_eid_0,_x_2,_x_10,_x_6,_x_4,_x_12,_x_8,_x_0) {
+function $______src_codec_parse_parse_replace48_c13(_eid_0,_ts_0,_x_6,_x_10,_x_2,_x_8,_x_0,_x_12,_x_4) {
   return (_x_13) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_13), run_clo($______src_codec_parse_parse_replace48_c14(_ts_0,_eid_0,_x_2,_x_10,_x_6,_x_4,_x_12,_x_8,_x_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_13), run_clo($______src_codec_parse_parse_replace48_c14(_eid_0,_ts_0,_x_6,_x_10,_x_2,_x_8,_x_0,_x_12,_x_4)));
   }
 }
-function $______src_codec_parse_parse_replace48_c14(_ts_0,_eid_0,_x_2,_x_10,_x_6,_x_4,_x_12,_x_8,_x_0) {
+function $______src_codec_parse_parse_replace48_c14(_eid_0,_ts_0,_x_6,_x_10,_x_2,_x_8,_x_0,_x_12,_x_4) {
   return (_x_14) => {
-    return run_clo($______src_codec_parse_parse_replace48_c15(_ts_0,_eid_0,_x_2,_x_10,_x_6,_x_14,_x_4,_x_12,_x_8,_x_0));
+    return run_clo($______src_codec_parse_parse_replace48_c15(_eid_0,_ts_0,_x_6,_x_14,_x_10,_x_2,_x_8,_x_0,_x_12,_x_4));
   }
 }
-function $______src_codec_parse_parse_replace48_c15(_ts_0,_eid_0,_x_2,_x_10,_x_6,_x_14,_x_4,_x_12,_x_8,_x_0) {
+function $______src_codec_parse_parse_replace48_c15(_eid_0,_ts_0,_x_6,_x_14,_x_10,_x_2,_x_8,_x_0,_x_12,_x_4) {
   return (_x_15) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_15), run_clo($______src_codec_parse_parse_replace48_c16(_ts_0,_eid_0,_x_2,_x_10,_x_6,_x_14,_x_4,_x_12,_x_8,_x_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_15), run_clo($______src_codec_parse_parse_replace48_c16(_eid_0,_ts_0,_x_6,_x_14,_x_10,_x_2,_x_8,_x_0,_x_12,_x_4)));
   }
 }
-function $______src_codec_parse_parse_replace48_c16(_ts_0,_eid_0,_x_2,_x_10,_x_6,_x_14,_x_4,_x_12,_x_8,_x_0) {
+function $______src_codec_parse_parse_replace48_c16(_eid_0,_ts_0,_x_6,_x_14,_x_10,_x_2,_x_8,_x_0,_x_12,_x_4) {
   return (_x_16) => {
-    return run_clo($______src_codec_parse_parse_replace48_c17(_ts_0,_eid_0,_x_2,_x_10,_x_6,_x_14,_x_4,_x_12,_x_8,_x_0,_x_16));
+    return run_clo($______src_codec_parse_parse_replace48_c17(_eid_0,_ts_0,_x_6,_x_14,_x_10,_x_2,_x_8,_x_0,_x_16,_x_12,_x_4));
   }
 }
-function $______src_codec_parse_parse_replace48_c17(_ts_0,_eid_0,_x_2,_x_10,_x_6,_x_14,_x_4,_x_12,_x_8,_x_0,_x_16) {
+function $______src_codec_parse_parse_replace48_c17(_eid_0,_ts_0,_x_6,_x_14,_x_10,_x_2,_x_8,_x_0,_x_16,_x_12,_x_4) {
   return (_x_17) => {
     return $______src_codec_fin_ev(_x_17, {$: "EvReplace", "ts": _ts_0, "eid": _eid_0, "old_qid": _x_0, "kind": _x_2, "title": _x_4, "body": _x_6, "details": _x_8, "rec": _x_10, "why": _x_12, "meanwhile": _x_14, "cost": _x_16});
   }
 }
 function $______src_codec_parse_parse_answer48(_ts_0, _eid_0, _s_0) {
-  return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_s_0), run_clo($______src_codec_parse_parse_answer48_c0(_eid_0,_ts_0)));
+  return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_s_0), run_clo($______src_codec_parse_parse_answer48_c0(_ts_0,_eid_0)));
 }
 
-function $______src_codec_parse_parse_answer48_c0(_eid_0,_ts_0) {
+function $______src_codec_parse_parse_answer48_c0(_ts_0,_eid_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_answer48_c1(_eid_0,_x_0,_ts_0));
+    return run_clo($______src_codec_parse_parse_answer48_c1(_ts_0,_eid_0,_x_0));
   }
 }
-function $______src_codec_parse_parse_answer48_c1(_eid_0,_x_0,_ts_0) {
+function $______src_codec_parse_parse_answer48_c1(_ts_0,_eid_0,_x_0) {
   return (_x_1) => {
-    return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_x_1), run_clo($______src_codec_parse_parse_answer48_c2(_eid_0,_x_0,_ts_0)));
+    return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_x_1), run_clo($______src_codec_parse_parse_answer48_c2(_ts_0,_eid_0,_x_0)));
   }
 }
-function $______src_codec_parse_parse_answer48_c2(_eid_0,_x_0,_ts_0) {
+function $______src_codec_parse_parse_answer48_c2(_ts_0,_eid_0,_x_0) {
   return (_x_2) => {
-    return run_clo($______src_codec_parse_parse_answer48_c3(_eid_0,_x_0,_x_2,_ts_0));
+    return run_clo($______src_codec_parse_parse_answer48_c3(_ts_0,_eid_0,_x_0,_x_2));
   }
 }
-function $______src_codec_parse_parse_answer48_c3(_eid_0,_x_0,_x_2,_ts_0) {
+function $______src_codec_parse_parse_answer48_c3(_ts_0,_eid_0,_x_0,_x_2) {
   return (_x_3) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_3), run_clo($______src_codec_parse_parse_answer48_c4(_eid_0,_x_0,_x_2,_ts_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_3), run_clo($______src_codec_parse_parse_answer48_c4(_ts_0,_eid_0,_x_0,_x_2)));
   }
 }
-function $______src_codec_parse_parse_answer48_c4(_eid_0,_x_0,_x_2,_ts_0) {
+function $______src_codec_parse_parse_answer48_c4(_ts_0,_eid_0,_x_0,_x_2) {
   return (_x_4) => {
-    return run_clo($______src_codec_parse_parse_answer48_c5(_eid_0,_x_0,_x_4,_x_2,_ts_0));
+    return run_clo($______src_codec_parse_parse_answer48_c5(_ts_0,_x_4,_eid_0,_x_0,_x_2));
   }
 }
-function $______src_codec_parse_parse_answer48_c5(_eid_0,_x_0,_x_4,_x_2,_ts_0) {
+function $______src_codec_parse_parse_answer48_c5(_ts_0,_x_4,_eid_0,_x_0,_x_2) {
   return (_x_5) => {
-    return $______src_codec_parse_bind_bool($$______src_codec_pull_bool(_x_5), run_clo($______src_codec_parse_parse_answer48_c6(_eid_0,_x_0,_x_4,_x_2,_ts_0)));
+    return $______src_codec_parse_bind_bool($$______src_codec_pull_bool(_x_5), run_clo($______src_codec_parse_parse_answer48_c6(_ts_0,_x_4,_eid_0,_x_0,_x_2)));
   }
 }
-function $______src_codec_parse_parse_answer48_c6(_eid_0,_x_0,_x_4,_x_2,_ts_0) {
+function $______src_codec_parse_parse_answer48_c6(_ts_0,_x_4,_eid_0,_x_0,_x_2) {
   return (_x_6) => {
-    return run_clo($______src_codec_parse_parse_answer48_c7(_eid_0,_x_6,_x_0,_x_4,_x_2,_ts_0));
+    return run_clo($______src_codec_parse_parse_answer48_c7(_x_6,_ts_0,_x_4,_eid_0,_x_0,_x_2));
   }
 }
-function $______src_codec_parse_parse_answer48_c7(_eid_0,_x_6,_x_0,_x_4,_x_2,_ts_0) {
+function $______src_codec_parse_parse_answer48_c7(_x_6,_ts_0,_x_4,_eid_0,_x_0,_x_2) {
   return (_x_7) => {
     return $______src_codec_fin_ev(_x_7, {$: "EvAnswer", "ts": _ts_0, "eid": _eid_0, "qid": _x_0, "seal": _x_2, "choice": _x_4, "signed": _x_6});
   }
 }
 function $______src_codec_parse_parse_dismiss48(_ts_0, _eid_0, _s_0) {
-  return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_s_0), run_clo($______src_codec_parse_parse_dismiss48_c0(_ts_0,_eid_0)));
+  return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_s_0), run_clo($______src_codec_parse_parse_dismiss48_c0(_eid_0,_ts_0)));
 }
 
-function $______src_codec_parse_parse_dismiss48_c0(_ts_0,_eid_0) {
+function $______src_codec_parse_parse_dismiss48_c0(_eid_0,_ts_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_dismiss48_c1(_ts_0,_x_0,_eid_0));
+    return run_clo($______src_codec_parse_parse_dismiss48_c1(_eid_0,_x_0,_ts_0));
   }
 }
-function $______src_codec_parse_parse_dismiss48_c1(_ts_0,_x_0,_eid_0) {
+function $______src_codec_parse_parse_dismiss48_c1(_eid_0,_x_0,_ts_0) {
   return (_x_1) => {
     return $______src_codec_fin_ev(_x_1, {$: "EvDismiss", "ts": _ts_0, "eid": _eid_0, "qid": _x_0});
   }
 }
 function $______src_codec_parse_parse_withdraw48(_ts_0, _eid_0, _s_0) {
-  return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_s_0), run_clo($______src_codec_parse_parse_withdraw48_c0(_eid_0,_ts_0)));
+  return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_s_0), run_clo($______src_codec_parse_parse_withdraw48_c0(_ts_0,_eid_0)));
 }
 
-function $______src_codec_parse_parse_withdraw48_c0(_eid_0,_ts_0) {
+function $______src_codec_parse_parse_withdraw48_c0(_ts_0,_eid_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_withdraw48_c1(_x_0,_eid_0,_ts_0));
+    return run_clo($______src_codec_parse_parse_withdraw48_c1(_x_0,_ts_0,_eid_0));
   }
 }
-function $______src_codec_parse_parse_withdraw48_c1(_x_0,_eid_0,_ts_0) {
+function $______src_codec_parse_parse_withdraw48_c1(_x_0,_ts_0,_eid_0) {
   return (_x_1) => {
-    return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_x_1), run_clo($______src_codec_parse_parse_withdraw48_c2(_x_0,_eid_0,_ts_0)));
+    return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_x_1), run_clo($______src_codec_parse_parse_withdraw48_c2(_x_0,_ts_0,_eid_0)));
   }
 }
-function $______src_codec_parse_parse_withdraw48_c2(_x_0,_eid_0,_ts_0) {
+function $______src_codec_parse_parse_withdraw48_c2(_x_0,_ts_0,_eid_0) {
   return (_x_2) => {
-    return run_clo($______src_codec_parse_parse_withdraw48_c3(_x_0,_x_2,_eid_0,_ts_0));
+    return run_clo($______src_codec_parse_parse_withdraw48_c3(_x_0,_ts_0,_x_2,_eid_0));
   }
 }
-function $______src_codec_parse_parse_withdraw48_c3(_x_0,_x_2,_eid_0,_ts_0) {
+function $______src_codec_parse_parse_withdraw48_c3(_x_0,_ts_0,_x_2,_eid_0) {
   return (_x_3) => {
     return $______src_codec_fin_ev(_x_3, {$: "EvWithdraw", "ts": _ts_0, "eid": _eid_0, "qid": _x_0, "reason": _x_2});
   }
 }
 function $______src_codec_parse_parse_seen(_ts_0, _eid_0, _s_0) {
-  return $______src_codec_parse_bind_str($$______src_codec_pull_str(_s_0), run_clo($______src_codec_parse_parse_seen_c0(_ts_0,_eid_0)));
+  return $______src_codec_parse_bind_str($$______src_codec_pull_str(_s_0), run_clo($______src_codec_parse_parse_seen_c0(_eid_0,_ts_0)));
 }
 
-function $______src_codec_parse_parse_seen_c0(_ts_0,_eid_0) {
+function $______src_codec_parse_parse_seen_c0(_eid_0,_ts_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_seen_c1(_x_0,_ts_0,_eid_0));
+    return run_clo($______src_codec_parse_parse_seen_c1(_x_0,_eid_0,_ts_0));
   }
 }
-function $______src_codec_parse_parse_seen_c1(_x_0,_ts_0,_eid_0) {
+function $______src_codec_parse_parse_seen_c1(_x_0,_eid_0,_ts_0) {
   return (_x_1) => {
     return $______src_codec_fin_ev(_x_1, {$: "EvSeen", "ts": _ts_0, "eid": _eid_0, "job_key": _x_0});
   }
@@ -3299,43 +3327,43 @@ function $______src_codec_fin_ev(_rest_0, _ev_0) {
 }
 
 function $______src_codec_parse_parse_renew48(_ts_0, _eid_0, _s_0) {
-  return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_s_0), run_clo($______src_codec_parse_parse_renew48_c0(_eid_0,_ts_0)));
+  return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_s_0), run_clo($______src_codec_parse_parse_renew48_c0(_ts_0,_eid_0)));
 }
 
-function $______src_codec_parse_parse_renew48_c0(_eid_0,_ts_0) {
+function $______src_codec_parse_parse_renew48_c0(_ts_0,_eid_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_renew48_c1(_eid_0,_x_0,_ts_0));
+    return run_clo($______src_codec_parse_parse_renew48_c1(_ts_0,_x_0,_eid_0));
   }
 }
-function $______src_codec_parse_parse_renew48_c1(_eid_0,_x_0,_ts_0) {
+function $______src_codec_parse_parse_renew48_c1(_ts_0,_x_0,_eid_0) {
   return (_x_1) => {
     return $______src_codec_fin_ev(_x_1, {$: "EvRenew", "ts": _ts_0, "eid": _eid_0, "sunset": _x_0});
   }
 }
 function $______src_codec_parse_parse_clock_reset48(_ts_0, _eid_0, _s_0) {
-  return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_s_0), run_clo($______src_codec_parse_parse_clock_reset48_c0(_ts_0,_eid_0)));
+  return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_s_0), run_clo($______src_codec_parse_parse_clock_reset48_c0(_eid_0,_ts_0)));
 }
 
-function $______src_codec_parse_parse_clock_reset48_c0(_ts_0,_eid_0) {
+function $______src_codec_parse_parse_clock_reset48_c0(_eid_0,_ts_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_clock_reset48_c1(_x_0,_ts_0,_eid_0));
+    return run_clo($______src_codec_parse_parse_clock_reset48_c1(_x_0,_eid_0,_ts_0));
   }
 }
-function $______src_codec_parse_parse_clock_reset48_c1(_x_0,_ts_0,_eid_0) {
+function $______src_codec_parse_parse_clock_reset48_c1(_x_0,_eid_0,_ts_0) {
   return (_x_1) => {
     return $______src_codec_fin_ev(_x_1, {$: "EvClockReset", "ts": _ts_0, "eid": _eid_0, "target": _x_0});
   }
 }
 function $______src_codec_parse_parse_reject(_ts_0, _eid_0, _s_0) {
-  return $______src_codec_parse_bind_str($$______src_codec_pull_str(_s_0), run_clo($______src_codec_parse_parse_reject_c0(_eid_0,_ts_0)));
+  return $______src_codec_parse_bind_str($$______src_codec_pull_str(_s_0), run_clo($______src_codec_parse_parse_reject_c0(_ts_0,_eid_0)));
 }
 
-function $______src_codec_parse_parse_reject_c0(_eid_0,_ts_0) {
+function $______src_codec_parse_parse_reject_c0(_ts_0,_eid_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_reject_c1(_eid_0,_x_0,_ts_0));
+    return run_clo($______src_codec_parse_parse_reject_c1(_ts_0,_x_0,_eid_0));
   }
 }
-function $______src_codec_parse_parse_reject_c1(_eid_0,_x_0,_ts_0) {
+function $______src_codec_parse_parse_reject_c1(_ts_0,_x_0,_eid_0) {
   return (_x_1) => {
     return $______src_codec_fin_ev(_x_1, {$: "EvReject", "ts": _ts_0, "eid": _eid_0, "reason": _x_0});
   }
@@ -4670,6 +4698,24 @@ function $______src_display_range(_x_0, _lo_0, _hi_0) {
   return $Bool_and((_lo_0 <= _x_0), (_x_0 <= _hi_0));
 }
 
+function $______src_fold_ops_core_step_state(_o_0) {
+  const _s_0 = _o_0["state"];
+  return _s_0;
+}
+
+function $______core_kernel_step(_s_0, _e_0) {
+  return $______core_kernel_commit(_s_0, $$______core_kernel_judge(_s_0, _e_0));
+}
+
+function $______src_model_inc_bad_lines(_p_0) {
+  const _bf_0 = _p_0["board_floor"];
+  const _cf_0 = _p_0["card_floors"];
+  const _hs_0 = _p_0["holds"];
+  const _ids_0 = _p_0["signers"];
+  const _bad_0 = _p_0["bad_lines"];
+  return {$: "Policy", "board_floor": _bf_0, "card_floors": _cf_0, "holds": _hs_0, "signers": _ids_0, "bad_lines": nat_chk(_bad_0 + 1)};
+}
+
 function $______src_fold_apply_event(_app_0, _line_no_0, _ev_0) {
   const _c_0 = _app_0["core"];
   const _t_0 = _app_0["clock"];
@@ -5056,30 +5102,30 @@ function $______src_codec_parse_parse_policy(_ts_0, _eid_0, _s_0) {
 
 function $______src_codec_parse_parse_policy_c0(_ts_0,_eid_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_policy_c1(_ts_0,_x_0,_eid_0));
+    return run_clo($______src_codec_parse_parse_policy_c1(_ts_0,_eid_0,_x_0));
   }
 }
-function $______src_codec_parse_parse_policy_c1(_ts_0,_x_0,_eid_0) {
+function $______src_codec_parse_parse_policy_c1(_ts_0,_eid_0,_x_0) {
   return (_x_1) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_1), run_clo($______src_codec_parse_parse_policy_c2(_ts_0,_x_0,_eid_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_1), run_clo($______src_codec_parse_parse_policy_c2(_ts_0,_eid_0,_x_0)));
   }
 }
-function $______src_codec_parse_parse_policy_c2(_ts_0,_x_0,_eid_0) {
+function $______src_codec_parse_parse_policy_c2(_ts_0,_eid_0,_x_0) {
   return (_x_2) => {
-    return run_clo($______src_codec_parse_parse_policy_c3(_x_2,_ts_0,_x_0,_eid_0));
+    return run_clo($______src_codec_parse_parse_policy_c3(_ts_0,_eid_0,_x_0,_x_2));
   }
 }
-function $______src_codec_parse_parse_policy_c3(_x_2,_ts_0,_x_0,_eid_0) {
+function $______src_codec_parse_parse_policy_c3(_ts_0,_eid_0,_x_0,_x_2) {
   return (_x_3) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_3), run_clo($______src_codec_parse_parse_policy_c4(_x_2,_ts_0,_x_0,_eid_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_3), run_clo($______src_codec_parse_parse_policy_c4(_ts_0,_eid_0,_x_0,_x_2)));
   }
 }
-function $______src_codec_parse_parse_policy_c4(_x_2,_ts_0,_x_0,_eid_0) {
+function $______src_codec_parse_parse_policy_c4(_ts_0,_eid_0,_x_0,_x_2) {
   return (_x_4) => {
-    return run_clo($______src_codec_parse_parse_policy_c5(_x_2,_ts_0,_x_0,_x_4,_eid_0));
+    return run_clo($______src_codec_parse_parse_policy_c5(_ts_0,_x_4,_eid_0,_x_0,_x_2));
   }
 }
-function $______src_codec_parse_parse_policy_c5(_x_2,_ts_0,_x_0,_x_4,_eid_0) {
+function $______src_codec_parse_parse_policy_c5(_ts_0,_x_4,_eid_0,_x_0,_x_2) {
   return (_x_5) => {
     return $______src_codec_fin_ev(_x_5, {$: "EvPolicy", "ts": _ts_0, "eid": _eid_0, "scope": _x_0, "key": _x_2, "level": _x_4});
   }
@@ -5100,60 +5146,60 @@ function $______src_codec_parse_parse_hold_start48_c1(_eid_0,_x_0,_ts_0) {
 }
 function $______src_codec_parse_parse_hold_start48_c2(_eid_0,_x_0,_ts_0) {
   return (_x_2) => {
-    return run_clo($______src_codec_parse_parse_hold_start48_c3(_eid_0,_x_0,_x_2,_ts_0));
+    return run_clo($______src_codec_parse_parse_hold_start48_c3(_eid_0,_x_2,_x_0,_ts_0));
   }
 }
-function $______src_codec_parse_parse_hold_start48_c3(_eid_0,_x_0,_x_2,_ts_0) {
+function $______src_codec_parse_parse_hold_start48_c3(_eid_0,_x_2,_x_0,_ts_0) {
   return (_x_3) => {
-    return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_x_3), run_clo($______src_codec_parse_parse_hold_start48_c4(_eid_0,_x_0,_x_2,_ts_0)));
+    return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_x_3), run_clo($______src_codec_parse_parse_hold_start48_c4(_eid_0,_x_2,_x_0,_ts_0)));
   }
 }
-function $______src_codec_parse_parse_hold_start48_c4(_eid_0,_x_0,_x_2,_ts_0) {
+function $______src_codec_parse_parse_hold_start48_c4(_eid_0,_x_2,_x_0,_ts_0) {
   return (_x_4) => {
-    return run_clo($______src_codec_parse_parse_hold_start48_c5(_eid_0,_x_0,_x_4,_x_2,_ts_0));
+    return run_clo($______src_codec_parse_parse_hold_start48_c5(_eid_0,_x_2,_x_0,_ts_0,_x_4));
   }
 }
-function $______src_codec_parse_parse_hold_start48_c5(_eid_0,_x_0,_x_4,_x_2,_ts_0) {
+function $______src_codec_parse_parse_hold_start48_c5(_eid_0,_x_2,_x_0,_ts_0,_x_4) {
   return (_x_5) => {
-    return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_x_5), run_clo($______src_codec_parse_parse_hold_start48_c6(_eid_0,_x_0,_x_4,_x_2,_ts_0)));
+    return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_x_5), run_clo($______src_codec_parse_parse_hold_start48_c6(_eid_0,_x_2,_x_0,_ts_0,_x_4)));
   }
 }
-function $______src_codec_parse_parse_hold_start48_c6(_eid_0,_x_0,_x_4,_x_2,_ts_0) {
+function $______src_codec_parse_parse_hold_start48_c6(_eid_0,_x_2,_x_0,_ts_0,_x_4) {
   return (_x_6) => {
-    return run_clo($______src_codec_parse_parse_hold_start48_c7(_eid_0,_x_0,_x_4,_x_2,_x_6,_ts_0));
+    return run_clo($______src_codec_parse_parse_hold_start48_c7(_eid_0,_x_6,_x_2,_x_0,_ts_0,_x_4));
   }
 }
-function $______src_codec_parse_parse_hold_start48_c7(_eid_0,_x_0,_x_4,_x_2,_x_6,_ts_0) {
+function $______src_codec_parse_parse_hold_start48_c7(_eid_0,_x_6,_x_2,_x_0,_ts_0,_x_4) {
   return (_x_7) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_7), run_clo($______src_codec_parse_parse_hold_start48_c8(_eid_0,_x_0,_x_4,_x_2,_x_6,_ts_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_7), run_clo($______src_codec_parse_parse_hold_start48_c8(_eid_0,_x_6,_x_2,_x_0,_ts_0,_x_4)));
   }
 }
-function $______src_codec_parse_parse_hold_start48_c8(_eid_0,_x_0,_x_4,_x_2,_x_6,_ts_0) {
+function $______src_codec_parse_parse_hold_start48_c8(_eid_0,_x_6,_x_2,_x_0,_ts_0,_x_4) {
   return (_x_8) => {
-    return run_clo($______src_codec_parse_parse_hold_start48_c9(_eid_0,_x_0,_x_8,_x_4,_x_2,_x_6,_ts_0));
+    return run_clo($______src_codec_parse_parse_hold_start48_c9(_eid_0,_x_6,_x_2,_x_8,_x_0,_ts_0,_x_4));
   }
 }
-function $______src_codec_parse_parse_hold_start48_c9(_eid_0,_x_0,_x_8,_x_4,_x_2,_x_6,_ts_0) {
+function $______src_codec_parse_parse_hold_start48_c9(_eid_0,_x_6,_x_2,_x_8,_x_0,_ts_0,_x_4) {
   return (_x_9) => {
-    return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_x_9), run_clo($______src_codec_parse_parse_hold_start48_c10(_eid_0,_x_0,_x_8,_x_4,_x_2,_x_6,_ts_0)));
+    return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_x_9), run_clo($______src_codec_parse_parse_hold_start48_c10(_eid_0,_x_6,_x_2,_x_8,_x_0,_ts_0,_x_4)));
   }
 }
-function $______src_codec_parse_parse_hold_start48_c10(_eid_0,_x_0,_x_8,_x_4,_x_2,_x_6,_ts_0) {
+function $______src_codec_parse_parse_hold_start48_c10(_eid_0,_x_6,_x_2,_x_8,_x_0,_ts_0,_x_4) {
   return (_x_10) => {
-    return run_clo($______src_codec_parse_parse_hold_start48_c11(_eid_0,_x_0,_x_8,_x_4,_x_2,_x_10,_x_6,_ts_0));
+    return run_clo($______src_codec_parse_parse_hold_start48_c11(_eid_0,_x_6,_x_10,_x_2,_x_8,_x_0,_ts_0,_x_4));
   }
 }
-function $______src_codec_parse_parse_hold_start48_c11(_eid_0,_x_0,_x_8,_x_4,_x_2,_x_10,_x_6,_ts_0) {
+function $______src_codec_parse_parse_hold_start48_c11(_eid_0,_x_6,_x_10,_x_2,_x_8,_x_0,_ts_0,_x_4) {
   return (_x_11) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_11), run_clo($______src_codec_parse_parse_hold_start48_c12(_eid_0,_x_0,_x_8,_x_4,_x_2,_x_10,_x_6,_ts_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_11), run_clo($______src_codec_parse_parse_hold_start48_c12(_eid_0,_x_6,_x_10,_x_2,_x_8,_x_0,_ts_0,_x_4)));
   }
 }
-function $______src_codec_parse_parse_hold_start48_c12(_eid_0,_x_0,_x_8,_x_4,_x_2,_x_10,_x_6,_ts_0) {
+function $______src_codec_parse_parse_hold_start48_c12(_eid_0,_x_6,_x_10,_x_2,_x_8,_x_0,_ts_0,_x_4) {
   return (_x_12) => {
-    return run_clo($______src_codec_parse_parse_hold_start48_c13(_eid_0,_x_0,_x_8,_x_4,_x_12,_x_2,_x_10,_x_6,_ts_0));
+    return run_clo($______src_codec_parse_parse_hold_start48_c13(_eid_0,_x_6,_x_10,_x_2,_x_8,_x_0,_ts_0,_x_12,_x_4));
   }
 }
-function $______src_codec_parse_parse_hold_start48_c13(_eid_0,_x_0,_x_8,_x_4,_x_12,_x_2,_x_10,_x_6,_ts_0) {
+function $______src_codec_parse_parse_hold_start48_c13(_eid_0,_x_6,_x_10,_x_2,_x_8,_x_0,_ts_0,_x_12,_x_4) {
   return (_x_13) => {
     return $______src_codec_fin_ev(_x_13, {$: "EvHoldStart", "ts": _ts_0, "eid": _eid_0, "op": _x_0, "qid": _x_2, "seal": _x_4, "card_rev": _x_6, "ctx_sha": _x_8, "delay": _x_10, "sign_text": _x_12});
   }
@@ -5174,30 +5220,30 @@ function $______src_codec_parse_parse_hold_shown48_c1(_ts_0,_x_0,_eid_0) {
 }
 function $______src_codec_parse_parse_hold_shown48_c2(_ts_0,_x_0,_eid_0) {
   return (_x_2) => {
-    return run_clo($______src_codec_parse_parse_hold_shown48_c3(_x_2,_ts_0,_x_0,_eid_0));
+    return run_clo($______src_codec_parse_parse_hold_shown48_c3(_ts_0,_x_0,_x_2,_eid_0));
   }
 }
-function $______src_codec_parse_parse_hold_shown48_c3(_x_2,_ts_0,_x_0,_eid_0) {
+function $______src_codec_parse_parse_hold_shown48_c3(_ts_0,_x_0,_x_2,_eid_0) {
   return (_x_3) => {
-    return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_x_3), run_clo($______src_codec_parse_parse_hold_shown48_c4(_x_2,_ts_0,_x_0,_eid_0)));
+    return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_x_3), run_clo($______src_codec_parse_parse_hold_shown48_c4(_ts_0,_x_0,_x_2,_eid_0)));
   }
 }
-function $______src_codec_parse_parse_hold_shown48_c4(_x_2,_ts_0,_x_0,_eid_0) {
+function $______src_codec_parse_parse_hold_shown48_c4(_ts_0,_x_0,_x_2,_eid_0) {
   return (_x_4) => {
-    return run_clo($______src_codec_parse_parse_hold_shown48_c5(_x_2,_ts_0,_x_4,_x_0,_eid_0));
+    return run_clo($______src_codec_parse_parse_hold_shown48_c5(_ts_0,_x_0,_x_4,_x_2,_eid_0));
   }
 }
-function $______src_codec_parse_parse_hold_shown48_c5(_x_2,_ts_0,_x_4,_x_0,_eid_0) {
+function $______src_codec_parse_parse_hold_shown48_c5(_ts_0,_x_0,_x_4,_x_2,_eid_0) {
   return (_x_5) => {
-    return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_x_5), run_clo($______src_codec_parse_parse_hold_shown48_c6(_x_2,_ts_0,_x_4,_x_0,_eid_0)));
+    return $______src_codec_parse_bind_nat($$______src_codec_pull_nat_48(_x_5), run_clo($______src_codec_parse_parse_hold_shown48_c6(_ts_0,_x_0,_x_4,_x_2,_eid_0)));
   }
 }
-function $______src_codec_parse_parse_hold_shown48_c6(_x_2,_ts_0,_x_4,_x_0,_eid_0) {
+function $______src_codec_parse_parse_hold_shown48_c6(_ts_0,_x_0,_x_4,_x_2,_eid_0) {
   return (_x_6) => {
-    return run_clo($______src_codec_parse_parse_hold_shown48_c7(_x_2,_x_6,_ts_0,_x_4,_x_0,_eid_0));
+    return run_clo($______src_codec_parse_parse_hold_shown48_c7(_ts_0,_x_0,_x_4,_x_2,_x_6,_eid_0));
   }
 }
-function $______src_codec_parse_parse_hold_shown48_c7(_x_2,_x_6,_ts_0,_x_4,_x_0,_eid_0) {
+function $______src_codec_parse_parse_hold_shown48_c7(_ts_0,_x_0,_x_4,_x_2,_x_6,_eid_0) {
   return (_x_7) => {
     return $______src_codec_fin_ev(_x_7, {$: "EvHoldShown", "ts": _ts_0, "eid": _eid_0, "hold_eid": _x_0, "has_tty": _x_2, "total_lines": _x_4, "bottom_shown": _x_6});
   }
@@ -5208,20 +5254,20 @@ function $______src_codec_parse_parse_hold_cancel(_ts_0, _eid_0, _s_0) {
 
 function $______src_codec_parse_parse_hold_cancel_c0(_eid_0,_ts_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_hold_cancel_c1(_eid_0,_x_0,_ts_0));
+    return run_clo($______src_codec_parse_parse_hold_cancel_c1(_eid_0,_ts_0,_x_0));
   }
 }
-function $______src_codec_parse_parse_hold_cancel_c1(_eid_0,_x_0,_ts_0) {
+function $______src_codec_parse_parse_hold_cancel_c1(_eid_0,_ts_0,_x_0) {
   return (_x_1) => {
-    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_1), run_clo($______src_codec_parse_parse_hold_cancel_c2(_eid_0,_x_0,_ts_0)));
+    return $______src_codec_parse_bind_str($$______src_codec_pull_str(_x_1), run_clo($______src_codec_parse_parse_hold_cancel_c2(_eid_0,_ts_0,_x_0)));
   }
 }
-function $______src_codec_parse_parse_hold_cancel_c2(_eid_0,_x_0,_ts_0) {
+function $______src_codec_parse_parse_hold_cancel_c2(_eid_0,_ts_0,_x_0) {
   return (_x_2) => {
-    return run_clo($______src_codec_parse_parse_hold_cancel_c3(_x_2,_eid_0,_x_0,_ts_0));
+    return run_clo($______src_codec_parse_parse_hold_cancel_c3(_eid_0,_ts_0,_x_0,_x_2));
   }
 }
-function $______src_codec_parse_parse_hold_cancel_c3(_x_2,_eid_0,_x_0,_ts_0) {
+function $______src_codec_parse_parse_hold_cancel_c3(_eid_0,_ts_0,_x_0,_x_2) {
   return (_x_3) => {
     return $______src_codec_fin_ev(_x_3, {$: "EvHoldCancel", "ts": _ts_0, "eid": _eid_0, "hold_eid": _x_0, "reason": _x_2});
   }
@@ -5232,10 +5278,10 @@ function $______src_codec_parse_parse_hold_commit(_ts_0, _eid_0, _s_0) {
 
 function $______src_codec_parse_parse_hold_commit_c0(_ts_0,_eid_0) {
   return (_x_0) => {
-    return run_clo($______src_codec_parse_parse_hold_commit_c1(_ts_0,_x_0,_eid_0));
+    return run_clo($______src_codec_parse_parse_hold_commit_c1(_ts_0,_eid_0,_x_0));
   }
 }
-function $______src_codec_parse_parse_hold_commit_c1(_ts_0,_x_0,_eid_0) {
+function $______src_codec_parse_parse_hold_commit_c1(_ts_0,_eid_0,_x_0) {
   return (_x_1) => {
     return $______src_codec_fin_ev(_x_1, {$: "EvHoldCommit", "ts": _ts_0, "eid": _eid_0, "hold_eid": _x_0});
   }
@@ -5305,6 +5351,72 @@ function $______src_display_reverse_into($0, $1) {
         }
       }
     }
+  }
+}
+
+function $______core_kernel_commit(_s_0, _candidate_0) {
+  const _d_0 = $$Bool_pick($$______core_kernel_gate(_s_0, _candidate_0), _candidate_0, {$: "Deny"});
+  return {$: "Out", "state": $$______core_kernel_advance(_s_0, _d_0), "reply": _d_0};
+}
+
+function $______core_kernel_judge(_s_0, _e_0) {
+  const _n_0 = _s_0["next"];
+  const _p_0 = _s_0["policy"];
+  const __0 = _s_0["budget"];
+  const __1 = _s_0["table"];
+  const __2 = _s_0["floors"];
+  const _sp_0 = _s_0["screen"];
+  const __3 = _s_0["items"];
+  const __4 = _s_0["board"];
+  const __5 = _s_0["checks"];
+  const _disputes_0 = _s_0["disputes"];
+  const __6 = _s_0["res"];
+  const __7 = _s_0["alerts"];
+  const _f_0 = _s_0["fleet"];
+  if (_e_0.$ === "Untrusted") {
+    return {$: "Deny"};
+  } else if (_e_0.$ === "Tick") {
+    return {$: "Deny"};
+  } else if (_e_0.$ === "Notice") {
+    return {$: "Deny"};
+  } else if (_e_0.$ === "Report") {
+    const _host_0 = _e_0["host"];
+    const _seq_0 = _e_0["seq"];
+    const _sample_0 = _e_0["sample"];
+    const _now_0 = _e_0["now"];
+    return $______core_kernel_report(_f_0, _host_0, _seq_0, _sample_0, _now_0);
+  } else if (_e_0.$ === "Classify") {
+    const _seal_0 = _e_0["seal"];
+    const _floor_0 = _e_0["floor"];
+    return $Bool_pick((0 < _seal_0), {$: "FloorSet", "seal": _seal_0, "floor": _floor_0}, {$: "Deny"});
+  } else if (_e_0.$ === "PresenceAt") {
+    const _pr_0 = _e_0["presence"];
+    return {$: "ScreenSet", "screen": $$______core_kernel_screen_set_presence(_sp_0, _pr_0)};
+  } else if (_e_0.$ === "ScreenSig") {
+    const _sig_0 = _e_0["sig"];
+    return $______core_kernel_screen_signal(_p_0, _sp_0, _sig_0);
+  } else if (_e_0.$ === "Brake") {
+    const _dev_0 = _e_0["device"];
+    const _c_0 = _e_0["cut"];
+    return $Bool_pick($$______core_kernel_member(_p_0, _dev_0), $$______core_kernel_cut(_p_0, _sp_0, _disputes_0, _c_0), {$: "Deny"});
+  } else if (_e_0.$ === "Owner") {
+    const _dev_1 = _e_0["device"];
+    const _rev_0 = _e_0["rev"];
+    const _now_1 = _e_0["now"];
+    const _cmd_0 = _e_0["order"];
+    const _x_0 = $$Bool_not($$______core_kernel_owner_needs_rev(_cmd_0));
+    const _x_1 = $$Nat_is_eq(_rev_0, _n_0);
+    const _rev_ok_0 = (_x_0 || _x_1);
+    return $Bool_pick($$Bool_and($$______core_kernel_member(_p_0, _dev_1), _rev_ok_0), $$______core_kernel_order({$: "St", "next": _n_0, "policy": _p_0, "budget": __0, "table": __1, "floors": __2, "screen": _sp_0, "items": __3, "board": __4, "checks": __5, "disputes": _disputes_0, "res": __6, "alerts": __7, "fleet": _f_0}, _now_1, _cmd_0), {$: "Deny"});
+  } else if (_e_0.$ === "Propose") {
+    const _rev_1 = _e_0["rev"];
+    const _now_2 = _e_0["now"];
+    const _req_0 = _e_0["request"];
+    return $Bool_pick($$Nat_is_eq(_rev_1, _n_0), $$______core_kernel_request({$: "St", "next": _n_0, "policy": _p_0, "budget": __0, "table": __1, "floors": __2, "screen": _sp_0, "items": __3, "board": __4, "checks": __5, "disputes": _disputes_0, "res": __6, "alerts": __7, "fleet": _f_0}, _now_2, _req_0), {$: "Deny"});
+  } else {
+    const _now_3 = _e_0["now"];
+    const _r_0 = _e_0["record"];
+    return $______core_kernel_record({$: "St", "next": _n_0, "policy": _p_0, "budget": __0, "table": __1, "floors": __2, "screen": _sp_0, "items": __3, "board": __4, "checks": __5, "disputes": _disputes_0, "res": __6, "alerts": __7, "fleet": _f_0}, _now_3, _r_0);
   }
 }
 
@@ -5464,15 +5576,6 @@ function $______src_fold_ops_apply_withdraw(_app_0, _ts_0, _eid_0, _qid_0, _r_0)
 
 function $______src_fold_ops_mark_seen_job(_jobs_0, _key_0, _ts_0) {
   return $______src_fold_ops_mark_seen_m($$______src_model_get_job(_jobs_0, _key_0), _jobs_0, _key_0, _ts_0);
-}
-
-function $______src_fold_ops_core_step_state(_o_0) {
-  const _s_0 = _o_0["state"];
-  return _s_0;
-}
-
-function $______core_kernel_step(_s_0, _e_0) {
-  return $______core_kernel_commit(_s_0, $$______core_kernel_judge(_s_0, _e_0));
 }
 
 function $______src_fold_ops_core_next(_s_0) {
@@ -5758,1025 +5861,6 @@ function $______src_display_repeat($0, $1, $2) {
         continue;
       }
     }
-  }
-}
-
-function $Map_set_fin(_r_0) {
-  const _m2_0 = _r_0["fst"];
-  const _t_0 = _r_0["snd"];
-  const _t_1 = _t_0["fst"];
-  if (_t_1.$ === "None") {
-    return _m2_0;
-  } else {
-    const _x_0 = _t_1["value"];
-    const _t_2 = _t_0["snd"];
-    const _key_0 = _t_2["fst"];
-    const _t_3 = _t_2["snd"];
-    if (_t_3.$ === "None") {
-      return {$: "MLeaf", "key": _key_0, "val": _x_0};
-    } else {
-      const _p_0 = _t_3["value"];
-      return $Map_ins(_m2_0, _key_0, _x_0, _p_0);
-    }
-  }
-}
-
-function $Map_upd_leaf(_v_0, _x_0, _k_0, _key_0) {
-  return $Map_upd_fin(_v_0, _x_0, _k_0, _key_0, $$Map_diff(_key_0, _k_0, 0));
-}
-
-function $Map_upd_go(_node_0, _x_0, _kb_0) {
-  if (_node_0.$ === "MNode") {
-    const _p_0 = _node_0["pos"];
-    const _t_0 = _node_0["lo"];
-    if (_t_0.$ === "MLeaf") {
-      const _k_0 = _t_0["key"];
-      const _v_0 = _t_0["val"];
-      const _t_1 = _node_0["hi"];
-      if (_t_1.$ === "MLeaf") {
-        const _k_1 = _t_1["key"];
-        const _v_1 = _t_1["val"];
-        const _key_0 = _kb_0["fst"];
-        const _t_2 = _kb_0["snd"];
-        if (!_t_2) {
-          return $Map_lo(_p_0, {$: "MLeaf", "key": _k_1, "val": _v_1}, $$Map_upd_leaf(_v_0, _x_0, _k_0, _key_0));
-        } else {
-          return $Map_hi(_p_0, {$: "MLeaf", "key": _k_0, "val": _v_0}, $$Map_upd_leaf(_v_1, _x_0, _k_1, _key_0));
-        }
-      } else if (_t_1.$ === "MNode") {
-        const _q_0 = _t_1["pos"];
-        const _c_0 = _t_1["lo"];
-        const _d_0 = _t_1["hi"];
-        const _key_1 = _kb_0["fst"];
-        const _t_3 = _kb_0["snd"];
-        if (!_t_3) {
-          return $Map_lo(_p_0, {$: "MNode", "pos": _q_0, "lo": _c_0, "hi": _d_0}, $$Map_upd_leaf(_v_0, _x_0, _k_0, _key_1));
-        } else {
-          return $Map_hi(_p_0, {$: "MLeaf", "key": _k_0, "val": _v_0}, $$Map_upd_go({$: "MNode", "pos": _q_0, "lo": _c_0, "hi": _d_0}, _x_0, $$Map_bit(_key_1, _q_0)));
-        }
-      } else {
-        const _key_2 = _kb_0["fst"];
-        const _t_4 = _kb_0["snd"];
-        if (!_t_4) {
-          return $Map_lo(_p_0, _t_1, $$Map_upd_leaf(_v_0, _x_0, _k_0, _key_2));
-        } else {
-          return {$: "Tuple", "fst": {$: "MNode", "pos": _p_0, "lo": {$: "MLeaf", "key": _k_0, "val": _v_0}, "hi": _t_1}, "snd": {$: "Tuple", "fst": {$: "Some", "value": _x_0}, "snd": {$: "Tuple", "fst": _key_2, "snd": {$: "None"}}}};
-        }
-      }
-    } else if (_t_0.$ === "MNode") {
-      const _q_1 = _t_0["pos"];
-      const _c_1 = _t_0["lo"];
-      const _d_1 = _t_0["hi"];
-      const _t_5 = _node_0["hi"];
-      if (_t_5.$ === "MLeaf") {
-        const _k_2 = _t_5["key"];
-        const _v_2 = _t_5["val"];
-        const _key_3 = _kb_0["fst"];
-        const _t_6 = _kb_0["snd"];
-        if (!_t_6) {
-          return $Map_lo(_p_0, {$: "MLeaf", "key": _k_2, "val": _v_2}, $$Map_upd_go({$: "MNode", "pos": _q_1, "lo": _c_1, "hi": _d_1}, _x_0, $$Map_bit(_key_3, _q_1)));
-        } else {
-          return $Map_hi(_p_0, {$: "MNode", "pos": _q_1, "lo": _c_1, "hi": _d_1}, $$Map_upd_leaf(_v_2, _x_0, _k_2, _key_3));
-        }
-      } else if (_t_5.$ === "MNode") {
-        const _q_2 = _t_5["pos"];
-        const _c_2 = _t_5["lo"];
-        const _d_2 = _t_5["hi"];
-        const _key_4 = _kb_0["fst"];
-        const _t_7 = _kb_0["snd"];
-        if (!_t_7) {
-          return $Map_lo(_p_0, {$: "MNode", "pos": _q_2, "lo": _c_2, "hi": _d_2}, $$Map_upd_go({$: "MNode", "pos": _q_1, "lo": _c_1, "hi": _d_1}, _x_0, $$Map_bit(_key_4, _q_1)));
-        } else {
-          return $Map_hi(_p_0, {$: "MNode", "pos": _q_1, "lo": _c_1, "hi": _d_1}, $$Map_upd_go({$: "MNode", "pos": _q_2, "lo": _c_2, "hi": _d_2}, _x_0, $$Map_bit(_key_4, _q_2)));
-        }
-      } else {
-        const _key_5 = _kb_0["fst"];
-        const _t_8 = _kb_0["snd"];
-        if (!_t_8) {
-          return $Map_lo(_p_0, _t_5, $$Map_upd_go({$: "MNode", "pos": _q_1, "lo": _c_1, "hi": _d_1}, _x_0, $$Map_bit(_key_5, _q_1)));
-        } else {
-          return {$: "Tuple", "fst": {$: "MNode", "pos": _p_0, "lo": {$: "MNode", "pos": _q_1, "lo": _c_1, "hi": _d_1}, "hi": _t_5}, "snd": {$: "Tuple", "fst": {$: "Some", "value": _x_0}, "snd": {$: "Tuple", "fst": _key_5, "snd": {$: "None"}}}};
-        }
-      }
-    } else {
-      const _t_9 = _node_0["hi"];
-      if (_t_9.$ === "MLeaf") {
-        const _k_3 = _t_9["key"];
-        const _v_3 = _t_9["val"];
-        const _key_6 = _kb_0["fst"];
-        const _t_10 = _kb_0["snd"];
-        if (_t_10) {
-          return $Map_hi(_p_0, _t_0, $$Map_upd_leaf(_v_3, _x_0, _k_3, _key_6));
-        } else {
-          return {$: "Tuple", "fst": {$: "MNode", "pos": _p_0, "lo": _t_0, "hi": {$: "MLeaf", "key": _k_3, "val": _v_3}}, "snd": {$: "Tuple", "fst": {$: "Some", "value": _x_0}, "snd": {$: "Tuple", "fst": _key_6, "snd": {$: "None"}}}};
-        }
-      } else if (_t_9.$ === "MNode") {
-        const _q_3 = _t_9["pos"];
-        const _c_3 = _t_9["lo"];
-        const _d_3 = _t_9["hi"];
-        const _key_7 = _kb_0["fst"];
-        const _t_11 = _kb_0["snd"];
-        if (_t_11) {
-          return $Map_hi(_p_0, _t_0, $$Map_upd_go({$: "MNode", "pos": _q_3, "lo": _c_3, "hi": _d_3}, _x_0, $$Map_bit(_key_7, _q_3)));
-        } else {
-          return {$: "Tuple", "fst": {$: "MNode", "pos": _p_0, "lo": _t_0, "hi": {$: "MNode", "pos": _q_3, "lo": _c_3, "hi": _d_3}}, "snd": {$: "Tuple", "fst": {$: "Some", "value": _x_0}, "snd": {$: "Tuple", "fst": _key_7, "snd": {$: "None"}}}};
-        }
-      } else {
-        const _key_8 = _kb_0["fst"];
-        return {$: "Tuple", "fst": {$: "MNode", "pos": _p_0, "lo": _t_0, "hi": _t_9}, "snd": {$: "Tuple", "fst": {$: "Some", "value": _x_0}, "snd": {$: "Tuple", "fst": _key_8, "snd": {$: "None"}}}};
-      }
-    }
-  } else {
-    const _key_9 = _kb_0["fst"];
-    return {$: "Tuple", "fst": _node_0, "snd": {$: "Tuple", "fst": {$: "Some", "value": _x_0}, "snd": {$: "Tuple", "fst": _key_9, "snd": {$: "None"}}}};
-  }
-}
-
-function $______src_fold_ops_upsert_job_m(_mj_0, _jobs_0, _order_0, _key_0, _nm_0, _st_0, _ask_0, _rep_0, _nxt_0, _ts_0) {
-  if (_mj_0.$ === "None") {
-    return {$: "URes", "jobs": $$Map_set(_jobs_0, _key_0, {$: "JobRec", "key": _key_0, "name": $$______src_fold_ops_non_empty(_nm_0, _key_0), "state": _st_0, "asked": _ask_0, "report": _rep_0, "next_step": _nxt_0, "times": {$: "Times", "updated_at": _ts_0, "news_at": _ts_0, "seen_at": 0, "previous_news_high": 0}, "revision": 1, "seen_revision": 0}), "order": {$: "Con", "head": _key_0, "tail": _order_0}};
-  } else {
-    const _t_0 = _mj_0["value"];
-    const _old_nm_0 = _t_0["name"];
-    const _old_st_0 = _t_0["state"];
-    const _old_ask_0 = _t_0["asked"];
-    const _old_rep_0 = _t_0["report"];
-    const _old_nxt_0 = _t_0["next_step"];
-    const _t_1 = _t_0["times"];
-    const _old_news_0 = _t_1["news_at"];
-    const _seen_0 = _t_1["seen_at"];
-    const _prior_0 = _t_1["previous_news_high"];
-    const _rev_0 = _t_0["revision"];
-    const _read_rev_0 = _t_0["seen_revision"];
-    const _high_0 = $$Bool_pick((_old_st_0 === "done"), (_prior_0 > _old_news_0 ? _prior_0 : _old_news_0), _prior_0);
-    const _st2_0 = $$______src_fold_ops_non_empty(_st_0, _old_st_0);
-    const _news2_0 = $$Bool_pick((_st2_0 === "done"), _ts_0, _old_news_0);
-    return {$: "URes", "jobs": $$Map_set(_jobs_0, _key_0, {$: "JobRec", "key": _key_0, "name": $$______src_fold_ops_non_empty(_nm_0, _old_nm_0), "state": _st2_0, "asked": $$______src_fold_ops_non_empty(_ask_0, _old_ask_0), "report": $$______src_fold_ops_non_empty(_rep_0, _old_rep_0), "next_step": $$______src_fold_ops_non_empty(_nxt_0, _old_nxt_0), "times": {$: "Times", "updated_at": _ts_0, "news_at": _news2_0, "seen_at": _seen_0, "previous_news_high": _high_0}, "revision": $$______flow_attention_kernel_advance(_rev_0), "seen_revision": _read_rev_0}), "order": _order_0};
-  }
-}
-
-function $______src_fold_ops_amend_open_q_step(_hit_0, _c_0, _it_0, _ts_0) {
-  if (!_hit_0) {
-    return _c_0;
-  } else {
-    return $______src_fold_ops_core_step_state($$______core_kernel_step(_c_0, {$: "Owner", "device": 0, "rev": $$______src_fold_ops_core_next(_c_0), "now": _ts_0, "order": {$: "AmendReplace", "item": _it_0, "keeper": 1, "new_limit": 0, "req_checks": {$: "Con", "head": 1, "tail": {$: "Nil"}}, "after": {$: "Nil"}, "evidence": 0}}));
-  }
-}
-
-function $______src_fold_ops_cm_policy(_cm_0) {
-  const _pol_0 = _cm_0["policy"];
-  return _pol_0;
-}
-
-function $______rules_channel_kernel_effective_risk(_board_floor_0, _card_floor_0, _agent_kind_0) {
-  return $______rules_channel_kernel_risk_join(_board_floor_0, $$______rules_channel_kernel_risk_join(_card_floor_0, _agent_kind_0));
-}
-
-function $______src_model_policy_card_floor(_p_0, _key_0) {
-  const _cf_0 = _p_0["card_floors"];
-  return $______src_model_get_card_floor_p($$Map_has(_cf_0, _key_0), _key_0);
-}
-
-function $______src_model_kind_risk(_kd_0) {
-  return $Bool_pick($$______src_words_kind_is_undoable(_kd_0), {$: "RlLocal"}, $$Bool_pick($$______src_words_kind_is_protected(_kd_0), {$: "RlProtected"}, {$: "RlUnknown"}));
-}
-
-function $______src_model_risk_to_core(_r_0) {
-  if (_r_0.$ === "RlLocal") {
-    return {$: "Local"};
-  } else if (_r_0.$ === "RlProtected") {
-    return {$: "Protected"};
-  } else {
-    return {$: "Unknown"};
-  }
-}
-
-function $______src_fold_ops_make_plan(_seal_0, _ts_0) {
-  const _x_0 = (3650 );
-  const _x_1 = (86400000 );
-  const _x_2 = nat_chk(_x_0 * _x_1);
-  const _dl_0 = nat_chk(_ts_0 + _x_2);
-  return {$: "PlanOf", "seal": _seal_0, "scope": 1, "cost": {$: "PairCost", "cash": 0, "model": 0}, "deadline": _dl_0, "claim": {$: "Local"}, "path": {$: "Route", "kind": {$: "ReadOnly"}, "first": {$: "From", "key": 1, "label": {$: "Private"}, "may_export": true}, "rest": {$: "Nil"}, "dest": 2}};
-}
-
-function $______src_fold_ops_finish_ask(_app_0, _eid_0, _jk_0, _kd_0, _ti_0, _bd_0, _dt_0, _rc_0, _wh_0, _mw_0, _cs_0, _ts_0, _seal_0, _out_0) {
-  const __0 = _app_0["core"];
-  const _cm_0 = _app_0["clock"];
-  const _jobs_0 = _app_0["jobs"];
-  const _order_0 = _app_0["job_order"];
-  const _qs_0 = _app_0["questions"];
-  const _se_0 = _app_0["seen_eids"];
-  const _eq_0 = _app_0["eid_qid"];
-  const _rej_0 = _app_0["rejections"];
-  const _s_fin_0 = _out_0["state"];
-  const _t_0 = _out_0["reply"];
-  if (_t_0.$ === "BoardNote") {
-    const _t_1 = _t_0["receipt"];
-    if (_t_1.$ === "Held") {
-      const _qid_0 = _t_1["qid"];
-      const _it_0 = _t_1["item"];
-      const _pol2_0 = $$______src_model_policy_raise_card($$______src_fold_ops_cm_policy(_cm_0), _jk_0, $$______src_model_kind_risk(_kd_0));
-      return $______src_fold_ops_finish_ask_u(_s_fin_0, $$______src_fold_ops_with_policy(_cm_0, _ts_0, _pol2_0), $$______src_fold_ops_ensure_job(_jobs_0, _order_0, _jk_0, _ti_0, _ts_0), _qs_0, _se_0, _eq_0, _rej_0, _eid_0, _qid_0, {$: "QRec", "qid": _qid_0, "item_id": _it_0, "seal": _seal_0, "eid": _eid_0, "job_key": _jk_0, "kind": _kd_0, "title": _ti_0, "body": _bd_0, "details": _dt_0, "rec": _rc_0, "why": _wh_0, "meanwhile": _mw_0, "cost": _cs_0, "asked_at": _ts_0, "status": {$: "QsOpen"}});
-    } else {
-      return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "ask_denied")};
-    }
-  } else {
-    return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "ask_denied")};
-  }
-}
-
-function $______src_fold_ops_apply_replace_m(_mq_0, _app_0, _ts_0, _eid_0, _seal_0, _oq_0, _kd_0, _ti_0, _bd_0, _dt_0, _rc_0, _wh_0, _mw_0, _cs_0) {
-  if (_mq_0.$ === "None") {
-    const _c_0 = _app_0["core"];
-    const _cm_0 = _app_0["clock"];
-    const _jobs_0 = _app_0["jobs"];
-    const _order_0 = _app_0["job_order"];
-    const _qs_0 = _app_0["questions"];
-    const _se_0 = _app_0["seen_eids"];
-    const _eq_0 = _app_0["eid_qid"];
-    const _rej_0 = _app_0["rejections"];
-    return {$: "AppState", "core": _c_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "replace_denied")};
-  } else {
-    const _old_q_0 = _mq_0["value"];
-    const _c0_0 = _app_0["core"];
-    const _cm_1 = _app_0["clock"];
-    const _jobs_1 = _app_0["jobs"];
-    const _order_1 = _app_0["job_order"];
-    const _qs_1 = _app_0["questions"];
-    const _se_1 = _app_0["seen_eids"];
-    const _eq_1 = _app_0["eid_qid"];
-    const _rej_1 = _app_0["rejections"];
-    const _dg_0 = $$Bool_and($$______src_model_q_needs_sig(_c0_0, _old_q_0), $$______src_words_kind_is_undoable(_kd_0));
-    return $______src_fold_ops_replace_downgrade_ok(_dg_0, {$: "AppState", "core": _c0_0, "clock": _cm_1, "jobs": _jobs_1, "job_order": _order_1, "questions": _qs_1, "seen_eids": _se_1, "eid_qid": _eq_1, "rejections": _rej_1}, _ts_0, _eid_0, _seal_0, _oq_0, $$______src_fold_ops_q_job_key(_old_q_0), _kd_0, _ti_0, _bd_0, _dt_0, _rc_0, _wh_0, _mw_0, _cs_0);
-  }
-}
-
-function $______src_fold_ops_bump_clock(_cm_0, _ts_0) {
-  const _sl_0 = _cm_0["stop_line"];
-  const _rs_0 = _cm_0["renew_seq"];
-  const _cs_0 = _cm_0["clock_seq"];
-  const _bid_0 = _cm_0["board_id"];
-  const _pol_0 = _cm_0["policy"];
-  return {$: "CMeta", "last_at": _ts_0, "stop_line": _sl_0, "renew_seq": _rs_0, "clock_seq": _cs_0, "board_id": _bid_0, "policy": _pol_0};
-}
-
-function $______src_fold_ops_set_q_state(_qs_0, _qid_0, _st_0) {
-  return $______src_fold_ops_put_q_state_m($$______src_model_q_find(_qs_0, _qid_0), _qs_0, _qid_0, _st_0);
-}
-
-function $______src_fold_ops_try_answer_m(_core_0, _mq_0, _qid_0, _seal_0, _choice_0, _signed_0, _ts_0) {
-  if (_mq_0.$ === "None") {
-    return {$: "AnsRefused", "reason": "unknown_question"};
-  } else {
-    const _q_0 = _mq_0["value"];
-    return $______src_fold_ops_try_answer_choice((_choice_0 === "yes"), _core_0, _q_0, _qid_0, _seal_0, _choice_0, _signed_0, _ts_0);
-  }
-}
-
-function $______src_fold_ops_finish_dismiss(_app_0, _eid_0, _qid_0, _ts_0, _out_0) {
-  const __0 = _app_0["core"];
-  const _cm_0 = _app_0["clock"];
-  const _jobs_0 = _app_0["jobs"];
-  const _order_0 = _app_0["job_order"];
-  const _qs_0 = _app_0["questions"];
-  const _se_0 = _app_0["seen_eids"];
-  const _eq_0 = _app_0["eid_qid"];
-  const _rej_0 = _app_0["rejections"];
-  const _c2_0 = _out_0["state"];
-  const _t_0 = _out_0["reply"];
-  if (_t_0.$ === "BoardNote") {
-    const _t_1 = _t_0["receipt"];
-    if (_t_1.$ === "Dismissed") {
-      return {$: "AppState", "core": _c2_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": $$______src_fold_ops_set_q_state(_qs_0, _qid_0, {$: "QsDismissed"}), "seen_eids": $$Map_set(_se_0, _eid_0, "ok"), "eid_qid": _eq_0, "rejections": _rej_0};
-    } else {
-      return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": _rej_0};
-    }
-  } else {
-    return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": _rej_0};
-  }
-}
-
-function $______src_fold_ops_finish_withdraw(_app_0, _eid_0, _qid_0, _r_0, _ts_0, _out_0) {
-  const __0 = _app_0["core"];
-  const _cm_0 = _app_0["clock"];
-  const _jobs_0 = _app_0["jobs"];
-  const _order_0 = _app_0["job_order"];
-  const _qs_0 = _app_0["questions"];
-  const _se_0 = _app_0["seen_eids"];
-  const _eq_0 = _app_0["eid_qid"];
-  const _rej_0 = _app_0["rejections"];
-  const _c2_0 = _out_0["state"];
-  const _t_0 = _out_0["reply"];
-  if (_t_0.$ === "BoardNote") {
-    const _t_1 = _t_0["receipt"];
-    if (_t_1.$ === "Withdrawn") {
-      return {$: "AppState", "core": _c2_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": $$______src_fold_ops_set_q_state(_qs_0, _qid_0, {$: "QsWithdrawn", "reason": _r_0}), "seen_eids": $$Map_set(_se_0, _eid_0, "ok"), "eid_qid": _eq_0, "rejections": _rej_0};
-    } else {
-      return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": _rej_0};
-    }
-  } else {
-    return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": _rej_0};
-  }
-}
-
-function $______src_fold_ops_mark_seen_m(_mj_0, _jobs_0, _key_0, _ts_0) {
-  if (_mj_0.$ === "None") {
-    return _jobs_0;
-  } else {
-    const _t_0 = _mj_0["value"];
-    const _nm_0 = _t_0["name"];
-    const _st_0 = _t_0["state"];
-    const _ask_0 = _t_0["asked"];
-    const _rep_0 = _t_0["report"];
-    const _nxt_0 = _t_0["next_step"];
-    const _t_1 = _t_0["times"];
-    const _upd_0 = _t_1["updated_at"];
-    const _news_0 = _t_1["news_at"];
-    const _old_seen_0 = _t_1["seen_at"];
-    const _high_0 = _t_1["previous_news_high"];
-    const _rev_0 = _t_0["revision"];
-    return $Map_set(_jobs_0, _key_0, {$: "JobRec", "key": _key_0, "name": _nm_0, "state": _st_0, "asked": _ask_0, "report": _rep_0, "next_step": _nxt_0, "times": {$: "Times", "updated_at": _upd_0, "news_at": _news_0, "seen_at": $$______src_fold_ops_clamp_now(_ts_0, _old_seen_0), "previous_news_high": _high_0}, "revision": _rev_0, "seen_revision": _rev_0});
-  }
-}
-
-function $______core_kernel_commit(_s_0, _candidate_0) {
-  const _d_0 = $$Bool_pick($$______core_kernel_gate(_s_0, _candidate_0), _candidate_0, {$: "Deny"});
-  return {$: "Out", "state": $$______core_kernel_advance(_s_0, _d_0), "reply": _d_0};
-}
-
-function $______core_kernel_judge(_s_0, _e_0) {
-  const _n_0 = _s_0["next"];
-  const _p_0 = _s_0["policy"];
-  const __0 = _s_0["budget"];
-  const __1 = _s_0["table"];
-  const __2 = _s_0["floors"];
-  const _sp_0 = _s_0["screen"];
-  const __3 = _s_0["items"];
-  const __4 = _s_0["board"];
-  const __5 = _s_0["checks"];
-  const _disputes_0 = _s_0["disputes"];
-  const __6 = _s_0["res"];
-  const __7 = _s_0["alerts"];
-  const _f_0 = _s_0["fleet"];
-  if (_e_0.$ === "Untrusted") {
-    return {$: "Deny"};
-  } else if (_e_0.$ === "Tick") {
-    return {$: "Deny"};
-  } else if (_e_0.$ === "Notice") {
-    return {$: "Deny"};
-  } else if (_e_0.$ === "Report") {
-    const _host_0 = _e_0["host"];
-    const _seq_0 = _e_0["seq"];
-    const _sample_0 = _e_0["sample"];
-    const _now_0 = _e_0["now"];
-    return $______core_kernel_report(_f_0, _host_0, _seq_0, _sample_0, _now_0);
-  } else if (_e_0.$ === "Classify") {
-    const _seal_0 = _e_0["seal"];
-    const _floor_0 = _e_0["floor"];
-    return $Bool_pick((0 < _seal_0), {$: "FloorSet", "seal": _seal_0, "floor": _floor_0}, {$: "Deny"});
-  } else if (_e_0.$ === "PresenceAt") {
-    const _pr_0 = _e_0["presence"];
-    return {$: "ScreenSet", "screen": $$______core_kernel_screen_set_presence(_sp_0, _pr_0)};
-  } else if (_e_0.$ === "ScreenSig") {
-    const _sig_0 = _e_0["sig"];
-    return $______core_kernel_screen_signal(_p_0, _sp_0, _sig_0);
-  } else if (_e_0.$ === "Brake") {
-    const _dev_0 = _e_0["device"];
-    const _c_0 = _e_0["cut"];
-    return $Bool_pick($$______core_kernel_member(_p_0, _dev_0), $$______core_kernel_cut(_p_0, _sp_0, _disputes_0, _c_0), {$: "Deny"});
-  } else if (_e_0.$ === "Owner") {
-    const _dev_1 = _e_0["device"];
-    const _rev_0 = _e_0["rev"];
-    const _now_1 = _e_0["now"];
-    const _cmd_0 = _e_0["order"];
-    const _x_0 = $$Bool_not($$______core_kernel_owner_needs_rev(_cmd_0));
-    const _x_1 = $$Nat_is_eq(_rev_0, _n_0);
-    const _rev_ok_0 = (_x_0 || _x_1);
-    return $Bool_pick($$Bool_and($$______core_kernel_member(_p_0, _dev_1), _rev_ok_0), $$______core_kernel_order({$: "St", "next": _n_0, "policy": _p_0, "budget": __0, "table": __1, "floors": __2, "screen": _sp_0, "items": __3, "board": __4, "checks": __5, "disputes": _disputes_0, "res": __6, "alerts": __7, "fleet": _f_0}, _now_1, _cmd_0), {$: "Deny"});
-  } else if (_e_0.$ === "Propose") {
-    const _rev_1 = _e_0["rev"];
-    const _now_2 = _e_0["now"];
-    const _req_0 = _e_0["request"];
-    return $Bool_pick($$Nat_is_eq(_rev_1, _n_0), $$______core_kernel_request({$: "St", "next": _n_0, "policy": _p_0, "budget": __0, "table": __1, "floors": __2, "screen": _sp_0, "items": __3, "board": __4, "checks": __5, "disputes": _disputes_0, "res": __6, "alerts": __7, "fleet": _f_0}, _now_2, _req_0), {$: "Deny"});
-  } else {
-    const _now_3 = _e_0["now"];
-    const _r_0 = _e_0["record"];
-    return $______core_kernel_record({$: "St", "next": _n_0, "policy": _p_0, "budget": __0, "table": __1, "floors": __2, "screen": _sp_0, "items": __3, "board": __4, "checks": __5, "disputes": _disputes_0, "res": __6, "alerts": __7, "fleet": _f_0}, _now_3, _r_0);
-  }
-}
-
-function $______src_model_parse_risk(_lv_0) {
-  return $Bool_pick((_lv_0 === "protected"), {$: "RlProtected"}, $$Bool_pick((_lv_0 === "unknown"), {$: "RlUnknown"}, {$: "RlLocal"}));
-}
-
-function $______src_model_policy_raise_board(_p_0, _lv_0) {
-  const _bf_0 = _p_0["board_floor"];
-  const _cf_0 = _p_0["card_floors"];
-  const _hs_0 = _p_0["holds"];
-  const _ids_0 = _p_0["signers"];
-  return {$: "Policy", "board_floor": $$______rules_channel_kernel_risk_join(_bf_0, _lv_0), "card_floors": _cf_0, "holds": _hs_0, "signers": _ids_0};
-}
-
-function $______src_model_policy_raise_card(_p_0, _key_0, _lv_0) {
-  const _bf_0 = _p_0["board_floor"];
-  const _cf_0 = _p_0["card_floors"];
-  const _hs_0 = _p_0["holds"];
-  const _ids_0 = _p_0["signers"];
-  const _cur_0 = $$______src_model_get_card_floor_p($$Map_has(_cf_0, _key_0), _key_0);
-  return {$: "Policy", "board_floor": _bf_0, "card_floors": $$Map_set(_cf_0, _key_0, $$______rules_channel_kernel_risk_join(_cur_0, _lv_0)), "holds": _hs_0, "signers": _ids_0};
-}
-
-function $______src_model_set_signers(_p_0, _ids_0) {
-  const _bf_0 = _p_0["board_floor"];
-  const _cf_0 = _p_0["card_floors"];
-  const _hs_0 = _p_0["holds"];
-  return {$: "Policy", "board_floor": _bf_0, "card_floors": _cf_0, "holds": _hs_0, "signers": _ids_0};
-}
-
-function $______rules_channel_kernel_risk_needs_sig(_r_0) {
-  if (_r_0.$ === "RlLocal") {
-    return false;
-  } else if (_r_0.$ === "RlProtected") {
-    return true;
-  } else {
-    return true;
-  }
-}
-
-function $______src_fold_ops_reclassify_open_qs($0, $1, $2, $3, $4) {
-  for (;;) {
-    {
-      const _qs_0 = $0;
-      const _c_0 = $1;
-      const _all_cards_0 = $2;
-      const _key_0 = $3;
-      const _rk_0 = $4;
-      if (_qs_0.$ === "Nil") {
-        return _c_0;
-      } else {
-        const _t_0 = _qs_0["head"];
-        const _seal_0 = _t_0["seal"];
-        const _jk_0 = _t_0["job_key"];
-        const _t_1 = _t_0["status"];
-        if (_t_1.$ === "QsOpen") {
-          const _rest_0 = _qs_0["tail"];
-          const _x_0 = (_jk_0 === _key_0);
-          const _hit_0 = (_all_cards_0 || _x_0);
-          const _c2_0 = $$Bool_pick(_hit_0, $$______src_fold_ops_core_step_state($$______core_kernel_step(_c_0, {$: "Classify", "seal": _seal_0, "floor": _rk_0})), _c_0);
-          $0 = _rest_0;
-          $1 = _c2_0;
-          $2 = _all_cards_0;
-          $3 = _key_0;
-          $4 = _rk_0;
-          continue;
-        } else {
-          const _rest_1 = _qs_0["tail"];
-          $0 = _rest_1;
-          $1 = _c_0;
-          $2 = _all_cards_0;
-          $3 = _key_0;
-          $4 = _rk_0;
-          continue;
-        }
-      }
-    }
-  }
-}
-
-function $______src_fold_ops_with_policy(_cm_0, _ts_0, _pol_0) {
-  const _sl_0 = _cm_0["stop_line"];
-  const _rs_0 = _cm_0["renew_seq"];
-  const _cs_0 = _cm_0["clock_seq"];
-  const _bid_0 = _cm_0["board_id"];
-  return {$: "CMeta", "last_at": _ts_0, "stop_line": _sl_0, "renew_seq": _rs_0, "clock_seq": _cs_0, "board_id": _bid_0, "policy": _pol_0};
-}
-
-function $______rules_hold_kernel_receive(_st_0, _now_0, _delay_0) {
-  if (_st_0.$ === "HNone") {
-    return {$: "HPending", "received_at": _now_0, "delay": $$______rules_hold_kernel_effective_delay(_delay_0)};
-  } else {
-    return _st_0;
-  }
-}
-
-function $______src_model_hold_put(_hs_0, _hid_0, _h_0) {
-  if (_hs_0.$ === "Nil") {
-    return {$: "Con", "head": _h_0, "tail": {$: "Nil"}};
-  } else {
-    const _t_0 = _hs_0["head"];
-    const _id_0 = _t_0["hold_eid"];
-    const _op_0 = _t_0["op"];
-    const _q_0 = _t_0["qid"];
-    const _sl_0 = _t_0["seal"];
-    const _rev_0 = _t_0["card_rev"];
-    const _ctx_0 = _t_0["ctx_sha"];
-    const _txt_0 = _t_0["sign_text"];
-    const _st_0 = _t_0["state"];
-    const _t_1 = _hs_0["tail"];
-    return $Bool_pick((_id_0 === _hid_0), {$: "Con", "head": _h_0, "tail": _t_1}, {$: "Con", "head": {$: "HoldRec", "hold_eid": _id_0, "op": _op_0, "qid": _q_0, "seal": _sl_0, "card_rev": _rev_0, "ctx_sha": _ctx_0, "sign_text": _txt_0, "state": _st_0}, "tail": $$______src_model_hold_put(_t_1, _hid_0, _h_0)});
-  }
-}
-
-function $______src_model_policy_set_holds(_p_0, _hs_0) {
-  const _bf_0 = _p_0["board_floor"];
-  const _cf_0 = _p_0["card_floors"];
-  const _ids_0 = _p_0["signers"];
-  return {$: "Policy", "board_floor": _bf_0, "card_floors": _cf_0, "holds": _hs_0, "signers": _ids_0};
-}
-
-function $______src_fold_ops_finish_hold_shown(_mh_0, _app_0, _ts_0, _eid_0, _hid_0, _tty_0, _tot_0, _bot_0) {
-  if (_mh_0.$ === "None") {
-    const _c_0 = _app_0["core"];
-    const _cm_0 = _app_0["clock"];
-    const _jobs_0 = _app_0["jobs"];
-    const _order_0 = _app_0["job_order"];
-    const _qs_0 = _app_0["questions"];
-    const _se_0 = _app_0["seen_eids"];
-    const _eq_0 = _app_0["eid_qid"];
-    const _rej_0 = _app_0["rejections"];
-    return {$: "AppState", "core": _c_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "refused"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "unknown_hold")};
-  } else {
-    const _t_0 = _mh_0["value"];
-    const _id_0 = _t_0["hold_eid"];
-    const _op_0 = _t_0["op"];
-    const _q_0 = _t_0["qid"];
-    const _sl_0 = _t_0["seal"];
-    const _rev_0 = _t_0["card_rev"];
-    const _ctx_0 = _t_0["ctx_sha"];
-    const _txt_0 = _t_0["sign_text"];
-    const _st_0 = _t_0["state"];
-    const _c_1 = _app_0["core"];
-    const _cm_1 = _app_0["clock"];
-    const _jobs_1 = _app_0["jobs"];
-    const _order_1 = _app_0["job_order"];
-    const _qs_1 = _app_0["questions"];
-    const _se_1 = _app_0["seen_eids"];
-    const _eq_1 = _app_0["eid_qid"];
-    const _rej_1 = _app_0["rejections"];
-    const _pol_0 = $$______src_fold_ops_cm_policy(_cm_1);
-    const _hs2_0 = $$______src_model_hold_put($$______src_model_policy_holds(_pol_0), _hid_0, {$: "HoldRec", "hold_eid": _id_0, "op": _op_0, "qid": _q_0, "seal": _sl_0, "card_rev": _rev_0, "ctx_sha": _ctx_0, "sign_text": _txt_0, "state": $$______rules_hold_kernel_mark_shown(_st_0, _ts_0, {$: "Disp", "has_tty": _tty_0, "total_lines": _tot_0, "bottom_shown": _bot_0})});
-    return {$: "AppState", "core": _c_1, "clock": $$______src_fold_ops_with_policy(_cm_1, _ts_0, $$______src_model_policy_set_holds(_pol_0, _hs2_0)), "jobs": _jobs_1, "job_order": _order_1, "questions": _qs_1, "seen_eids": $$Map_set(_se_1, _eid_0, "ok"), "eid_qid": _eq_1, "rejections": _rej_1};
-  }
-}
-
-function $______src_model_hold_find(_hs_0, _hid_0) {
-  if (_hs_0.$ === "Nil") {
-    return {$: "None"};
-  } else {
-    const _t_0 = _hs_0["head"];
-    const _id_0 = _t_0["hold_eid"];
-    const _op_0 = _t_0["op"];
-    const _q_0 = _t_0["qid"];
-    const _sl_0 = _t_0["seal"];
-    const _rev_0 = _t_0["card_rev"];
-    const _ctx_0 = _t_0["ctx_sha"];
-    const _txt_0 = _t_0["sign_text"];
-    const _st_0 = _t_0["state"];
-    const _t_1 = _hs_0["tail"];
-    return $Bool_pick((_id_0 === _hid_0), {$: "Some", "value": {$: "HoldRec", "hold_eid": _id_0, "op": _op_0, "qid": _q_0, "seal": _sl_0, "card_rev": _rev_0, "ctx_sha": _ctx_0, "sign_text": _txt_0, "state": _st_0}}, $$______src_model_hold_find(_t_1, _hid_0));
-  }
-}
-
-function $______src_fold_ops_finish_hold_cancel(_mh_0, _app_0, _ts_0, _eid_0, _hid_0, _reason_0) {
-  if (_mh_0.$ === "None") {
-    const _c_0 = _app_0["core"];
-    const _cm_0 = _app_0["clock"];
-    const _jobs_0 = _app_0["jobs"];
-    const _order_0 = _app_0["job_order"];
-    const _qs_0 = _app_0["questions"];
-    const _se_0 = _app_0["seen_eids"];
-    const _eq_0 = _app_0["eid_qid"];
-    const _rej_0 = _app_0["rejections"];
-    return {$: "AppState", "core": _c_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "refused"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "unknown_hold")};
-  } else {
-    const _t_0 = _mh_0["value"];
-    const _op_0 = _t_0["op"];
-    const _q_0 = _t_0["qid"];
-    const _st_0 = _t_0["state"];
-    const _c_1 = _app_0["core"];
-    const _cm_1 = _app_0["clock"];
-    const _jobs_1 = _app_0["jobs"];
-    const _order_1 = _app_0["job_order"];
-    const _qs_1 = _app_0["questions"];
-    const _se_1 = _app_0["seen_eids"];
-    const _eq_1 = _app_0["eid_qid"];
-    const _rej_1 = _app_0["rejections"];
-    const _pol_0 = $$______src_fold_ops_cm_policy(_cm_1);
-    const _hs_0 = $$______src_model_policy_holds(_pol_0);
-    const _hs2_0 = $$Bool_pick($$______rules_hold_kernel_is_active(_st_0), $$______src_hold_target_cancel(_hs_0, _op_0, _q_0, (_reason_0 === "writer_restarted")), _hs_0);
-    return {$: "AppState", "core": _c_1, "clock": $$______src_fold_ops_with_policy(_cm_1, _ts_0, $$______src_model_policy_set_holds(_pol_0, _hs2_0)), "jobs": _jobs_1, "job_order": _order_1, "questions": _qs_1, "seen_eids": $$Map_set(_se_1, _eid_0, "ok"), "eid_qid": _eq_1, "rejections": _rej_1};
-  }
-}
-
-function $______src_fold_ops_finish_hold_commit(_mh_0, _app_0, _ts_0, _eid_0, _hid_0) {
-  if (_mh_0.$ === "None") {
-    const _c_0 = _app_0["core"];
-    const _cm_0 = _app_0["clock"];
-    const _jobs_0 = _app_0["jobs"];
-    const _order_0 = _app_0["job_order"];
-    const _qs_0 = _app_0["questions"];
-    const _se_0 = _app_0["seen_eids"];
-    const _eq_0 = _app_0["eid_qid"];
-    const _rej_0 = _app_0["rejections"];
-    return {$: "AppState", "core": _c_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "refused"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "unknown_hold")};
-  } else {
-    const _t_0 = _mh_0["value"];
-    const _id_0 = _t_0["hold_eid"];
-    const _op_0 = _t_0["op"];
-    const _q_0 = _t_0["qid"];
-    const _sl_0 = _t_0["seal"];
-    const _rev_0 = _t_0["card_rev"];
-    const _ctx_0 = _t_0["ctx_sha"];
-    const _txt_0 = _t_0["sign_text"];
-    const _st_0 = _t_0["state"];
-    const _st2_0 = $$______rules_hold_kernel_commit(_st_0, _ts_0);
-    return $______src_fold_ops_commit_hold_eff($$Bool_and($$______rules_hold_kernel_is_active(_st_0), $$______rules_hold_kernel_is_effective(_st2_0)), _app_0, _ts_0, _eid_0, _hid_0, _id_0, _op_0, _q_0, _sl_0, _rev_0, _ctx_0, _txt_0, _st2_0);
-  }
-}
-
-function $______src_wait_path_marker(_prefix_0, _text_0, _raw_0) {
-  if (_prefix_0 === "") {
-    return $______src_wait_path_split(_text_0, _raw_0, "");
-  } else {
-    const __0 = _prefix_0.slice(0, char_len(_prefix_0));
-    const __1 = _prefix_0.slice(char_len(_prefix_0));
-    if (_text_0 === "") {
-      return {$: "Next", "key": "", "prose": _raw_0};
-    } else {
-      const _b_0 = _text_0.slice(0, char_len(_text_0));
-      const _t_0 = _text_0.slice(char_len(_text_0));
-      return $______src_wait_path_follow($$Char_is_eq(__0, _b_0), _raw_0, run_clo($______src_wait_path_marker_c0(_t_0,_raw_0,__1)));
-    }
-  }
-}
-
-function $______src_wait_path_marker_c0(_t_0,_raw_0,__1) {
-  return (_x_0) => {
-    return $______src_wait_path_marker(__1, _t_0, _raw_0);
-  }
-}
-function $______src_words_kind_is_undoable(_k_0) {
-  const _x_0 = (_k_0 === "work");
-  const _x_1 = (_k_0 === "setting");
-  const _x_2 = (_k_0 === "local");
-  const _x_3 = (_x_0 || _x_1);
-  const _x_4 = (_k_0 === "draft");
-  const _x_5 = (_x_2 || _x_3);
-  const _x_6 = (_k_0 === "choice");
-  const _x_7 = (_x_4 || _x_5);
-  return (_x_6 || _x_7);
-}
-
-function $______core_kernel_floor_safe(_xs_0, _seal_0) {
-  return $______core_kernel_floor_safe_cell($$______core_kernel_floor_lookup(_xs_0, _seal_0));
-}
-
-function $______src_words_w_unknown_kind() {
-  return "不在表上的動作";
-}
-
-function $______rules_kernel_review(_news_0, _seen_0) {
-  return (_seen_0 < _news_0);
-}
-
-function $______src_escape_read_nat(_s_0) {
-  if (_s_0 === "") {
-    return {$: "None"};
-  } else {
-    const _c_0 = _s_0.slice(0, char_len(_s_0));
-    const _t_0 = _s_0.slice(char_len(_s_0));
-    return $______src_escape_read_nat_go((_c_0 + _t_0), {$: "Some", "value": 0});
-  }
-}
-
-function $______src_escape_trim_zeros($0) {
-  for (;;) {
-    {
-      const _s_0 = $0;
-      if (_s_0 !== "") {
-        const _t_0 = _s_0.slice(0, char_len(_s_0));
-        const _t_1 = char_code(_t_0);
-        if (_t_1 == 48) {
-          const _t_2 = _s_0.slice(char_len(_s_0));
-          if (_t_2 !== "") {
-            const _c_0 = _t_2.slice(0, char_len(_t_2));
-            const _t_3 = _t_2.slice(char_len(_t_2));
-            $0 = (_c_0 + _t_3);
-            continue;
-          } else {
-            return ("0" + _t_2);
-          }
-        } else {
-          const _11_0 = _s_0.slice(char_len(_s_0));
-          return (char_new(_t_1) + _11_0);
-        }
-      } else {
-        return _s_0;
-      }
-    }
-  }
-}
-
-function $______src_escape_str_len_u32($0, $1) {
-  for (;;) {
-    {
-      const _s_0 = $0;
-      const _acc_0 = $1;
-      if (_s_0 === "") {
-        return _acc_0;
-      } else {
-        const _t_0 = _s_0.slice(char_len(_s_0));
-        $0 = _t_0;
-        $1 = ((_acc_0 + 1) >>> 0);
-        continue;
-      }
-    }
-  }
-}
-
-function $______src_escape_all_digits(_s_0) {
-  if (_s_0 === "") {
-    return true;
-  } else {
-    const _t_0 = _s_0.slice(0, char_len(_s_0));
-    const _x_0 = char_code(_t_0);
-    const _t_1 = _s_0.slice(char_len(_s_0));
-    return $Bool_and($$Bool_and((48 <= _x_0), (_x_0 <= 57)), $$______src_escape_all_digits(_t_1));
-  }
-}
-
-function $______src_escape_lex_le(_a_0, _b_0) {
-  if (_a_0 === "") {
-    return true;
-  } else {
-    const _t_0 = _a_0.slice(0, char_len(_a_0));
-    const _x_0 = char_code(_t_0);
-    const __0 = _a_0.slice(char_len(_a_0));
-    if (_b_0 === "") {
-      return false;
-    } else {
-      const _t_1 = _b_0.slice(0, char_len(_b_0));
-      const _y_0 = char_code(_t_1);
-      const _bt_0 = _b_0.slice(char_len(_b_0));
-      return $Bool_pick((_x_0 < _y_0), true, $$Bool_pick((_x_0 === _y_0), $$______src_escape_lex_le(__0, _bt_0), false));
-    }
-  }
-}
-
-function $______src_scan_finish($0, $1) {
-  for (;;) {
-    {
-      const _k_0 = $0;
-      const _out_0 = $1;
-      if (_k_0.$ === "Empty") {
-        return _out_0;
-      } else if (_k_0.$ === "Code") {
-        const _c_0 = _k_0["c"];
-        const _t_0 = _k_0["rest"];
-        $0 = _t_0;
-        $1 = $$______src_escape_unesc_pair($$______src_escape_unesc_code(_c_0), _out_0);
-        continue;
-      } else {
-        const _c_1 = _k_0["c"];
-        const _t_1 = _k_0["rest"];
-        $0 = _t_1;
-        $1 = $$______src_escape_unesc_step($$______src_escape_esc_kind(_c_1), _out_0);
-        continue;
-      }
-    }
-  }
-}
-
-function $______src_escape_is_bs(_c_0) {
-  const _x_0 = char_code(_c_0);
-  return (_x_0 === 92);
-}
-
-function $______src_codec_pull_bool_r(_m_0, _rest_0) {
-  if (_m_0.$ === "None") {
-    return {$: "PNone"};
-  } else {
-    const _b_0 = _m_0["value"];
-    return {$: "POk", "val": _b_0, "rest": _rest_0};
-  }
-}
-
-function $______src_escape_read_bool(_s_0) {
-  return $Bool_pick((_s_0 === "1"), {$: "Some", "value": true}, $$Bool_pick((_s_0 === "0"), {$: "Some", "value": false}, {$: "None"}));
-}
-
-function $______src_fnv_fnv_utf8_3(_h_0, _c_0) {
-  const _x_0 = (12 >= 32 ? 0 : (_c_0 >>> 12) >>> 0);
-  const _x_1 = ((_x_0 & 15) >>> 0);
-  const _b0_0 = ((224 | _x_1) >>> 0);
-  const _x_2 = (6 >= 32 ? 0 : (_c_0 >>> 6) >>> 0);
-  const _x_3 = ((_x_2 & 63) >>> 0);
-  const _b1_0 = ((128 | _x_3) >>> 0);
-  const _x_4 = ((_c_0 & 63) >>> 0);
-  const _b2_0 = ((128 | _x_4) >>> 0);
-  return $______src_fnv_fnv_byte($$______src_fnv_fnv_byte($$______src_fnv_fnv_byte(_h_0, _b0_0), _b1_0), _b2_0);
-}
-
-function $______src_fnv_fnv_utf8_4(_h_0, _c_0) {
-  const _x_0 = (18 >= 32 ? 0 : (_c_0 >>> 18) >>> 0);
-  const _x_1 = ((_x_0 & 7) >>> 0);
-  const _b0_0 = ((240 | _x_1) >>> 0);
-  const _x_2 = (12 >= 32 ? 0 : (_c_0 >>> 12) >>> 0);
-  const _x_3 = ((_x_2 & 63) >>> 0);
-  const _b1_0 = ((128 | _x_3) >>> 0);
-  const _x_4 = (6 >= 32 ? 0 : (_c_0 >>> 6) >>> 0);
-  const _x_5 = ((_x_4 & 63) >>> 0);
-  const _b2_0 = ((128 | _x_5) >>> 0);
-  const _x_6 = ((_c_0 & 63) >>> 0);
-  const _b3_0 = ((128 | _x_6) >>> 0);
-  return $______src_fnv_fnv_byte($$______src_fnv_fnv_byte($$______src_fnv_fnv_byte($$______src_fnv_fnv_byte(_h_0, _b0_0), _b1_0), _b2_0), _b3_0);
-}
-
-function $Map_ins(_m_0, _key_0, _x_0, _p_0) {
-  if (_m_0.$ === "MTip") {
-    return {$: "MLeaf", "key": _key_0, "val": _x_0};
-  } else if (_m_0.$ === "MLeaf") {
-    const _k_0 = _m_0["key"];
-    const _v_0 = _m_0["val"];
-    return $Map_ins_splice(_p_0, _key_0, _x_0, {$: "MLeaf", "key": _k_0, "val": _v_0});
-  } else {
-    const _pos_0 = _m_0["pos"];
-    const _lo_0 = _m_0["lo"];
-    const _hi_0 = _m_0["hi"];
-    return $Map_ins_go({$: "MNode", "pos": _pos_0, "lo": _lo_0, "hi": _hi_0}, _x_0, _p_0, $$Map_bit(_key_0, _pos_0), (_pos_0 < _p_0));
-  }
-}
-
-function $Map_upd_fin(_v_0, _x_0, _k_0, _key_0, _d_0) {
-  if (_d_0.$ === "None") {
-    return {$: "Tuple", "fst": {$: "MLeaf", "key": _k_0, "val": _x_0}, "snd": {$: "Tuple", "fst": {$: "None"}, "snd": {$: "Tuple", "fst": _key_0, "snd": {$: "None"}}}};
-  } else {
-    const _p_0 = _d_0["value"];
-    return {$: "Tuple", "fst": {$: "MLeaf", "key": _k_0, "val": _v_0}, "snd": {$: "Tuple", "fst": {$: "Some", "value": _x_0}, "snd": {$: "Tuple", "fst": _key_0, "snd": {$: "Some", "value": _p_0}}}};
-  }
-}
-
-function $Map_diff($0, $1, $2, $3) {
-  let $pc = 0;
-  for (;;) switch ($pc) {
-    case 0: {
-      const _a_0 = $0;
-      const _b_0 = $1;
-      const _n_0 = $2;
-      if (_a_0 === "") {
-        if (_b_0 === "") {
-          return {$: "None"};
-        } else {
-          return {$: "Some", "value": _n_0};
-        }
-      } else {
-        const _h_1 = _a_0.slice(0, char_len(_a_0));
-        const _t_1 = _a_0.slice(char_len(_a_0));
-        if (_b_0 === "") {
-          return {$: "Some", "value": _n_0};
-        } else {
-          const _y_0 = _b_0.slice(0, char_len(_b_0));
-          const _yt_0 = _b_0.slice(char_len(_b_0));
-          $0 = _t_1;
-          $1 = _yt_0;
-          $2 = _n_0;
-          $3 = $$Map_diff_step(_h_1, _y_0);
-          $pc = 1; continue;
-        }
-      }
-    }
-    case 1: {
-      const _xt_0 = $0;
-      const _yt_0 = $1;
-      const _n_0 = $2;
-      const _rc_0 = $3;
-      const _r_0 = _rc_0["fst"];
-      const _t_0 = _rc_0["snd"];
-      if (_t_0) {
-        $0 = _xt_0;
-        $1 = _yt_0;
-        $2 = nat_chk(_n_0 + 33);
-        $pc = 0; continue;
-      } else {
-        return {$: "Some", "value": nat_chk(_n_0 + _r_0)};
-      }
-    }
-  }
-}
-
-function $______src_fold_ops_non_empty(_next_0, _old_0) {
-  return $Bool_pick($$String_is_empty(_next_0), _old_0, _next_0);
-}
-
-function $______flow_attention_kernel_advance(_rev_0) {
-  return nat_chk(_rev_0 + 1);
-}
-
-function $______rules_channel_kernel_risk_join(_a_0, _b_0) {
-  if (_a_0.$ === "RlLocal") {
-    return _b_0;
-  } else if (_a_0.$ === "RlProtected") {
-    if (_b_0.$ === "RlUnknown") {
-      return {$: "RlUnknown"};
-    } else {
-      return {$: "RlProtected"};
-    }
-  } else {
-    return {$: "RlUnknown"};
-  }
-}
-
-function $______src_model_get_card_floor_p(_p_0, _key_0) {
-  const _m2_0 = _p_0["fst"];
-  const _has_0 = _p_0["snd"];
-  return $______src_model_get_card_floor_has(_m2_0, _key_0, _has_0);
-}
-
-function $______src_words_kind_is_protected(_k_0) {
-  const _x_0 = (_k_0 === "pay");
-  const _x_1 = (_k_0 === "access");
-  const _x_2 = (_k_0 === "delete");
-  const _x_3 = (_x_0 || _x_1);
-  const _x_4 = (_k_0 === "publish");
-  const _x_5 = (_x_2 || _x_3);
-  const _x_6 = (_k_0 === "invite");
-  const _x_7 = (_x_4 || _x_5);
-  const _x_8 = (_k_0 === "send");
-  const _x_9 = (_x_6 || _x_7);
-  return (_x_8 || _x_9);
-}
-
-function $______src_fold_ops_finish_ask_u(_s_fin_0, _cm_0, _u_0, _qs_0, _se_0, _eq_0, _rej_0, _eid_0, _qid_0, _q_0) {
-  const _jobs2_0 = _u_0["jobs"];
-  const _order2_0 = _u_0["order"];
-  return {$: "AppState", "core": _s_fin_0, "clock": _cm_0, "jobs": _jobs2_0, "job_order": _order2_0, "questions": $$______src_model_q_put(_qs_0, _qid_0, _q_0), "seen_eids": $$Map_set(_se_0, _eid_0, "ok"), "eid_qid": $$Map_set(_eq_0, _eid_0, _qid_0), "rejections": _rej_0};
-}
-
-function $______src_fold_ops_ensure_job(_jobs_0, _order_0, _key_0, _nm_0, _ts_0) {
-  return $______src_fold_ops_ensure_job_m($$______src_model_get_job(_jobs_0, _key_0), _jobs_0, _order_0, _key_0, _nm_0, _ts_0);
-}
-
-function $______src_fold_ops_replace_downgrade_ok(_downgraded_0, _app_0, _ts_0, _eid_0, _seal_0, _oq_0, _jk_0, _kd_0, _ti_0, _bd_0, _dt_0, _rc_0, _wh_0, _mw_0, _cs_0) {
-  if (_downgraded_0) {
-    const _c_0 = _app_0["core"];
-    const _cm_0 = _app_0["clock"];
-    const _jobs_0 = _app_0["jobs"];
-    const _order_0 = _app_0["job_order"];
-    const _qs_0 = _app_0["questions"];
-    const _se_0 = _app_0["seen_eids"];
-    const _eq_0 = _app_0["eid_qid"];
-    const _rej_0 = _app_0["rejections"];
-    return {$: "AppState", "core": _c_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "refused"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "cannot_downgrade_risk")};
-  } else {
-    const _c0_0 = _app_0["core"];
-    const _cm_1 = _app_0["clock"];
-    const _jobs_1 = _app_0["jobs"];
-    const _order_1 = _app_0["job_order"];
-    const _qs_1 = _app_0["questions"];
-    const _se_1 = _app_0["seen_eids"];
-    const _eq_1 = _app_0["eid_qid"];
-    const _rej_1 = _app_0["rejections"];
-    const _pol_0 = $$______src_fold_ops_cm_policy(_cm_1);
-    const _eff_0 = $$______rules_channel_kernel_effective_risk($$______src_model_policy_board_floor(_pol_0), $$______src_model_policy_card_floor(_pol_0, _jk_0), $$______src_model_kind_risk(_kd_0));
-    const _c1_0 = $$______src_fold_ops_core_step_state($$______core_kernel_step(_c0_0, {$: "Classify", "seal": _seal_0, "floor": $$______src_model_risk_to_core(_eff_0)}));
-    const _out_0 = $$______core_kernel_step(_c1_0, {$: "Propose", "rev": $$______src_fold_ops_core_next(_c1_0), "now": _ts_0, "request": {$: "ReplaceQ", "old_qid": _oq_0, "plan": $$______src_fold_ops_make_plan(_seal_0, _ts_0)}});
-    return $______src_fold_ops_finish_replace({$: "AppState", "core": _c0_0, "clock": _cm_1, "jobs": _jobs_1, "job_order": _order_1, "questions": _qs_1, "seen_eids": _se_1, "eid_qid": _eq_1, "rejections": _rej_1}, _eid_0, _oq_0, _jk_0, _kd_0, _ti_0, _bd_0, _dt_0, _rc_0, _wh_0, _mw_0, _cs_0, _ts_0, _seal_0, _out_0);
-  }
-}
-
-function $______src_fold_ops_q_job_key(_q_0) {
-  const _jk_0 = _q_0["job_key"];
-  return _jk_0;
-}
-
-function $______src_fold_ops_put_q_state_m(_mq_0, _qs_0, _qid_0, _st_0) {
-  if (_mq_0.$ === "None") {
-    return _qs_0;
-  } else {
-    const _t_0 = _mq_0["value"];
-    const _id_0 = _t_0["qid"];
-    const _it_0 = _t_0["item_id"];
-    const _sl_0 = _t_0["seal"];
-    const _eid_0 = _t_0["eid"];
-    const _jk_0 = _t_0["job_key"];
-    const _kd_0 = _t_0["kind"];
-    const _ti_0 = _t_0["title"];
-    const _bd_0 = _t_0["body"];
-    const _dt_0 = _t_0["details"];
-    const _rc_0 = _t_0["rec"];
-    const _wh_0 = _t_0["why"];
-    const _mw_0 = _t_0["meanwhile"];
-    const _cs_0 = _t_0["cost"];
-    const _at_0 = _t_0["asked_at"];
-    return $______src_model_q_put(_qs_0, _qid_0, {$: "QRec", "qid": _id_0, "item_id": _it_0, "seal": _sl_0, "eid": _eid_0, "job_key": _jk_0, "kind": _kd_0, "title": _ti_0, "body": _bd_0, "details": _dt_0, "rec": _rc_0, "why": _wh_0, "meanwhile": _mw_0, "cost": _cs_0, "asked_at": _at_0, "status": _st_0});
-  }
-}
-
-function $______src_fold_ops_try_answer_choice(_is_yes_0, _core_0, _q_0, _qid_0, _seal_0, _choice_0, _signed_0, _ts_0) {
-  if (_is_yes_0) {
-    return $______src_fold_ops_try_answer_sig(_core_0, _qid_0, $$______src_fold_ops_core_item_ver(_core_0, $$______src_fold_ops_q_item_id(_q_0)), _seal_0, _ts_0, $$Bool_and($$______src_model_q_needs_sig(_core_0, _q_0), $$Bool_not(_signed_0)));
-  } else {
-    return $______src_fold_ops_try_non_yes((_choice_0 === "no"), _core_0, _qid_0, _seal_0, _ts_0);
   }
 }
 
@@ -7203,520 +6287,205 @@ function $______core_kernel_record(_s_0, _now_0, _rec_0) {
   }
 }
 
-function $______rules_hold_kernel_effective_delay(_requested_0) {
-  const _x_0 = $$______rules_hold_kernel_min_hold_ms();
-  return $Bool_pick((_requested_0 < _x_0), $$______rules_hold_kernel_min_hold_ms(), _requested_0);
-}
-
-function $______rules_hold_kernel_mark_shown(_st_0, _now_0, _w_0) {
-  if (_st_0.$ === "HPending") {
-    const _r_0 = _st_0["received_at"];
-    const _d_0 = _st_0["delay"];
-    return $______rules_hold_kernel_mark_shown_if($$______rules_hold_kernel_display_complete(_w_0), _r_0, _d_0, _now_0);
+function $Map_set_fin(_r_0) {
+  const _m2_0 = _r_0["fst"];
+  const _t_0 = _r_0["snd"];
+  const _t_1 = _t_0["fst"];
+  if (_t_1.$ === "None") {
+    return _m2_0;
   } else {
-    return _st_0;
-  }
-}
-
-function $______rules_hold_kernel_is_active(_st_0) {
-  if (_st_0.$ === "HPending") {
-    return true;
-  } else if (_st_0.$ === "HShown") {
-    return true;
-  } else {
-    return false;
-  }
-}
-
-function $______src_hold_target_cancel(_hs_0, _op_0, _arg_0, _restart_0) {
-  if (_hs_0.$ === "Nil") {
-    return {$: "Nil"};
-  } else {
-    const _t_0 = _hs_0["head"];
-    const _id_0 = _t_0["hold_eid"];
-    const _name_0 = _t_0["op"];
-    const _value_0 = _t_0["qid"];
-    const _sl_0 = _t_0["seal"];
-    const _rev_0 = _t_0["card_rev"];
-    const _ctx_0 = _t_0["ctx_sha"];
-    const _txt_0 = _t_0["sign_text"];
-    const _st_0 = _t_0["state"];
-    const _rest_0 = _hs_0["tail"];
-    const _stop_0 = $$Bool_pick(_restart_0, $$______rules_hold_kernel_restart(_st_0), $$______rules_hold_kernel_withdraw(_st_0));
-    const _next_0 = $$Bool_pick($$______rules_review_kernel_remains($$______rules_hold_kernel_is_active(_st_0), $$______src_hold_target_same(_op_0, _arg_0, _name_0, _value_0)), _st_0, _stop_0);
-    return {$: "Con", "head": {$: "HoldRec", "hold_eid": _id_0, "op": _name_0, "qid": _value_0, "seal": _sl_0, "card_rev": _rev_0, "ctx_sha": _ctx_0, "sign_text": _txt_0, "state": _next_0}, "tail": $$______src_hold_target_cancel(_rest_0, _op_0, _arg_0, _restart_0)};
-  }
-}
-
-function $______rules_hold_kernel_commit(_st_0, _now_0) {
-  if (_st_0.$ === "HShown") {
-    const _s_0 = _st_0["shown_at"];
-    const _d_0 = _st_0["delay"];
-    return $______rules_hold_kernel_commit_if($$Bool_and($$Nat_is_le($$______rules_hold_kernel_min_hold_ms(), _d_0), $$______rules_hold_kernel_elapsed_ok(_now_0, _s_0, _d_0)), _s_0, _d_0, _now_0);
-  } else {
-    return _st_0;
-  }
-}
-
-function $______src_fold_ops_commit_hold_eff(_ok_0, _app_0, _ts_0, _eid_0, _hid_0, _id_0, _op_0, _q_0, _sl_0, _rev_0, _ctx_0, _txt_0, _st2_0) {
-  if (!_ok_0) {
-    const _c_0 = _app_0["core"];
-    const _cm_0 = _app_0["clock"];
-    const _jobs_0 = _app_0["jobs"];
-    const _order_0 = _app_0["job_order"];
-    const _qs_0 = _app_0["questions"];
-    const _se_0 = _app_0["seen_eids"];
-    const _eq_0 = _app_0["eid_qid"];
-    const _rej_0 = _app_0["rejections"];
-    return {$: "AppState", "core": _c_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "refused"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "hold_not_ready")};
-  } else {
-    const _c_1 = _app_0["core"];
-    const _cm_1 = _app_0["clock"];
-    const _jobs_1 = _app_0["jobs"];
-    const _order_1 = _app_0["job_order"];
-    const _qs_1 = _app_0["questions"];
-    const _se_1 = _app_0["seen_eids"];
-    const _eq_1 = _app_0["eid_qid"];
-    const _rej_1 = _app_0["rejections"];
-    const _pol_0 = $$______src_fold_ops_cm_policy(_cm_1);
-    const _hs2_0 = $$______src_model_hold_put($$______src_model_policy_holds(_pol_0), _hid_0, {$: "HoldRec", "hold_eid": _id_0, "op": _op_0, "qid": _q_0, "seal": _sl_0, "card_rev": _rev_0, "ctx_sha": _ctx_0, "sign_text": _txt_0, "state": _st2_0});
-    const _app2_0 = {$: "AppState", "core": _c_1, "clock": $$______src_fold_ops_with_policy(_cm_1, _ts_0, $$______src_model_policy_set_holds(_pol_0, _hs2_0)), "jobs": _jobs_1, "job_order": _order_1, "questions": _qs_1, "seen_eids": _se_1, "eid_qid": _eq_1, "rejections": _rej_1};
-    return $______src_fold_ops_commit_hold_op(_op_0, _app2_0, _ts_0, _eid_0, _q_0, _sl_0, _rev_0);
-  }
-}
-
-function $______rules_hold_kernel_is_effective(_st_0) {
-  if (_st_0.$ === "HEffective") {
-    return true;
-  } else {
-    return false;
-  }
-}
-
-function $______src_wait_path_split($0, $1, $2) {
-  for (;;) {
-    {
-      const _s_0 = $0;
-      const _original_0 = $1;
-      const _acc_0 = $2;
-      if (_s_0 === "") {
-        if (_acc_0 === "") {
-          return {$: "Next", "key": "", "prose": _original_0};
-        } else {
-          return {$: "Next", "key": $$String_reverse(_acc_0), "prose": ""};
-        }
-      } else {
-        const _t_0 = _s_0.slice(0, char_len(_s_0));
-        const _t_1 = char_code(_t_0);
-        if (_t_1 == 10) {
-          const __0 = _s_0.slice(char_len(_s_0));
-          if (_acc_0 === "") {
-            return {$: "Next", "key": "", "prose": _original_0};
-          } else {
-            return {$: "Next", "key": $$String_reverse(_acc_0), "prose": __0};
-          }
-        } else if ((_t_1 & 1) == 0) {
-          const __1 = _s_0.slice(char_len(_s_0));
-          $0 = __1;
-          $1 = _original_0;
-          $2 = (char_new(_t_1) + _acc_0);
-          continue;
-        } else if (_t_1 == 13) {
-          const _t_2 = _s_0.slice(char_len(_s_0));
-          if (_t_2 !== "") {
-            const _t_3 = _t_2.slice(0, char_len(_t_2));
-            const _t_4 = char_code(_t_3);
-            if (_t_4 == 10) {
-              const __2 = _t_2.slice(char_len(_t_2));
-              if (_acc_0 === "") {
-                return {$: "Next", "key": "", "prose": _original_0};
-              } else {
-                return {$: "Next", "key": $$String_reverse(_acc_0), "prose": __2};
-              }
-            } else {
-              return {$: "Next", "key": "", "prose": _original_0};
-            }
-          } else {
-            return {$: "Next", "key": "", "prose": _original_0};
-          }
-        } else {
-          const __4 = _s_0.slice(char_len(_s_0));
-          $0 = __4;
-          $1 = _original_0;
-          $2 = (char_new(_t_1) + _acc_0);
-          continue;
-        }
-      }
+    const _x_0 = _t_1["value"];
+    const _t_2 = _t_0["snd"];
+    const _key_0 = _t_2["fst"];
+    const _t_3 = _t_2["snd"];
+    if (_t_3.$ === "None") {
+      return {$: "MLeaf", "key": _key_0, "val": _x_0};
+    } else {
+      const _p_0 = _t_3["value"];
+      return $Map_ins(_m2_0, _key_0, _x_0, _p_0);
     }
   }
 }
 
-function $______src_wait_path_follow(_ok_0, _raw_0, _next_0) {
-  if (_ok_0) {
-    return run_tail(_next_0, {$: "Unit"});
-  } else {
-    return {$: "Next", "key": "", "prose": _raw_0};
-  }
+function $Map_upd_leaf(_v_0, _x_0, _k_0, _key_0) {
+  return $Map_upd_fin(_v_0, _x_0, _k_0, _key_0, $$Map_diff(_key_0, _k_0, 0));
 }
 
-function $Char_is_eq(_a_0, _b_0) {
-  const _x_0 = char_code(_a_0);
-  const _y_0 = char_code(_b_0);
-  return (_x_0 === _y_0);
-}
-
-function $______core_kernel_floor_safe_cell(_cell_0) {
-  if (_cell_0.$ === "HasFloor") {
-    const _r_0 = _cell_0["floor"];
-    return $______core_kernel_safe(_r_0);
-  } else {
-    return false;
-  }
-}
-
-function $______core_kernel_floor_lookup(_xs_0, _seal_0) {
-  if (_xs_0.$ === "Nil") {
-    return {$: "NoFloor"};
-  } else {
-    const _t_0 = _xs_0["head"];
-    const _k_0 = _t_0["seal"];
-    const _r_0 = _t_0["floor"];
-    const _tail_0 = _xs_0["tail"];
-    return $Bool_pick($$Nat_is_eq(_k_0, _seal_0), {$: "HasFloor", "floor": _r_0}, $$______core_kernel_floor_lookup(_tail_0, _seal_0));
-  }
-}
-
-function $______src_escape_read_nat_go($0, $1) {
-  for (;;) {
-    {
-      const _s_0 = $0;
-      const _acc_0 = $1;
-      if (_s_0 === "") {
-        return _acc_0;
-      } else {
-        const __0 = _s_0.slice(0, char_len(_s_0));
-        const __1 = _s_0.slice(char_len(_s_0));
-        if (_acc_0.$ === "None") {
-          return {$: "None"};
-        } else {
-          const _a_0 = _acc_0["value"];
-          $0 = __1;
-          $1 = $$______src_escape_add_digit(_a_0, $$______src_escape_digit_opt(__0));
-          continue;
-        }
-      }
-    }
-  }
-}
-
-function $______src_escape_unesc_pair(_mc_0, _rest_0) {
-  if (_mc_0.$ === "None") {
-    return {$: "None"};
-  } else {
-    const _ch_0 = _mc_0["value"];
-    return $______src_escape_cons_some(_ch_0, _rest_0);
-  }
-}
-
-function $______src_escape_unesc_code(_c_0) {
-  const _x_0 = char_code(_c_0);
-  return $Bool_pick((_x_0 === 92), {$: "Some", "value": "\\"}, $$Bool_pick((_x_0 === 110), {$: "Some", "value": "\n"}, $$Bool_pick((_x_0 === 114), {$: "Some", "value": "\r"}, $$Bool_pick((_x_0 === 116), {$: "Some", "value": "\t"}, $$Bool_pick((_x_0 === 101), {$: "Some", "value": "\u001b"}, {$: "None"})))));
-}
-
-function $______src_escape_unesc_step(_k_0, _rest_0) {
-  if (_k_0.$ === "EkBs") {
-    return _rest_0;
-  } else if (_k_0.$ === "EkPlain") {
-    const _ch_0 = _k_0["c"];
-    return $______src_escape_cons_some(_ch_0, _rest_0);
-  } else {
-    return {$: "None"};
-  }
-}
-
-function $Map_ins_splice(_p_0, _key_0, _x_0, _rest_0) {
-  return $Map_ins_splice_bit(_x_0, _rest_0, _p_0, $$Map_bit(_key_0, _p_0));
-}
-
-function $Map_ins_go(_node_0, _x_0, _p_0, _kb_0, _t_0) {
+function $Map_upd_go(_node_0, _x_0, _kb_0) {
   if (_node_0.$ === "MNode") {
-    const _q_0 = _node_0["pos"];
-    const _t_1 = _node_0["lo"];
-    if (_t_1.$ === "MTip") {
-      const _t_2 = _node_0["hi"];
-      if (_t_2.$ === "MTip") {
+    const _p_0 = _node_0["pos"];
+    const _t_0 = _node_0["lo"];
+    if (_t_0.$ === "MLeaf") {
+      const _k_0 = _t_0["key"];
+      const _v_0 = _t_0["val"];
+      const _t_1 = _node_0["hi"];
+      if (_t_1.$ === "MLeaf") {
+        const _k_1 = _t_1["key"];
+        const _v_1 = _t_1["val"];
         const _key_0 = _kb_0["fst"];
+        const _t_2 = _kb_0["snd"];
+        if (!_t_2) {
+          return $Map_lo(_p_0, {$: "MLeaf", "key": _k_1, "val": _v_1}, $$Map_upd_leaf(_v_0, _x_0, _k_0, _key_0));
+        } else {
+          return $Map_hi(_p_0, {$: "MLeaf", "key": _k_0, "val": _v_0}, $$Map_upd_leaf(_v_1, _x_0, _k_1, _key_0));
+        }
+      } else if (_t_1.$ === "MNode") {
+        const _q_0 = _t_1["pos"];
+        const _c_0 = _t_1["lo"];
+        const _d_0 = _t_1["hi"];
+        const _key_1 = _kb_0["fst"];
         const _t_3 = _kb_0["snd"];
         if (!_t_3) {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_0, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": {$: "MTip"}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _key_0, "val": _x_0}, "hi": {$: "MTip"}};
-          }
+          return $Map_lo(_p_0, {$: "MNode", "pos": _q_0, "lo": _c_0, "hi": _d_0}, $$Map_upd_leaf(_v_0, _x_0, _k_0, _key_1));
         } else {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_0, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": {$: "MTip"}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": {$: "MLeaf", "key": _key_0, "val": _x_0}};
-          }
+          return $Map_hi(_p_0, {$: "MLeaf", "key": _k_0, "val": _v_0}, $$Map_upd_go({$: "MNode", "pos": _q_0, "lo": _c_0, "hi": _d_0}, _x_0, $$Map_bit(_key_1, _q_0)));
         }
-      } else if (_t_2.$ === "MLeaf") {
-        const _k_0 = _t_2["key"];
-        const _v_0 = _t_2["val"];
-        const _key_1 = _kb_0["fst"];
+      } else {
+        const _key_2 = _kb_0["fst"];
         const _t_4 = _kb_0["snd"];
         if (!_t_4) {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_1, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": {$: "MLeaf", "key": _k_0, "val": _v_0}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _key_1, "val": _x_0}, "hi": {$: "MLeaf", "key": _k_0, "val": _v_0}};
-          }
+          return $Map_lo(_p_0, _t_1, $$Map_upd_leaf(_v_0, _x_0, _k_0, _key_2));
         } else {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_1, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": {$: "MLeaf", "key": _k_0, "val": _v_0}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": $$Map_ins_splice(_p_0, _key_1, _x_0, {$: "MLeaf", "key": _k_0, "val": _v_0})};
-          }
-        }
-      } else {
-        const _r_0 = _t_2["pos"];
-        const _c_0 = _t_2["lo"];
-        const _d_0 = _t_2["hi"];
-        const _key_2 = _kb_0["fst"];
-        const _t_5 = _kb_0["snd"];
-        if (!_t_5) {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_2, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": {$: "MNode", "pos": _r_0, "lo": _c_0, "hi": _d_0}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _key_2, "val": _x_0}, "hi": {$: "MNode", "pos": _r_0, "lo": _c_0, "hi": _d_0}};
-          }
-        } else {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_2, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": {$: "MNode", "pos": _r_0, "lo": _c_0, "hi": _d_0}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": $$Map_ins_go({$: "MNode", "pos": _r_0, "lo": _c_0, "hi": _d_0}, _x_0, _p_0, $$Map_bit(_key_2, _r_0), (_r_0 < _p_0))};
-          }
+          return {$: "Tuple", "fst": {$: "MNode", "pos": _p_0, "lo": {$: "MLeaf", "key": _k_0, "val": _v_0}, "hi": _t_1}, "snd": {$: "Tuple", "fst": {$: "Some", "value": _x_0}, "snd": {$: "Tuple", "fst": _key_2, "snd": {$: "None"}}}};
         }
       }
-    } else if (_t_1.$ === "MLeaf") {
-      const _k_1 = _t_1["key"];
-      const _v_1 = _t_1["val"];
-      const _t_6 = _node_0["hi"];
-      if (_t_6.$ === "MTip") {
+    } else if (_t_0.$ === "MNode") {
+      const _q_1 = _t_0["pos"];
+      const _c_1 = _t_0["lo"];
+      const _d_1 = _t_0["hi"];
+      const _t_5 = _node_0["hi"];
+      if (_t_5.$ === "MLeaf") {
+        const _k_2 = _t_5["key"];
+        const _v_2 = _t_5["val"];
         const _key_3 = _kb_0["fst"];
+        const _t_6 = _kb_0["snd"];
+        if (!_t_6) {
+          return $Map_lo(_p_0, {$: "MLeaf", "key": _k_2, "val": _v_2}, $$Map_upd_go({$: "MNode", "pos": _q_1, "lo": _c_1, "hi": _d_1}, _x_0, $$Map_bit(_key_3, _q_1)));
+        } else {
+          return $Map_hi(_p_0, {$: "MNode", "pos": _q_1, "lo": _c_1, "hi": _d_1}, $$Map_upd_leaf(_v_2, _x_0, _k_2, _key_3));
+        }
+      } else if (_t_5.$ === "MNode") {
+        const _q_2 = _t_5["pos"];
+        const _c_2 = _t_5["lo"];
+        const _d_2 = _t_5["hi"];
+        const _key_4 = _kb_0["fst"];
         const _t_7 = _kb_0["snd"];
         if (!_t_7) {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_3, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": {$: "MTip"}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": $$Map_ins_splice(_p_0, _key_3, _x_0, {$: "MLeaf", "key": _k_1, "val": _v_1}), "hi": {$: "MTip"}};
-          }
+          return $Map_lo(_p_0, {$: "MNode", "pos": _q_2, "lo": _c_2, "hi": _d_2}, $$Map_upd_go({$: "MNode", "pos": _q_1, "lo": _c_1, "hi": _d_1}, _x_0, $$Map_bit(_key_4, _q_1)));
         } else {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_3, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": {$: "MTip"}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": {$: "MLeaf", "key": _key_3, "val": _x_0}};
-          }
-        }
-      } else if (_t_6.$ === "MLeaf") {
-        const _k_2 = _t_6["key"];
-        const _v_2 = _t_6["val"];
-        const _key_4 = _kb_0["fst"];
-        const _t_8 = _kb_0["snd"];
-        if (!_t_8) {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_4, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": {$: "MLeaf", "key": _k_2, "val": _v_2}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": $$Map_ins_splice(_p_0, _key_4, _x_0, {$: "MLeaf", "key": _k_1, "val": _v_1}), "hi": {$: "MLeaf", "key": _k_2, "val": _v_2}};
-          }
-        } else {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_4, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": {$: "MLeaf", "key": _k_2, "val": _v_2}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": $$Map_ins_splice(_p_0, _key_4, _x_0, {$: "MLeaf", "key": _k_2, "val": _v_2})};
-          }
+          return $Map_hi(_p_0, {$: "MNode", "pos": _q_1, "lo": _c_1, "hi": _d_1}, $$Map_upd_go({$: "MNode", "pos": _q_2, "lo": _c_2, "hi": _d_2}, _x_0, $$Map_bit(_key_4, _q_2)));
         }
       } else {
-        const _r_1 = _t_6["pos"];
-        const _c_1 = _t_6["lo"];
-        const _d_1 = _t_6["hi"];
         const _key_5 = _kb_0["fst"];
-        const _t_9 = _kb_0["snd"];
-        if (!_t_9) {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_5, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": {$: "MNode", "pos": _r_1, "lo": _c_1, "hi": _d_1}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": $$Map_ins_splice(_p_0, _key_5, _x_0, {$: "MLeaf", "key": _k_1, "val": _v_1}), "hi": {$: "MNode", "pos": _r_1, "lo": _c_1, "hi": _d_1}};
-          }
+        const _t_8 = _kb_0["snd"];
+        if (!_t_8) {
+          return $Map_lo(_p_0, _t_5, $$Map_upd_go({$: "MNode", "pos": _q_1, "lo": _c_1, "hi": _d_1}, _x_0, $$Map_bit(_key_5, _q_1)));
         } else {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_5, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": {$: "MNode", "pos": _r_1, "lo": _c_1, "hi": _d_1}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": $$Map_ins_go({$: "MNode", "pos": _r_1, "lo": _c_1, "hi": _d_1}, _x_0, _p_0, $$Map_bit(_key_5, _r_1), (_r_1 < _p_0))};
-          }
+          return {$: "Tuple", "fst": {$: "MNode", "pos": _p_0, "lo": {$: "MNode", "pos": _q_1, "lo": _c_1, "hi": _d_1}, "hi": _t_5}, "snd": {$: "Tuple", "fst": {$: "Some", "value": _x_0}, "snd": {$: "Tuple", "fst": _key_5, "snd": {$: "None"}}}};
         }
       }
     } else {
-      const _r_2 = _t_1["pos"];
-      const _c_2 = _t_1["lo"];
-      const _d_2 = _t_1["hi"];
-      const _t_10 = _node_0["hi"];
-      if (_t_10.$ === "MTip") {
+      const _t_9 = _node_0["hi"];
+      if (_t_9.$ === "MLeaf") {
+        const _k_3 = _t_9["key"];
+        const _v_3 = _t_9["val"];
         const _key_6 = _kb_0["fst"];
-        const _t_11 = _kb_0["snd"];
-        if (!_t_11) {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_6, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": {$: "MTip"}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": $$Map_ins_go({$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, _x_0, _p_0, $$Map_bit(_key_6, _r_2), (_r_2 < _p_0)), "hi": {$: "MTip"}};
-          }
+        const _t_10 = _kb_0["snd"];
+        if (_t_10) {
+          return $Map_hi(_p_0, _t_0, $$Map_upd_leaf(_v_3, _x_0, _k_3, _key_6));
         } else {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_6, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": {$: "MTip"}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": {$: "MLeaf", "key": _key_6, "val": _x_0}};
-          }
+          return {$: "Tuple", "fst": {$: "MNode", "pos": _p_0, "lo": _t_0, "hi": {$: "MLeaf", "key": _k_3, "val": _v_3}}, "snd": {$: "Tuple", "fst": {$: "Some", "value": _x_0}, "snd": {$: "Tuple", "fst": _key_6, "snd": {$: "None"}}}};
         }
-      } else if (_t_10.$ === "MLeaf") {
-        const _k_3 = _t_10["key"];
-        const _v_3 = _t_10["val"];
+      } else if (_t_9.$ === "MNode") {
+        const _q_3 = _t_9["pos"];
+        const _c_3 = _t_9["lo"];
+        const _d_3 = _t_9["hi"];
         const _key_7 = _kb_0["fst"];
-        const _t_12 = _kb_0["snd"];
-        if (!_t_12) {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_7, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": {$: "MLeaf", "key": _k_3, "val": _v_3}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": $$Map_ins_go({$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, _x_0, _p_0, $$Map_bit(_key_7, _r_2), (_r_2 < _p_0)), "hi": {$: "MLeaf", "key": _k_3, "val": _v_3}};
-          }
+        const _t_11 = _kb_0["snd"];
+        if (_t_11) {
+          return $Map_hi(_p_0, _t_0, $$Map_upd_go({$: "MNode", "pos": _q_3, "lo": _c_3, "hi": _d_3}, _x_0, $$Map_bit(_key_7, _q_3)));
         } else {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_7, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": {$: "MLeaf", "key": _k_3, "val": _v_3}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": $$Map_ins_splice(_p_0, _key_7, _x_0, {$: "MLeaf", "key": _k_3, "val": _v_3})};
-          }
+          return {$: "Tuple", "fst": {$: "MNode", "pos": _p_0, "lo": _t_0, "hi": {$: "MNode", "pos": _q_3, "lo": _c_3, "hi": _d_3}}, "snd": {$: "Tuple", "fst": {$: "Some", "value": _x_0}, "snd": {$: "Tuple", "fst": _key_7, "snd": {$: "None"}}}};
         }
       } else {
-        const _r_3 = _t_10["pos"];
-        const _c_3 = _t_10["lo"];
-        const _d_3 = _t_10["hi"];
         const _key_8 = _kb_0["fst"];
-        const _t_13 = _kb_0["snd"];
-        if (!_t_13) {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_8, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": {$: "MNode", "pos": _r_3, "lo": _c_3, "hi": _d_3}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": $$Map_ins_go({$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, _x_0, _p_0, $$Map_bit(_key_8, _r_2), (_r_2 < _p_0)), "hi": {$: "MNode", "pos": _r_3, "lo": _c_3, "hi": _d_3}};
-          }
-        } else {
-          if (!_t_0) {
-            return $Map_ins_splice(_p_0, _key_8, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": {$: "MNode", "pos": _r_3, "lo": _c_3, "hi": _d_3}});
-          } else {
-            return {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": $$Map_ins_go({$: "MNode", "pos": _r_3, "lo": _c_3, "hi": _d_3}, _x_0, _p_0, $$Map_bit(_key_8, _r_3), (_r_3 < _p_0))};
-          }
-        }
+        return {$: "Tuple", "fst": {$: "MNode", "pos": _p_0, "lo": _t_0, "hi": _t_9}, "snd": {$: "Tuple", "fst": {$: "Some", "value": _x_0}, "snd": {$: "Tuple", "fst": _key_8, "snd": {$: "None"}}}};
       }
     }
   } else {
-    return _node_0;
+    const _key_9 = _kb_0["fst"];
+    return {$: "Tuple", "fst": _node_0, "snd": {$: "Tuple", "fst": {$: "Some", "value": _x_0}, "snd": {$: "Tuple", "fst": _key_9, "snd": {$: "None"}}}};
   }
 }
 
-function $Map_diff_fin($0, $1, $2, $3) {
-  let $pc = 1;
-  for (;;) switch ($pc) {
-    case 0: {
-      const _a_0 = $0;
-      const _b_0 = $1;
-      const _n_0 = $2;
-      if (_a_0 === "") {
-        if (_b_0 === "") {
-          return {$: "None"};
-        } else {
-          return {$: "Some", "value": _n_0};
-        }
-      } else {
-        const _h_1 = _a_0.slice(0, char_len(_a_0));
-        const _t_1 = _a_0.slice(char_len(_a_0));
-        if (_b_0 === "") {
-          return {$: "Some", "value": _n_0};
-        } else {
-          const _y_0 = _b_0.slice(0, char_len(_b_0));
-          const _yt_0 = _b_0.slice(char_len(_b_0));
-          $0 = _t_1;
-          $1 = _yt_0;
-          $2 = _n_0;
-          $3 = $$Map_diff_step(_h_1, _y_0);
-          $pc = 1; continue;
-        }
-      }
-    }
-    case 1: {
-      const _xt_0 = $0;
-      const _yt_0 = $1;
-      const _n_0 = $2;
-      const _rc_0 = $3;
-      const _r_0 = _rc_0["fst"];
-      const _t_0 = _rc_0["snd"];
-      if (_t_0) {
-        $0 = _xt_0;
-        $1 = _yt_0;
-        $2 = nat_chk(_n_0 + 33);
-        $pc = 0; continue;
-      } else {
-        return {$: "Some", "value": nat_chk(_n_0 + _r_0)};
-      }
-    }
-  }
-}
-
-function $Map_diff_step(_x_0, _y_0) {
-  const _cx_0 = char_code(_x_0);
-  const _cy_0 = char_code(_y_0);
-  return {$: "Tuple", "fst": $$Map_diff_chr(((_cx_0 ^ _cy_0) >>> 0)), "snd": (_cx_0 === _cy_0)};
-}
-
-function $______src_model_get_card_floor_has(_m_0, _key_0, _has_0) {
-  if (!_has_0) {
-    return {$: "RlLocal"};
-  } else {
-    return $______src_model_map_get_risk_val($$Map_get({$: "RlLocal"}, _m_0, _key_0));
-  }
-}
-
-function $______src_model_q_put(_qs_0, _qid_0, _q_0) {
-  if (_qs_0.$ === "Nil") {
-    return {$: "Con", "head": _q_0, "tail": {$: "Nil"}};
-  } else {
-    const _t_0 = _qs_0["head"];
-    const _id_0 = _t_0["qid"];
-    const _it_0 = _t_0["item_id"];
-    const _sl_0 = _t_0["seal"];
-    const _eid_0 = _t_0["eid"];
-    const _jk_0 = _t_0["job_key"];
-    const _kd_0 = _t_0["kind"];
-    const _ti_0 = _t_0["title"];
-    const _bd_0 = _t_0["body"];
-    const _dt_0 = _t_0["details"];
-    const _rc_0 = _t_0["rec"];
-    const _wh_0 = _t_0["why"];
-    const _mw_0 = _t_0["meanwhile"];
-    const _cs_0 = _t_0["cost"];
-    const _at_0 = _t_0["asked_at"];
-    const _st_0 = _t_0["status"];
-    const _tail_0 = _qs_0["tail"];
-    return $Bool_pick($$Nat_is_eq(_id_0, _qid_0), {$: "Con", "head": _q_0, "tail": _tail_0}, {$: "Con", "head": {$: "QRec", "qid": _id_0, "item_id": _it_0, "seal": _sl_0, "eid": _eid_0, "job_key": _jk_0, "kind": _kd_0, "title": _ti_0, "body": _bd_0, "details": _dt_0, "rec": _rc_0, "why": _wh_0, "meanwhile": _mw_0, "cost": _cs_0, "asked_at": _at_0, "status": _st_0}, "tail": $$______src_model_q_put(_tail_0, _qid_0, _q_0)});
-  }
-}
-
-function $______src_fold_ops_ensure_job_m(_mj_0, _jobs_0, _order_0, _key_0, _nm_0, _ts_0) {
+function $______src_fold_ops_upsert_job_m(_mj_0, _jobs_0, _order_0, _key_0, _nm_0, _st_0, _ask_0, _rep_0, _nxt_0, _ts_0) {
   if (_mj_0.$ === "None") {
-    return {$: "URes", "jobs": $$Map_set(_jobs_0, _key_0, {$: "JobRec", "key": _key_0, "name": $$______src_fold_ops_non_empty(_nm_0, _key_0), "state": "", "asked": "", "report": "", "next_step": "", "times": {$: "Times", "updated_at": _ts_0, "news_at": _ts_0, "seen_at": 0, "previous_news_high": 0}, "revision": 1, "seen_revision": 0}), "order": {$: "Con", "head": _key_0, "tail": _order_0}};
+    return {$: "URes", "jobs": $$Map_set(_jobs_0, _key_0, {$: "JobRec", "key": _key_0, "name": $$______src_fold_ops_non_empty(_nm_0, _key_0), "state": _st_0, "asked": _ask_0, "report": _rep_0, "next_step": _nxt_0, "times": {$: "Times", "updated_at": _ts_0, "news_at": _ts_0, "seen_at": 0, "previous_news_high": 0}, "revision": 1, "seen_revision": 0}), "order": {$: "Con", "head": _key_0, "tail": _order_0}};
   } else {
-    return {$: "URes", "jobs": _jobs_0, "order": _order_0};
+    const _t_0 = _mj_0["value"];
+    const _old_nm_0 = _t_0["name"];
+    const _old_st_0 = _t_0["state"];
+    const _old_ask_0 = _t_0["asked"];
+    const _old_rep_0 = _t_0["report"];
+    const _old_nxt_0 = _t_0["next_step"];
+    const _t_1 = _t_0["times"];
+    const _old_news_0 = _t_1["news_at"];
+    const _seen_0 = _t_1["seen_at"];
+    const _prior_0 = _t_1["previous_news_high"];
+    const _rev_0 = _t_0["revision"];
+    const _read_rev_0 = _t_0["seen_revision"];
+    const _high_0 = $$Bool_pick((_old_st_0 === "done"), (_prior_0 > _old_news_0 ? _prior_0 : _old_news_0), _prior_0);
+    const _st2_0 = $$______src_fold_ops_non_empty(_st_0, _old_st_0);
+    const _news2_0 = $$Bool_pick((_st2_0 === "done"), _ts_0, _old_news_0);
+    return {$: "URes", "jobs": $$Map_set(_jobs_0, _key_0, {$: "JobRec", "key": _key_0, "name": $$______src_fold_ops_non_empty(_nm_0, _old_nm_0), "state": _st2_0, "asked": $$______src_fold_ops_non_empty(_ask_0, _old_ask_0), "report": $$______src_fold_ops_non_empty(_rep_0, _old_rep_0), "next_step": $$______src_fold_ops_non_empty(_nxt_0, _old_nxt_0), "times": {$: "Times", "updated_at": _ts_0, "news_at": _news2_0, "seen_at": _seen_0, "previous_news_high": _high_0}, "revision": $$______flow_attention_kernel_advance(_rev_0), "seen_revision": _read_rev_0}), "order": _order_0};
   }
 }
 
-function $______src_fold_ops_finish_replace(_app_0, _eid_0, _oq_0, _jk_0, _kd_0, _ti_0, _bd_0, _dt_0, _rc_0, _wh_0, _mw_0, _cs_0, _ts_0, _seal_0, _out_0) {
+function $______src_fold_ops_amend_open_q_step(_hit_0, _c_0, _it_0, _ts_0) {
+  if (!_hit_0) {
+    return _c_0;
+  } else {
+    return $______src_fold_ops_core_step_state($$______core_kernel_step(_c_0, {$: "Owner", "device": 0, "rev": $$______src_fold_ops_core_next(_c_0), "now": _ts_0, "order": {$: "AmendReplace", "item": _it_0, "keeper": 1, "new_limit": 0, "req_checks": {$: "Con", "head": 1, "tail": {$: "Nil"}}, "after": {$: "Nil"}, "evidence": 0}}));
+  }
+}
+
+function $______src_fold_ops_cm_policy(_cm_0) {
+  const _pol_0 = _cm_0["policy"];
+  return _pol_0;
+}
+
+function $______rules_channel_kernel_effective_risk(_board_floor_0, _card_floor_0, _agent_kind_0) {
+  return $______rules_channel_kernel_risk_join(_board_floor_0, $$______rules_channel_kernel_risk_join(_card_floor_0, _agent_kind_0));
+}
+
+function $______src_model_policy_card_floor(_p_0, _key_0) {
+  const _cf_0 = _p_0["card_floors"];
+  return $______src_model_get_card_floor_p($$Map_has(_cf_0, _key_0), _key_0);
+}
+
+function $______src_model_kind_risk(_kd_0) {
+  return $Bool_pick($$______src_words_kind_is_undoable(_kd_0), {$: "RlLocal"}, $$Bool_pick($$______src_words_kind_is_protected(_kd_0), {$: "RlProtected"}, {$: "RlUnknown"}));
+}
+
+function $______src_model_risk_to_core(_r_0) {
+  if (_r_0.$ === "RlLocal") {
+    return {$: "Local"};
+  } else if (_r_0.$ === "RlProtected") {
+    return {$: "Protected"};
+  } else {
+    return {$: "Unknown"};
+  }
+}
+
+function $______src_fold_ops_make_plan(_seal_0, _ts_0) {
+  const _x_0 = (3650 );
+  const _x_1 = (86400000 );
+  const _x_2 = nat_chk(_x_0 * _x_1);
+  const _dl_0 = nat_chk(_ts_0 + _x_2);
+  return {$: "PlanOf", "seal": _seal_0, "scope": 1, "cost": {$: "PairCost", "cash": 0, "model": 0}, "deadline": _dl_0, "claim": {$: "Local"}, "path": {$: "Route", "kind": {$: "ReadOnly"}, "first": {$: "From", "key": 1, "label": {$: "Private"}, "may_export": true}, "rest": {$: "Nil"}, "dest": 2}};
+}
+
+function $______src_fold_ops_finish_ask(_app_0, _eid_0, _jk_0, _kd_0, _ti_0, _bd_0, _dt_0, _rc_0, _wh_0, _mw_0, _cs_0, _ts_0, _seal_0, _out_0) {
   const __0 = _app_0["core"];
   const _cm_0 = _app_0["clock"];
   const _jobs_0 = _app_0["jobs"];
@@ -7732,55 +6501,559 @@ function $______src_fold_ops_finish_replace(_app_0, _eid_0, _oq_0, _jk_0, _kd_0,
     if (_t_1.$ === "Held") {
       const _qid_0 = _t_1["qid"];
       const _it_0 = _t_1["item"];
-      const _qs1_0 = $$______src_fold_ops_set_q_state(_qs_0, _oq_0, {$: "QsReplaced", "by": _qid_0});
       const _pol2_0 = $$______src_model_policy_raise_card($$______src_fold_ops_cm_policy(_cm_0), _jk_0, $$______src_model_kind_risk(_kd_0));
-      return {$: "AppState", "core": _s_fin_0, "clock": $$______src_fold_ops_with_policy(_cm_0, _ts_0, _pol2_0), "jobs": _jobs_0, "job_order": _order_0, "questions": $$______src_model_q_put(_qs1_0, _qid_0, {$: "QRec", "qid": _qid_0, "item_id": _it_0, "seal": _seal_0, "eid": _eid_0, "job_key": _jk_0, "kind": _kd_0, "title": _ti_0, "body": _bd_0, "details": _dt_0, "rec": _rc_0, "why": _wh_0, "meanwhile": _mw_0, "cost": _cs_0, "asked_at": _ts_0, "status": {$: "QsOpen"}}), "seen_eids": $$Map_set(_se_0, _eid_0, "ok"), "eid_qid": $$Map_set(_eq_0, _eid_0, _qid_0), "rejections": _rej_0};
+      return $______src_fold_ops_finish_ask_u(_s_fin_0, $$______src_fold_ops_with_policy(_cm_0, _ts_0, _pol2_0), $$______src_fold_ops_ensure_job(_jobs_0, _order_0, _jk_0, _ti_0, _ts_0), _qs_0, _se_0, _eq_0, _rej_0, _eid_0, _qid_0, {$: "QRec", "qid": _qid_0, "item_id": _it_0, "seal": _seal_0, "eid": _eid_0, "job_key": _jk_0, "kind": _kd_0, "title": _ti_0, "body": _bd_0, "details": _dt_0, "rec": _rc_0, "why": _wh_0, "meanwhile": _mw_0, "cost": _cs_0, "asked_at": _ts_0, "status": {$: "QsOpen"}});
     } else {
-      return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "replace_denied")};
+      return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "ask_denied")};
     }
   } else {
-    return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "replace_denied")};
+    return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "ask_denied")};
   }
 }
 
-function $______src_fold_ops_try_answer_sig(_core_0, _qid_0, _ver_0, _seal_0, _ts_0, _blocked_sig_0) {
-  if (_blocked_sig_0) {
-    return {$: "AnsRefused", "reason": "needs_signature"};
+function $______src_fold_ops_apply_replace_m(_mq_0, _app_0, _ts_0, _eid_0, _seal_0, _oq_0, _kd_0, _ti_0, _bd_0, _dt_0, _rc_0, _wh_0, _mw_0, _cs_0) {
+  if (_mq_0.$ === "None") {
+    const _c_0 = _app_0["core"];
+    const _cm_0 = _app_0["clock"];
+    const _jobs_0 = _app_0["jobs"];
+    const _order_0 = _app_0["job_order"];
+    const _qs_0 = _app_0["questions"];
+    const _se_0 = _app_0["seen_eids"];
+    const _eq_0 = _app_0["eid_qid"];
+    const _rej_0 = _app_0["rejections"];
+    return {$: "AppState", "core": _c_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "replace_denied")};
   } else {
-    return $______src_fold_ops_eval_core_answer($$______core_kernel_step(_core_0, {$: "Owner", "device": 0, "rev": 0, "now": _ts_0, "order": {$: "AnswerQ", "qid": _qid_0, "item_ver": _ver_0, "seal": _seal_0}}));
+    const _old_q_0 = _mq_0["value"];
+    const _c0_0 = _app_0["core"];
+    const _cm_1 = _app_0["clock"];
+    const _jobs_1 = _app_0["jobs"];
+    const _order_1 = _app_0["job_order"];
+    const _qs_1 = _app_0["questions"];
+    const _se_1 = _app_0["seen_eids"];
+    const _eq_1 = _app_0["eid_qid"];
+    const _rej_1 = _app_0["rejections"];
+    const _dg_0 = $$Bool_and($$______src_model_q_needs_sig(_c0_0, _old_q_0), $$______src_words_kind_is_undoable(_kd_0));
+    return $______src_fold_ops_replace_downgrade_ok(_dg_0, {$: "AppState", "core": _c0_0, "clock": _cm_1, "jobs": _jobs_1, "job_order": _order_1, "questions": _qs_1, "seen_eids": _se_1, "eid_qid": _eq_1, "rejections": _rej_1}, _ts_0, _eid_0, _seal_0, _oq_0, $$______src_fold_ops_q_job_key(_old_q_0), _kd_0, _ti_0, _bd_0, _dt_0, _rc_0, _wh_0, _mw_0, _cs_0);
   }
 }
 
-function $______src_fold_ops_core_item_ver(_s_0, _item_0) {
-  const _items_0 = _s_0["items"];
-  return $______src_fold_ops_item_ver_of_cell($$______core_kernel_item_lookup(_items_0, _item_0));
+function $______src_fold_ops_bump_clock(_cm_0, _ts_0) {
+  const _sl_0 = _cm_0["stop_line"];
+  const _rs_0 = _cm_0["renew_seq"];
+  const _cs_0 = _cm_0["clock_seq"];
+  const _bid_0 = _cm_0["board_id"];
+  const _pol_0 = _cm_0["policy"];
+  return {$: "CMeta", "last_at": _ts_0, "stop_line": _sl_0, "renew_seq": _rs_0, "clock_seq": _cs_0, "board_id": _bid_0, "policy": _pol_0};
 }
 
-function $______src_fold_ops_q_item_id(_q_0) {
-  const _it_0 = _q_0["item_id"];
-  return _it_0;
+function $______src_fold_ops_set_q_state(_qs_0, _qid_0, _st_0) {
+  return $______src_fold_ops_put_q_state_m($$______src_model_q_find(_qs_0, _qid_0), _qs_0, _qid_0, _st_0);
 }
 
-function $______src_fold_ops_try_non_yes(_is_no_0, _core_0, _qid_0, _seal_0, _ts_0) {
-  if (!_is_no_0) {
-    return {$: "AnsRefused", "reason": "invalid_choice"};
+function $______src_fold_ops_try_answer_m(_core_0, _mq_0, _qid_0, _seal_0, _choice_0, _signed_0, _ts_0) {
+  if (_mq_0.$ === "None") {
+    return {$: "AnsRefused", "reason": "unknown_question"};
   } else {
-    const _n_0 = _core_0["next"];
-    const _p_0 = _core_0["policy"];
-    const _b_0 = _core_0["budget"];
-    const _t_0 = _core_0["table"];
-    const _fls_0 = _core_0["floors"];
-    const _sp_0 = _core_0["screen"];
-    const _its_0 = _core_0["items"];
-    const _bd_0 = _core_0["board"];
-    const _ch_0 = _core_0["checks"];
-    const _dp_0 = _core_0["disputes"];
-    const _rs_0 = _core_0["res"];
-    const _al_0 = _core_0["alerts"];
-    const _fl_0 = _core_0["fleet"];
-    const _c0_0 = {$: "St", "next": _n_0, "policy": _p_0, "budget": _b_0, "table": _t_0, "floors": _fls_0, "screen": _sp_0, "items": _its_0, "board": _bd_0, "checks": _ch_0, "disputes": _dp_0, "res": _rs_0, "alerts": _al_0, "fleet": _fl_0};
-    return $______src_fold_ops_try_refuse_ok($$______src_fold_ops_check_open_seal($$______core_kernel_q_lookup(_bd_0, _qid_0), _seal_0), _c0_0, _qid_0, _ts_0);
+    const _q_0 = _mq_0["value"];
+    return $______src_fold_ops_try_answer_choice((_choice_0 === "yes"), _core_0, _q_0, _qid_0, _seal_0, _choice_0, _signed_0, _ts_0);
   }
+}
+
+function $______src_fold_ops_finish_dismiss(_app_0, _eid_0, _qid_0, _ts_0, _out_0) {
+  const __0 = _app_0["core"];
+  const _cm_0 = _app_0["clock"];
+  const _jobs_0 = _app_0["jobs"];
+  const _order_0 = _app_0["job_order"];
+  const _qs_0 = _app_0["questions"];
+  const _se_0 = _app_0["seen_eids"];
+  const _eq_0 = _app_0["eid_qid"];
+  const _rej_0 = _app_0["rejections"];
+  const _c2_0 = _out_0["state"];
+  const _t_0 = _out_0["reply"];
+  if (_t_0.$ === "BoardNote") {
+    const _t_1 = _t_0["receipt"];
+    if (_t_1.$ === "Dismissed") {
+      return {$: "AppState", "core": _c2_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": $$______src_fold_ops_set_q_state(_qs_0, _qid_0, {$: "QsDismissed"}), "seen_eids": $$Map_set(_se_0, _eid_0, "ok"), "eid_qid": _eq_0, "rejections": _rej_0};
+    } else {
+      return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": _rej_0};
+    }
+  } else {
+    return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": _rej_0};
+  }
+}
+
+function $______src_fold_ops_finish_withdraw(_app_0, _eid_0, _qid_0, _r_0, _ts_0, _out_0) {
+  const __0 = _app_0["core"];
+  const _cm_0 = _app_0["clock"];
+  const _jobs_0 = _app_0["jobs"];
+  const _order_0 = _app_0["job_order"];
+  const _qs_0 = _app_0["questions"];
+  const _se_0 = _app_0["seen_eids"];
+  const _eq_0 = _app_0["eid_qid"];
+  const _rej_0 = _app_0["rejections"];
+  const _c2_0 = _out_0["state"];
+  const _t_0 = _out_0["reply"];
+  if (_t_0.$ === "BoardNote") {
+    const _t_1 = _t_0["receipt"];
+    if (_t_1.$ === "Withdrawn") {
+      return {$: "AppState", "core": _c2_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": $$______src_fold_ops_set_q_state(_qs_0, _qid_0, {$: "QsWithdrawn", "reason": _r_0}), "seen_eids": $$Map_set(_se_0, _eid_0, "ok"), "eid_qid": _eq_0, "rejections": _rej_0};
+    } else {
+      return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": _rej_0};
+    }
+  } else {
+    return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": _rej_0};
+  }
+}
+
+function $______src_fold_ops_mark_seen_m(_mj_0, _jobs_0, _key_0, _ts_0) {
+  if (_mj_0.$ === "None") {
+    return _jobs_0;
+  } else {
+    const _t_0 = _mj_0["value"];
+    const _nm_0 = _t_0["name"];
+    const _st_0 = _t_0["state"];
+    const _ask_0 = _t_0["asked"];
+    const _rep_0 = _t_0["report"];
+    const _nxt_0 = _t_0["next_step"];
+    const _t_1 = _t_0["times"];
+    const _upd_0 = _t_1["updated_at"];
+    const _news_0 = _t_1["news_at"];
+    const _old_seen_0 = _t_1["seen_at"];
+    const _high_0 = _t_1["previous_news_high"];
+    const _rev_0 = _t_0["revision"];
+    return $Map_set(_jobs_0, _key_0, {$: "JobRec", "key": _key_0, "name": _nm_0, "state": _st_0, "asked": _ask_0, "report": _rep_0, "next_step": _nxt_0, "times": {$: "Times", "updated_at": _upd_0, "news_at": _news_0, "seen_at": $$______src_fold_ops_clamp_now(_ts_0, _old_seen_0), "previous_news_high": _high_0}, "revision": _rev_0, "seen_revision": _rev_0});
+  }
+}
+
+function $______src_model_parse_risk(_lv_0) {
+  return $Bool_pick((_lv_0 === "protected"), {$: "RlProtected"}, $$Bool_pick((_lv_0 === "unknown"), {$: "RlUnknown"}, {$: "RlLocal"}));
+}
+
+function $______src_model_policy_raise_board(_p_0, _lv_0) {
+  const _bf_0 = _p_0["board_floor"];
+  const _cf_0 = _p_0["card_floors"];
+  const _hs_0 = _p_0["holds"];
+  const _ids_0 = _p_0["signers"];
+  const _bad_0 = _p_0["bad_lines"];
+  return {$: "Policy", "board_floor": $$______rules_channel_kernel_risk_join(_bf_0, _lv_0), "card_floors": _cf_0, "holds": _hs_0, "signers": _ids_0, "bad_lines": _bad_0};
+}
+
+function $______src_model_policy_raise_card(_p_0, _key_0, _lv_0) {
+  const _bf_0 = _p_0["board_floor"];
+  const _cf_0 = _p_0["card_floors"];
+  const _hs_0 = _p_0["holds"];
+  const _ids_0 = _p_0["signers"];
+  const _bad_0 = _p_0["bad_lines"];
+  const _cur_0 = $$______src_model_get_card_floor_p($$Map_has(_cf_0, _key_0), _key_0);
+  return {$: "Policy", "board_floor": _bf_0, "card_floors": $$Map_set(_cf_0, _key_0, $$______rules_channel_kernel_risk_join(_cur_0, _lv_0)), "holds": _hs_0, "signers": _ids_0, "bad_lines": _bad_0};
+}
+
+function $______src_model_set_signers(_p_0, _ids_0) {
+  const _bf_0 = _p_0["board_floor"];
+  const _cf_0 = _p_0["card_floors"];
+  const _hs_0 = _p_0["holds"];
+  const _bad_0 = _p_0["bad_lines"];
+  return {$: "Policy", "board_floor": _bf_0, "card_floors": _cf_0, "holds": _hs_0, "signers": _ids_0, "bad_lines": _bad_0};
+}
+
+function $______rules_channel_kernel_risk_needs_sig(_r_0) {
+  if (_r_0.$ === "RlLocal") {
+    return false;
+  } else if (_r_0.$ === "RlProtected") {
+    return true;
+  } else {
+    return true;
+  }
+}
+
+function $______src_fold_ops_reclassify_open_qs($0, $1, $2, $3, $4) {
+  for (;;) {
+    {
+      const _qs_0 = $0;
+      const _c_0 = $1;
+      const _all_cards_0 = $2;
+      const _key_0 = $3;
+      const _rk_0 = $4;
+      if (_qs_0.$ === "Nil") {
+        return _c_0;
+      } else {
+        const _t_0 = _qs_0["head"];
+        const _seal_0 = _t_0["seal"];
+        const _jk_0 = _t_0["job_key"];
+        const _t_1 = _t_0["status"];
+        if (_t_1.$ === "QsOpen") {
+          const _rest_0 = _qs_0["tail"];
+          const _x_0 = (_jk_0 === _key_0);
+          const _hit_0 = (_all_cards_0 || _x_0);
+          const _c2_0 = $$Bool_pick(_hit_0, $$______src_fold_ops_core_step_state($$______core_kernel_step(_c_0, {$: "Classify", "seal": _seal_0, "floor": _rk_0})), _c_0);
+          $0 = _rest_0;
+          $1 = _c2_0;
+          $2 = _all_cards_0;
+          $3 = _key_0;
+          $4 = _rk_0;
+          continue;
+        } else {
+          const _rest_1 = _qs_0["tail"];
+          $0 = _rest_1;
+          $1 = _c_0;
+          $2 = _all_cards_0;
+          $3 = _key_0;
+          $4 = _rk_0;
+          continue;
+        }
+      }
+    }
+  }
+}
+
+function $______src_fold_ops_with_policy(_cm_0, _ts_0, _pol_0) {
+  const _sl_0 = _cm_0["stop_line"];
+  const _rs_0 = _cm_0["renew_seq"];
+  const _cs_0 = _cm_0["clock_seq"];
+  const _bid_0 = _cm_0["board_id"];
+  return {$: "CMeta", "last_at": _ts_0, "stop_line": _sl_0, "renew_seq": _rs_0, "clock_seq": _cs_0, "board_id": _bid_0, "policy": _pol_0};
+}
+
+function $______rules_hold_kernel_receive(_st_0, _now_0, _delay_0) {
+  if (_st_0.$ === "HNone") {
+    return {$: "HPending", "received_at": _now_0, "delay": $$______rules_hold_kernel_effective_delay(_delay_0)};
+  } else {
+    return _st_0;
+  }
+}
+
+function $______src_model_hold_put(_hs_0, _hid_0, _h_0) {
+  if (_hs_0.$ === "Nil") {
+    return {$: "Con", "head": _h_0, "tail": {$: "Nil"}};
+  } else {
+    const _t_0 = _hs_0["head"];
+    const _id_0 = _t_0["hold_eid"];
+    const _op_0 = _t_0["op"];
+    const _q_0 = _t_0["qid"];
+    const _sl_0 = _t_0["seal"];
+    const _rev_0 = _t_0["card_rev"];
+    const _ctx_0 = _t_0["ctx_sha"];
+    const _txt_0 = _t_0["sign_text"];
+    const _st_0 = _t_0["state"];
+    const _t_1 = _hs_0["tail"];
+    return $Bool_pick((_id_0 === _hid_0), {$: "Con", "head": _h_0, "tail": _t_1}, {$: "Con", "head": {$: "HoldRec", "hold_eid": _id_0, "op": _op_0, "qid": _q_0, "seal": _sl_0, "card_rev": _rev_0, "ctx_sha": _ctx_0, "sign_text": _txt_0, "state": _st_0}, "tail": $$______src_model_hold_put(_t_1, _hid_0, _h_0)});
+  }
+}
+
+function $______src_model_policy_set_holds(_p_0, _hs_0) {
+  const _bf_0 = _p_0["board_floor"];
+  const _cf_0 = _p_0["card_floors"];
+  const _ids_0 = _p_0["signers"];
+  const _bad_0 = _p_0["bad_lines"];
+  return {$: "Policy", "board_floor": _bf_0, "card_floors": _cf_0, "holds": _hs_0, "signers": _ids_0, "bad_lines": _bad_0};
+}
+
+function $______src_fold_ops_finish_hold_shown(_mh_0, _app_0, _ts_0, _eid_0, _hid_0, _tty_0, _tot_0, _bot_0) {
+  if (_mh_0.$ === "None") {
+    const _c_0 = _app_0["core"];
+    const _cm_0 = _app_0["clock"];
+    const _jobs_0 = _app_0["jobs"];
+    const _order_0 = _app_0["job_order"];
+    const _qs_0 = _app_0["questions"];
+    const _se_0 = _app_0["seen_eids"];
+    const _eq_0 = _app_0["eid_qid"];
+    const _rej_0 = _app_0["rejections"];
+    return {$: "AppState", "core": _c_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "refused"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "unknown_hold")};
+  } else {
+    const _t_0 = _mh_0["value"];
+    const _id_0 = _t_0["hold_eid"];
+    const _op_0 = _t_0["op"];
+    const _q_0 = _t_0["qid"];
+    const _sl_0 = _t_0["seal"];
+    const _rev_0 = _t_0["card_rev"];
+    const _ctx_0 = _t_0["ctx_sha"];
+    const _txt_0 = _t_0["sign_text"];
+    const _st_0 = _t_0["state"];
+    const _c_1 = _app_0["core"];
+    const _cm_1 = _app_0["clock"];
+    const _jobs_1 = _app_0["jobs"];
+    const _order_1 = _app_0["job_order"];
+    const _qs_1 = _app_0["questions"];
+    const _se_1 = _app_0["seen_eids"];
+    const _eq_1 = _app_0["eid_qid"];
+    const _rej_1 = _app_0["rejections"];
+    const _pol_0 = $$______src_fold_ops_cm_policy(_cm_1);
+    const _hs2_0 = $$______src_model_hold_put($$______src_model_policy_holds(_pol_0), _hid_0, {$: "HoldRec", "hold_eid": _id_0, "op": _op_0, "qid": _q_0, "seal": _sl_0, "card_rev": _rev_0, "ctx_sha": _ctx_0, "sign_text": _txt_0, "state": $$______rules_hold_kernel_mark_shown(_st_0, _ts_0, {$: "Disp", "has_tty": _tty_0, "total_lines": _tot_0, "bottom_shown": _bot_0})});
+    return {$: "AppState", "core": _c_1, "clock": $$______src_fold_ops_with_policy(_cm_1, _ts_0, $$______src_model_policy_set_holds(_pol_0, _hs2_0)), "jobs": _jobs_1, "job_order": _order_1, "questions": _qs_1, "seen_eids": $$Map_set(_se_1, _eid_0, "ok"), "eid_qid": _eq_1, "rejections": _rej_1};
+  }
+}
+
+function $______src_model_hold_find(_hs_0, _hid_0) {
+  if (_hs_0.$ === "Nil") {
+    return {$: "None"};
+  } else {
+    const _t_0 = _hs_0["head"];
+    const _id_0 = _t_0["hold_eid"];
+    const _op_0 = _t_0["op"];
+    const _q_0 = _t_0["qid"];
+    const _sl_0 = _t_0["seal"];
+    const _rev_0 = _t_0["card_rev"];
+    const _ctx_0 = _t_0["ctx_sha"];
+    const _txt_0 = _t_0["sign_text"];
+    const _st_0 = _t_0["state"];
+    const _t_1 = _hs_0["tail"];
+    return $Bool_pick((_id_0 === _hid_0), {$: "Some", "value": {$: "HoldRec", "hold_eid": _id_0, "op": _op_0, "qid": _q_0, "seal": _sl_0, "card_rev": _rev_0, "ctx_sha": _ctx_0, "sign_text": _txt_0, "state": _st_0}}, $$______src_model_hold_find(_t_1, _hid_0));
+  }
+}
+
+function $______src_fold_ops_finish_hold_cancel(_mh_0, _app_0, _ts_0, _eid_0, _hid_0, _reason_0) {
+  if (_mh_0.$ === "None") {
+    const _c_0 = _app_0["core"];
+    const _cm_0 = _app_0["clock"];
+    const _jobs_0 = _app_0["jobs"];
+    const _order_0 = _app_0["job_order"];
+    const _qs_0 = _app_0["questions"];
+    const _se_0 = _app_0["seen_eids"];
+    const _eq_0 = _app_0["eid_qid"];
+    const _rej_0 = _app_0["rejections"];
+    return {$: "AppState", "core": _c_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "refused"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "unknown_hold")};
+  } else {
+    const _t_0 = _mh_0["value"];
+    const _op_0 = _t_0["op"];
+    const _q_0 = _t_0["qid"];
+    const _st_0 = _t_0["state"];
+    const _c_1 = _app_0["core"];
+    const _cm_1 = _app_0["clock"];
+    const _jobs_1 = _app_0["jobs"];
+    const _order_1 = _app_0["job_order"];
+    const _qs_1 = _app_0["questions"];
+    const _se_1 = _app_0["seen_eids"];
+    const _eq_1 = _app_0["eid_qid"];
+    const _rej_1 = _app_0["rejections"];
+    const _pol_0 = $$______src_fold_ops_cm_policy(_cm_1);
+    const _hs_0 = $$______src_model_policy_holds(_pol_0);
+    const _hs2_0 = $$Bool_pick($$______rules_hold_kernel_is_active(_st_0), $$______src_hold_target_cancel(_hs_0, _op_0, _q_0, (_reason_0 === "writer_restarted")), _hs_0);
+    return {$: "AppState", "core": _c_1, "clock": $$______src_fold_ops_with_policy(_cm_1, _ts_0, $$______src_model_policy_set_holds(_pol_0, _hs2_0)), "jobs": _jobs_1, "job_order": _order_1, "questions": _qs_1, "seen_eids": $$Map_set(_se_1, _eid_0, "ok"), "eid_qid": _eq_1, "rejections": _rej_1};
+  }
+}
+
+function $______src_fold_ops_finish_hold_commit(_mh_0, _app_0, _ts_0, _eid_0, _hid_0) {
+  if (_mh_0.$ === "None") {
+    const _c_0 = _app_0["core"];
+    const _cm_0 = _app_0["clock"];
+    const _jobs_0 = _app_0["jobs"];
+    const _order_0 = _app_0["job_order"];
+    const _qs_0 = _app_0["questions"];
+    const _se_0 = _app_0["seen_eids"];
+    const _eq_0 = _app_0["eid_qid"];
+    const _rej_0 = _app_0["rejections"];
+    return {$: "AppState", "core": _c_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "refused"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "unknown_hold")};
+  } else {
+    const _t_0 = _mh_0["value"];
+    const _id_0 = _t_0["hold_eid"];
+    const _op_0 = _t_0["op"];
+    const _q_0 = _t_0["qid"];
+    const _sl_0 = _t_0["seal"];
+    const _rev_0 = _t_0["card_rev"];
+    const _ctx_0 = _t_0["ctx_sha"];
+    const _txt_0 = _t_0["sign_text"];
+    const _st_0 = _t_0["state"];
+    const _st2_0 = $$______rules_hold_kernel_commit(_st_0, _ts_0);
+    return $______src_fold_ops_commit_hold_eff($$Bool_and($$______rules_hold_kernel_is_active(_st_0), $$______rules_hold_kernel_is_effective(_st2_0)), _app_0, _ts_0, _eid_0, _hid_0, _id_0, _op_0, _q_0, _sl_0, _rev_0, _ctx_0, _txt_0, _st2_0);
+  }
+}
+
+function $______src_wait_path_marker(_prefix_0, _text_0, _raw_0) {
+  if (_prefix_0 === "") {
+    return $______src_wait_path_split(_text_0, _raw_0, "");
+  } else {
+    const __0 = _prefix_0.slice(0, char_len(_prefix_0));
+    const __1 = _prefix_0.slice(char_len(_prefix_0));
+    if (_text_0 === "") {
+      return {$: "Next", "key": "", "prose": _raw_0};
+    } else {
+      const _b_0 = _text_0.slice(0, char_len(_text_0));
+      const _t_0 = _text_0.slice(char_len(_text_0));
+      return $______src_wait_path_follow($$Char_is_eq(__0, _b_0), _raw_0, run_clo($______src_wait_path_marker_c0(__1,_raw_0,_t_0)));
+    }
+  }
+}
+
+function $______src_wait_path_marker_c0(__1,_raw_0,_t_0) {
+  return (_x_0) => {
+    return $______src_wait_path_marker(__1, _t_0, _raw_0);
+  }
+}
+function $______src_words_kind_is_undoable(_k_0) {
+  const _x_0 = (_k_0 === "work");
+  const _x_1 = (_k_0 === "setting");
+  const _x_2 = (_k_0 === "local");
+  const _x_3 = (_x_0 || _x_1);
+  const _x_4 = (_k_0 === "draft");
+  const _x_5 = (_x_2 || _x_3);
+  const _x_6 = (_k_0 === "choice");
+  const _x_7 = (_x_4 || _x_5);
+  return (_x_6 || _x_7);
+}
+
+function $______core_kernel_floor_safe(_xs_0, _seal_0) {
+  return $______core_kernel_floor_safe_cell($$______core_kernel_floor_lookup(_xs_0, _seal_0));
+}
+
+function $______src_words_w_unknown_kind() {
+  return "不在表上的動作";
+}
+
+function $______rules_kernel_review(_news_0, _seen_0) {
+  return (_seen_0 < _news_0);
+}
+
+function $______src_escape_read_nat(_s_0) {
+  if (_s_0 === "") {
+    return {$: "None"};
+  } else {
+    const _c_0 = _s_0.slice(0, char_len(_s_0));
+    const _t_0 = _s_0.slice(char_len(_s_0));
+    return $______src_escape_read_nat_go((_c_0 + _t_0), {$: "Some", "value": 0});
+  }
+}
+
+function $______src_escape_trim_zeros($0) {
+  for (;;) {
+    {
+      const _s_0 = $0;
+      if (_s_0 !== "") {
+        const _t_0 = _s_0.slice(0, char_len(_s_0));
+        const _t_1 = char_code(_t_0);
+        if (_t_1 == 48) {
+          const _t_2 = _s_0.slice(char_len(_s_0));
+          if (_t_2 !== "") {
+            const _c_0 = _t_2.slice(0, char_len(_t_2));
+            const _t_3 = _t_2.slice(char_len(_t_2));
+            $0 = (_c_0 + _t_3);
+            continue;
+          } else {
+            return ("0" + _t_2);
+          }
+        } else {
+          const _11_0 = _s_0.slice(char_len(_s_0));
+          return (char_new(_t_1) + _11_0);
+        }
+      } else {
+        return _s_0;
+      }
+    }
+  }
+}
+
+function $______src_escape_str_len_u32($0, $1) {
+  for (;;) {
+    {
+      const _s_0 = $0;
+      const _acc_0 = $1;
+      if (_s_0 === "") {
+        return _acc_0;
+      } else {
+        const _t_0 = _s_0.slice(char_len(_s_0));
+        $0 = _t_0;
+        $1 = ((_acc_0 + 1) >>> 0);
+        continue;
+      }
+    }
+  }
+}
+
+function $______src_escape_all_digits(_s_0) {
+  if (_s_0 === "") {
+    return true;
+  } else {
+    const _t_0 = _s_0.slice(0, char_len(_s_0));
+    const _x_0 = char_code(_t_0);
+    const _t_1 = _s_0.slice(char_len(_s_0));
+    return $Bool_and($$Bool_and((48 <= _x_0), (_x_0 <= 57)), $$______src_escape_all_digits(_t_1));
+  }
+}
+
+function $______src_escape_lex_le(_a_0, _b_0) {
+  if (_a_0 === "") {
+    return true;
+  } else {
+    const _t_0 = _a_0.slice(0, char_len(_a_0));
+    const _x_0 = char_code(_t_0);
+    const __0 = _a_0.slice(char_len(_a_0));
+    if (_b_0 === "") {
+      return false;
+    } else {
+      const _t_1 = _b_0.slice(0, char_len(_b_0));
+      const _y_0 = char_code(_t_1);
+      const _bt_0 = _b_0.slice(char_len(_b_0));
+      return $Bool_pick((_x_0 < _y_0), true, $$Bool_pick((_x_0 === _y_0), $$______src_escape_lex_le(__0, _bt_0), false));
+    }
+  }
+}
+
+function $______src_scan_finish($0, $1) {
+  for (;;) {
+    {
+      const _k_0 = $0;
+      const _out_0 = $1;
+      if (_k_0.$ === "Empty") {
+        return _out_0;
+      } else if (_k_0.$ === "Code") {
+        const _c_0 = _k_0["c"];
+        const _t_0 = _k_0["rest"];
+        $0 = _t_0;
+        $1 = $$______src_escape_unesc_pair($$______src_escape_unesc_code(_c_0), _out_0);
+        continue;
+      } else {
+        const _c_1 = _k_0["c"];
+        const _t_1 = _k_0["rest"];
+        $0 = _t_1;
+        $1 = $$______src_escape_unesc_step($$______src_escape_esc_kind(_c_1), _out_0);
+        continue;
+      }
+    }
+  }
+}
+
+function $______src_escape_is_bs(_c_0) {
+  const _x_0 = char_code(_c_0);
+  return (_x_0 === 92);
+}
+
+function $______src_codec_pull_bool_r(_m_0, _rest_0) {
+  if (_m_0.$ === "None") {
+    return {$: "PNone"};
+  } else {
+    const _b_0 = _m_0["value"];
+    return {$: "POk", "val": _b_0, "rest": _rest_0};
+  }
+}
+
+function $______src_escape_read_bool(_s_0) {
+  return $Bool_pick((_s_0 === "1"), {$: "Some", "value": true}, $$Bool_pick((_s_0 === "0"), {$: "Some", "value": false}, {$: "None"}));
+}
+
+function $______src_fnv_fnv_utf8_3(_h_0, _c_0) {
+  const _x_0 = (12 >= 32 ? 0 : (_c_0 >>> 12) >>> 0);
+  const _x_1 = ((_x_0 & 15) >>> 0);
+  const _b0_0 = ((224 | _x_1) >>> 0);
+  const _x_2 = (6 >= 32 ? 0 : (_c_0 >>> 6) >>> 0);
+  const _x_3 = ((_x_2 & 63) >>> 0);
+  const _b1_0 = ((128 | _x_3) >>> 0);
+  const _x_4 = ((_c_0 & 63) >>> 0);
+  const _b2_0 = ((128 | _x_4) >>> 0);
+  return $______src_fnv_fnv_byte($$______src_fnv_fnv_byte($$______src_fnv_fnv_byte(_h_0, _b0_0), _b1_0), _b2_0);
+}
+
+function $______src_fnv_fnv_utf8_4(_h_0, _c_0) {
+  const _x_0 = (18 >= 32 ? 0 : (_c_0 >>> 18) >>> 0);
+  const _x_1 = ((_x_0 & 7) >>> 0);
+  const _b0_0 = ((240 | _x_1) >>> 0);
+  const _x_2 = (12 >= 32 ? 0 : (_c_0 >>> 12) >>> 0);
+  const _x_3 = ((_x_2 & 63) >>> 0);
+  const _b1_0 = ((128 | _x_3) >>> 0);
+  const _x_4 = (6 >= 32 ? 0 : (_c_0 >>> 6) >>> 0);
+  const _x_5 = ((_x_4 & 63) >>> 0);
+  const _b2_0 = ((128 | _x_5) >>> 0);
+  const _x_6 = ((_c_0 & 63) >>> 0);
+  const _b3_0 = ((128 | _x_6) >>> 0);
+  return $______src_fnv_fnv_byte($$______src_fnv_fnv_byte($$______src_fnv_fnv_byte($$______src_fnv_fnv_byte(_h_0, _b0_0), _b1_0), _b2_0), _b3_0);
 }
 
 function $______core_kernel_item_lookup(_xs_0, _id_0) {
@@ -7973,6 +7246,18 @@ function $______core_kernel_risk_join_cell(_cell_0, _r_0) {
   } else {
     const _old_0 = _cell_0["floor"];
     return $______core_kernel_risk_join(_old_0, _r_0);
+  }
+}
+
+function $______core_kernel_floor_lookup(_xs_0, _seal_0) {
+  if (_xs_0.$ === "Nil") {
+    return {$: "NoFloor"};
+  } else {
+    const _t_0 = _xs_0["head"];
+    const _k_0 = _t_0["seal"];
+    const _r_0 = _t_0["floor"];
+    const _tail_0 = _xs_0["tail"];
+    return $Bool_pick($$Nat_is_eq(_k_0, _seal_0), {$: "HasFloor", "floor": _r_0}, $$______core_kernel_floor_lookup(_tail_0, _seal_0));
   }
 }
 
@@ -8621,171 +7906,410 @@ function $______core_kernel_mark_blocked_on(_id_0, _mp_0, _cell_0) {
   }
 }
 
-function $______rules_hold_kernel_min_hold_ms() {
-  return (5000 );
-}
-
-function $______rules_hold_kernel_mark_shown_if(_ok_0, _r_0, _d_0, _now_0) {
-  if (_ok_0) {
-    return {$: "HShown", "shown_at": _now_0, "delay": _d_0};
+function $Map_ins(_m_0, _key_0, _x_0, _p_0) {
+  if (_m_0.$ === "MTip") {
+    return {$: "MLeaf", "key": _key_0, "val": _x_0};
+  } else if (_m_0.$ === "MLeaf") {
+    const _k_0 = _m_0["key"];
+    const _v_0 = _m_0["val"];
+    return $Map_ins_splice(_p_0, _key_0, _x_0, {$: "MLeaf", "key": _k_0, "val": _v_0});
   } else {
-    return {$: "HPending", "received_at": _r_0, "delay": _d_0};
+    const _pos_0 = _m_0["pos"];
+    const _lo_0 = _m_0["lo"];
+    const _hi_0 = _m_0["hi"];
+    return $Map_ins_go({$: "MNode", "pos": _pos_0, "lo": _lo_0, "hi": _hi_0}, _x_0, _p_0, $$Map_bit(_key_0, _pos_0), (_pos_0 < _p_0));
   }
 }
 
-function $______rules_hold_kernel_display_complete(_w_0) {
-  const _tty_0 = _w_0["has_tty"];
-  const _total_0 = _w_0["total_lines"];
-  const _bottom_0 = _w_0["bottom_shown"];
-  return $Bool_and(_tty_0, $$Bool_and((0 < _total_0), $$Nat_is_le(_total_0, _bottom_0)));
+function $Map_upd_fin(_v_0, _x_0, _k_0, _key_0, _d_0) {
+  if (_d_0.$ === "None") {
+    return {$: "Tuple", "fst": {$: "MLeaf", "key": _k_0, "val": _x_0}, "snd": {$: "Tuple", "fst": {$: "None"}, "snd": {$: "Tuple", "fst": _key_0, "snd": {$: "None"}}}};
+  } else {
+    const _p_0 = _d_0["value"];
+    return {$: "Tuple", "fst": {$: "MLeaf", "key": _k_0, "val": _v_0}, "snd": {$: "Tuple", "fst": {$: "Some", "value": _x_0}, "snd": {$: "Tuple", "fst": _key_0, "snd": {$: "Some", "value": _p_0}}}};
+  }
 }
 
-function $______rules_hold_kernel_restart(_st_0) {
+function $Map_diff($0, $1, $2, $3) {
+  let $pc = 0;
+  for (;;) switch ($pc) {
+    case 0: {
+      const _a_0 = $0;
+      const _b_0 = $1;
+      const _n_0 = $2;
+      if (_a_0 === "") {
+        if (_b_0 === "") {
+          return {$: "None"};
+        } else {
+          return {$: "Some", "value": _n_0};
+        }
+      } else {
+        const _h_1 = _a_0.slice(0, char_len(_a_0));
+        const _t_1 = _a_0.slice(char_len(_a_0));
+        if (_b_0 === "") {
+          return {$: "Some", "value": _n_0};
+        } else {
+          const _y_0 = _b_0.slice(0, char_len(_b_0));
+          const _yt_0 = _b_0.slice(char_len(_b_0));
+          $0 = _t_1;
+          $1 = _yt_0;
+          $2 = _n_0;
+          $3 = $$Map_diff_step(_h_1, _y_0);
+          $pc = 1; continue;
+        }
+      }
+    }
+    case 1: {
+      const _xt_0 = $0;
+      const _yt_0 = $1;
+      const _n_0 = $2;
+      const _rc_0 = $3;
+      const _r_0 = _rc_0["fst"];
+      const _t_0 = _rc_0["snd"];
+      if (_t_0) {
+        $0 = _xt_0;
+        $1 = _yt_0;
+        $2 = nat_chk(_n_0 + 33);
+        $pc = 0; continue;
+      } else {
+        return {$: "Some", "value": nat_chk(_n_0 + _r_0)};
+      }
+    }
+  }
+}
+
+function $______src_fold_ops_non_empty(_next_0, _old_0) {
+  return $Bool_pick($$String_is_empty(_next_0), _old_0, _next_0);
+}
+
+function $______flow_attention_kernel_advance(_rev_0) {
+  return nat_chk(_rev_0 + 1);
+}
+
+function $______rules_channel_kernel_risk_join(_a_0, _b_0) {
+  if (_a_0.$ === "RlLocal") {
+    return _b_0;
+  } else if (_a_0.$ === "RlProtected") {
+    if (_b_0.$ === "RlUnknown") {
+      return {$: "RlUnknown"};
+    } else {
+      return {$: "RlProtected"};
+    }
+  } else {
+    return {$: "RlUnknown"};
+  }
+}
+
+function $______src_model_get_card_floor_p(_p_0, _key_0) {
+  const _m2_0 = _p_0["fst"];
+  const _has_0 = _p_0["snd"];
+  return $______src_model_get_card_floor_has(_m2_0, _key_0, _has_0);
+}
+
+function $______src_words_kind_is_protected(_k_0) {
+  const _x_0 = (_k_0 === "pay");
+  const _x_1 = (_k_0 === "access");
+  const _x_2 = (_k_0 === "delete");
+  const _x_3 = (_x_0 || _x_1);
+  const _x_4 = (_k_0 === "publish");
+  const _x_5 = (_x_2 || _x_3);
+  const _x_6 = (_k_0 === "invite");
+  const _x_7 = (_x_4 || _x_5);
+  const _x_8 = (_k_0 === "send");
+  const _x_9 = (_x_6 || _x_7);
+  return (_x_8 || _x_9);
+}
+
+function $______src_fold_ops_finish_ask_u(_s_fin_0, _cm_0, _u_0, _qs_0, _se_0, _eq_0, _rej_0, _eid_0, _qid_0, _q_0) {
+  const _jobs2_0 = _u_0["jobs"];
+  const _order2_0 = _u_0["order"];
+  return {$: "AppState", "core": _s_fin_0, "clock": _cm_0, "jobs": _jobs2_0, "job_order": _order2_0, "questions": $$______src_model_q_put(_qs_0, _qid_0, _q_0), "seen_eids": $$Map_set(_se_0, _eid_0, "ok"), "eid_qid": $$Map_set(_eq_0, _eid_0, _qid_0), "rejections": _rej_0};
+}
+
+function $______src_fold_ops_ensure_job(_jobs_0, _order_0, _key_0, _nm_0, _ts_0) {
+  return $______src_fold_ops_ensure_job_m($$______src_model_get_job(_jobs_0, _key_0), _jobs_0, _order_0, _key_0, _nm_0, _ts_0);
+}
+
+function $______src_fold_ops_replace_downgrade_ok(_downgraded_0, _app_0, _ts_0, _eid_0, _seal_0, _oq_0, _jk_0, _kd_0, _ti_0, _bd_0, _dt_0, _rc_0, _wh_0, _mw_0, _cs_0) {
+  if (_downgraded_0) {
+    const _c_0 = _app_0["core"];
+    const _cm_0 = _app_0["clock"];
+    const _jobs_0 = _app_0["jobs"];
+    const _order_0 = _app_0["job_order"];
+    const _qs_0 = _app_0["questions"];
+    const _se_0 = _app_0["seen_eids"];
+    const _eq_0 = _app_0["eid_qid"];
+    const _rej_0 = _app_0["rejections"];
+    return {$: "AppState", "core": _c_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "refused"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "cannot_downgrade_risk")};
+  } else {
+    const _c0_0 = _app_0["core"];
+    const _cm_1 = _app_0["clock"];
+    const _jobs_1 = _app_0["jobs"];
+    const _order_1 = _app_0["job_order"];
+    const _qs_1 = _app_0["questions"];
+    const _se_1 = _app_0["seen_eids"];
+    const _eq_1 = _app_0["eid_qid"];
+    const _rej_1 = _app_0["rejections"];
+    const _pol_0 = $$______src_fold_ops_cm_policy(_cm_1);
+    const _eff_0 = $$______rules_channel_kernel_effective_risk($$______src_model_policy_board_floor(_pol_0), $$______src_model_policy_card_floor(_pol_0, _jk_0), $$______src_model_kind_risk(_kd_0));
+    const _c1_0 = $$______src_fold_ops_core_step_state($$______core_kernel_step(_c0_0, {$: "Classify", "seal": _seal_0, "floor": $$______src_model_risk_to_core(_eff_0)}));
+    const _out_0 = $$______core_kernel_step(_c1_0, {$: "Propose", "rev": $$______src_fold_ops_core_next(_c1_0), "now": _ts_0, "request": {$: "ReplaceQ", "old_qid": _oq_0, "plan": $$______src_fold_ops_make_plan(_seal_0, _ts_0)}});
+    return $______src_fold_ops_finish_replace({$: "AppState", "core": _c0_0, "clock": _cm_1, "jobs": _jobs_1, "job_order": _order_1, "questions": _qs_1, "seen_eids": _se_1, "eid_qid": _eq_1, "rejections": _rej_1}, _eid_0, _oq_0, _jk_0, _kd_0, _ti_0, _bd_0, _dt_0, _rc_0, _wh_0, _mw_0, _cs_0, _ts_0, _seal_0, _out_0);
+  }
+}
+
+function $______src_fold_ops_q_job_key(_q_0) {
+  const _jk_0 = _q_0["job_key"];
+  return _jk_0;
+}
+
+function $______src_fold_ops_put_q_state_m(_mq_0, _qs_0, _qid_0, _st_0) {
+  if (_mq_0.$ === "None") {
+    return _qs_0;
+  } else {
+    const _t_0 = _mq_0["value"];
+    const _id_0 = _t_0["qid"];
+    const _it_0 = _t_0["item_id"];
+    const _sl_0 = _t_0["seal"];
+    const _eid_0 = _t_0["eid"];
+    const _jk_0 = _t_0["job_key"];
+    const _kd_0 = _t_0["kind"];
+    const _ti_0 = _t_0["title"];
+    const _bd_0 = _t_0["body"];
+    const _dt_0 = _t_0["details"];
+    const _rc_0 = _t_0["rec"];
+    const _wh_0 = _t_0["why"];
+    const _mw_0 = _t_0["meanwhile"];
+    const _cs_0 = _t_0["cost"];
+    const _at_0 = _t_0["asked_at"];
+    return $______src_model_q_put(_qs_0, _qid_0, {$: "QRec", "qid": _id_0, "item_id": _it_0, "seal": _sl_0, "eid": _eid_0, "job_key": _jk_0, "kind": _kd_0, "title": _ti_0, "body": _bd_0, "details": _dt_0, "rec": _rc_0, "why": _wh_0, "meanwhile": _mw_0, "cost": _cs_0, "asked_at": _at_0, "status": _st_0});
+  }
+}
+
+function $______src_fold_ops_try_answer_choice(_is_yes_0, _core_0, _q_0, _qid_0, _seal_0, _choice_0, _signed_0, _ts_0) {
+  if (_is_yes_0) {
+    return $______src_fold_ops_try_answer_sig(_core_0, _qid_0, $$______src_fold_ops_core_item_ver(_core_0, $$______src_fold_ops_q_item_id(_q_0)), _seal_0, _ts_0, $$Bool_and($$______src_model_q_needs_sig(_core_0, _q_0), $$Bool_not(_signed_0)));
+  } else {
+    return $______src_fold_ops_try_non_yes((_choice_0 === "no"), _core_0, _qid_0, _seal_0, _ts_0);
+  }
+}
+
+function $______rules_hold_kernel_effective_delay(_requested_0) {
+  const _x_0 = $$______rules_hold_kernel_min_hold_ms();
+  return $Bool_pick((_requested_0 < _x_0), $$______rules_hold_kernel_min_hold_ms(), _requested_0);
+}
+
+function $______rules_hold_kernel_mark_shown(_st_0, _now_0, _w_0) {
   if (_st_0.$ === "HPending") {
-    return {$: "HWithdrawn"};
-  } else if (_st_0.$ === "HShown") {
-    return {$: "HWithdrawn"};
+    const _r_0 = _st_0["received_at"];
+    const _d_0 = _st_0["delay"];
+    return $______rules_hold_kernel_mark_shown_if($$______rules_hold_kernel_display_complete(_w_0), _r_0, _d_0, _now_0);
   } else {
     return _st_0;
   }
 }
 
-function $______rules_hold_kernel_withdraw(_st_0) {
+function $______rules_hold_kernel_is_active(_st_0) {
   if (_st_0.$ === "HPending") {
-    return {$: "HWithdrawn"};
+    return true;
   } else if (_st_0.$ === "HShown") {
-    return {$: "HWithdrawn"};
-  } else {
-    return _st_0;
-  }
-}
-
-function $______rules_review_kernel_remains(_active_0, _same_0) {
-  return $Bool_and(_active_0, $$Bool_not(_same_0));
-}
-
-function $______src_hold_target_same(_op_0, _arg_0, _other_0, _value_0) {
-  const _x_0 = $$Bool_not((_op_0 === "answer"));
-  const _x_1 = $$Nat_is_eq(_arg_0, _value_0);
-  return $Bool_and((_op_0 === _other_0), (_x_0 || _x_1));
-}
-
-function $______rules_hold_kernel_commit_if(_ok_0, _shown_at_0, _delay_0, _now_0) {
-  if (_ok_0) {
-    return {$: "HEffective", "shown_at": _shown_at_0, "delay": _delay_0, "at": _now_0};
-  } else {
-    return {$: "HShown", "shown_at": _shown_at_0, "delay": _delay_0};
-  }
-}
-
-function $______rules_hold_kernel_elapsed_ok(_now_0, _shown_at_0, _delay_0) {
-  return $Bool_and($$Nat_is_le(_shown_at_0, _now_0), $$Nat_is_le(_delay_0, (_now_0 < _shown_at_0 ? 0 : _now_0 - _shown_at_0)));
-}
-
-function $______src_fold_ops_commit_hold_op(_op_0, _app2_0, _ts_0, _eid_0, _q_0, _sl_0, _rev_0) {
-  return $______src_fold_ops_commit_hold_op_1((_op_0 === "renew"), _op_0, _app2_0, _ts_0, _eid_0, _q_0, _sl_0, _rev_0);
-}
-
-function $______core_kernel_safe(_r_0) {
-  if (_r_0.$ === "Local") {
     return true;
   } else {
     return false;
   }
 }
 
-function $______src_escape_add_digit(_acc_0, _md_0) {
-  if (_md_0.$ === "None") {
-    return {$: "None"};
+function $______src_hold_target_cancel(_hs_0, _op_0, _arg_0, _restart_0) {
+  if (_hs_0.$ === "Nil") {
+    return {$: "Nil"};
   } else {
-    const _d_0 = _md_0["value"];
-    const _x_0 = nat_chk(_acc_0 * 10);
-    return {$: "Some", "value": nat_chk(_x_0 + _d_0)};
+    const _t_0 = _hs_0["head"];
+    const _id_0 = _t_0["hold_eid"];
+    const _name_0 = _t_0["op"];
+    const _value_0 = _t_0["qid"];
+    const _sl_0 = _t_0["seal"];
+    const _rev_0 = _t_0["card_rev"];
+    const _ctx_0 = _t_0["ctx_sha"];
+    const _txt_0 = _t_0["sign_text"];
+    const _st_0 = _t_0["state"];
+    const _rest_0 = _hs_0["tail"];
+    const _stop_0 = $$Bool_pick(_restart_0, $$______rules_hold_kernel_restart(_st_0), $$______rules_hold_kernel_withdraw(_st_0));
+    const _next_0 = $$Bool_pick($$______rules_review_kernel_remains($$______rules_hold_kernel_is_active(_st_0), $$______src_hold_target_same(_op_0, _arg_0, _name_0, _value_0)), _st_0, _stop_0);
+    return {$: "Con", "head": {$: "HoldRec", "hold_eid": _id_0, "op": _name_0, "qid": _value_0, "seal": _sl_0, "card_rev": _rev_0, "ctx_sha": _ctx_0, "sign_text": _txt_0, "state": _next_0}, "tail": $$______src_hold_target_cancel(_rest_0, _op_0, _arg_0, _restart_0)};
   }
 }
 
-function $______src_escape_digit_opt(_c_0) {
-  const _x_0 = char_code(_c_0);
-  const _d_0 = ((_x_0 - 48) >>> 0);
-  return $Bool_pick((_d_0 < 10), {$: "Some", "value": (_d_0 )}, {$: "None"});
-}
-
-function $______src_escape_cons_some(_c_0, _m_0) {
-  if (_m_0.$ === "None") {
-    return {$: "None"};
+function $______rules_hold_kernel_commit(_st_0, _now_0) {
+  if (_st_0.$ === "HShown") {
+    const _s_0 = _st_0["shown_at"];
+    const _d_0 = _st_0["delay"];
+    return $______rules_hold_kernel_commit_if($$Bool_and($$Nat_is_le($$______rules_hold_kernel_min_hold_ms(), _d_0), $$______rules_hold_kernel_elapsed_ok(_now_0, _s_0, _d_0)), _s_0, _d_0, _now_0);
   } else {
-    const _t_0 = _m_0["value"];
-    return {$: "Some", "value": (_c_0 + _t_0)};
+    return _st_0;
   }
 }
 
-function $Map_ins_splice_bit(_x_0, _rest_0, _pb_0, _kb_0) {
-  const _key2_0 = _kb_0["fst"];
-  const _t_0 = _kb_0["snd"];
-  if (!_t_0) {
-    return {$: "MNode", "pos": _pb_0, "lo": {$: "MLeaf", "key": _key2_0, "val": _x_0}, "hi": _rest_0};
-  } else {
-    return {$: "MNode", "pos": _pb_0, "lo": _rest_0, "hi": {$: "MLeaf", "key": _key2_0, "val": _x_0}};
-  }
-}
-
-function $Map_diff_chr(_x_0) {
-  const _x_1 = $$Map_msb_u(32, _x_0);
-  return (33 < _x_1 ? 0 : 33 - _x_1);
-}
-
-function $______src_model_map_get_risk_val(_p_0) {
-  const _v_0 = _p_0["snd"];
-  return _v_0;
-}
-
-function $______src_fold_ops_eval_core_answer(_out_0) {
-  const _s2_0 = _out_0["state"];
-  const _t_0 = _out_0["reply"];
-  if (_t_0.$ === "Start") {
-    const _fence_0 = _t_0["fence"];
-    return {$: "AnsReleased", "state": _s2_0, "fence": _fence_0};
-  } else if (_t_0.$ === "LateAnswer") {
-    const _t_1 = _t_0["why"];
-    if (_t_1.$ === "LateSpent") {
-      return {$: "AnsRefused", "reason": "already_answered"};
-    } else if (_t_1.$ === "LateReplaced") {
-      return {$: "AnsRefused", "reason": "question_replaced"};
-    } else if (_t_1.$ === "LateMismatch") {
-      return {$: "AnsRefused", "reason": "text_mismatch"};
-    } else {
-      return {$: "AnsRefused", "reason": "question_closed"};
-    }
-  } else {
-    return {$: "AnsRefused", "reason": "core_denied"};
-  }
-}
-
-function $______src_fold_ops_item_ver_of_cell(_cell_0) {
-  if (_cell_0.$ === "HasItem") {
-    const _t_0 = _cell_0["item"];
-    const _ver_0 = _t_0["ver"];
-    return _ver_0;
-  } else {
-    return 0;
-  }
-}
-
-function $______src_fold_ops_try_refuse_ok(_ok_0, _core_0, _qid_0, _ts_0) {
+function $______src_fold_ops_commit_hold_eff(_ok_0, _app_0, _ts_0, _eid_0, _hid_0, _id_0, _op_0, _q_0, _sl_0, _rev_0, _ctx_0, _txt_0, _st2_0) {
   if (!_ok_0) {
-    return {$: "AnsRefused", "reason": "question_closed_or_mismatch"};
+    const _c_0 = _app_0["core"];
+    const _cm_0 = _app_0["clock"];
+    const _jobs_0 = _app_0["jobs"];
+    const _order_0 = _app_0["job_order"];
+    const _qs_0 = _app_0["questions"];
+    const _se_0 = _app_0["seen_eids"];
+    const _eq_0 = _app_0["eid_qid"];
+    const _rej_0 = _app_0["rejections"];
+    return {$: "AppState", "core": _c_0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "refused"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "hold_not_ready")};
   } else {
-    return $______src_fold_ops_eval_core_refuse($$______core_kernel_step(_core_0, {$: "Owner", "device": 0, "rev": $$______src_fold_ops_core_next(_core_0), "now": _ts_0, "order": {$: "DismissQ", "qid": _qid_0}}));
+    const _c_1 = _app_0["core"];
+    const _cm_1 = _app_0["clock"];
+    const _jobs_1 = _app_0["jobs"];
+    const _order_1 = _app_0["job_order"];
+    const _qs_1 = _app_0["questions"];
+    const _se_1 = _app_0["seen_eids"];
+    const _eq_1 = _app_0["eid_qid"];
+    const _rej_1 = _app_0["rejections"];
+    const _pol_0 = $$______src_fold_ops_cm_policy(_cm_1);
+    const _hs2_0 = $$______src_model_hold_put($$______src_model_policy_holds(_pol_0), _hid_0, {$: "HoldRec", "hold_eid": _id_0, "op": _op_0, "qid": _q_0, "seal": _sl_0, "card_rev": _rev_0, "ctx_sha": _ctx_0, "sign_text": _txt_0, "state": _st2_0});
+    const _app2_0 = {$: "AppState", "core": _c_1, "clock": $$______src_fold_ops_with_policy(_cm_1, _ts_0, $$______src_model_policy_set_holds(_pol_0, _hs2_0)), "jobs": _jobs_1, "job_order": _order_1, "questions": _qs_1, "seen_eids": _se_1, "eid_qid": _eq_1, "rejections": _rej_1};
+    return $______src_fold_ops_commit_hold_op(_op_0, _app2_0, _ts_0, _eid_0, _q_0, _sl_0, _rev_0);
   }
 }
 
-function $______src_fold_ops_check_open_seal(_st_0, _seal_0) {
-  if (_st_0.$ === "QOpen") {
-    const _t_0 = _st_0["plan"];
-    const _ps_0 = _t_0["seal"];
-    return $Nat_is_eq(_seal_0, _ps_0);
+function $______rules_hold_kernel_is_effective(_st_0) {
+  if (_st_0.$ === "HEffective") {
+    return true;
   } else {
     return false;
+  }
+}
+
+function $______src_wait_path_split($0, $1, $2) {
+  for (;;) {
+    {
+      const _s_0 = $0;
+      const _original_0 = $1;
+      const _acc_0 = $2;
+      if (_s_0 === "") {
+        if (_acc_0 === "") {
+          return {$: "Next", "key": "", "prose": _original_0};
+        } else {
+          return {$: "Next", "key": $$String_reverse(_acc_0), "prose": ""};
+        }
+      } else {
+        const _t_0 = _s_0.slice(0, char_len(_s_0));
+        const _t_1 = char_code(_t_0);
+        if (_t_1 == 10) {
+          const __0 = _s_0.slice(char_len(_s_0));
+          if (_acc_0 === "") {
+            return {$: "Next", "key": "", "prose": _original_0};
+          } else {
+            return {$: "Next", "key": $$String_reverse(_acc_0), "prose": __0};
+          }
+        } else if ((_t_1 & 1) == 0) {
+          const __1 = _s_0.slice(char_len(_s_0));
+          $0 = __1;
+          $1 = _original_0;
+          $2 = (char_new(_t_1) + _acc_0);
+          continue;
+        } else if (_t_1 == 13) {
+          const _t_2 = _s_0.slice(char_len(_s_0));
+          if (_t_2 !== "") {
+            const _t_3 = _t_2.slice(0, char_len(_t_2));
+            const _t_4 = char_code(_t_3);
+            if (_t_4 == 10) {
+              const __2 = _t_2.slice(char_len(_t_2));
+              if (_acc_0 === "") {
+                return {$: "Next", "key": "", "prose": _original_0};
+              } else {
+                return {$: "Next", "key": $$String_reverse(_acc_0), "prose": __2};
+              }
+            } else {
+              return {$: "Next", "key": "", "prose": _original_0};
+            }
+          } else {
+            return {$: "Next", "key": "", "prose": _original_0};
+          }
+        } else {
+          const __4 = _s_0.slice(char_len(_s_0));
+          $0 = __4;
+          $1 = _original_0;
+          $2 = (char_new(_t_1) + _acc_0);
+          continue;
+        }
+      }
+    }
+  }
+}
+
+function $______src_wait_path_follow(_ok_0, _raw_0, _next_0) {
+  if (_ok_0) {
+    return run_tail(_next_0, {$: "Unit"});
+  } else {
+    return {$: "Next", "key": "", "prose": _raw_0};
+  }
+}
+
+function $Char_is_eq(_a_0, _b_0) {
+  const _x_0 = char_code(_a_0);
+  const _y_0 = char_code(_b_0);
+  return (_x_0 === _y_0);
+}
+
+function $______core_kernel_floor_safe_cell(_cell_0) {
+  if (_cell_0.$ === "HasFloor") {
+    const _r_0 = _cell_0["floor"];
+    return $______core_kernel_safe(_r_0);
+  } else {
+    return false;
+  }
+}
+
+function $______src_escape_read_nat_go($0, $1) {
+  for (;;) {
+    {
+      const _s_0 = $0;
+      const _acc_0 = $1;
+      if (_s_0 === "") {
+        return _acc_0;
+      } else {
+        const __0 = _s_0.slice(0, char_len(_s_0));
+        const __1 = _s_0.slice(char_len(_s_0));
+        if (_acc_0.$ === "None") {
+          return {$: "None"};
+        } else {
+          const _a_0 = _acc_0["value"];
+          $0 = __1;
+          $1 = $$______src_escape_add_digit(_a_0, $$______src_escape_digit_opt(__0));
+          continue;
+        }
+      }
+    }
+  }
+}
+
+function $______src_escape_unesc_pair(_mc_0, _rest_0) {
+  if (_mc_0.$ === "None") {
+    return {$: "None"};
+  } else {
+    const _ch_0 = _mc_0["value"];
+    return $______src_escape_cons_some(_ch_0, _rest_0);
+  }
+}
+
+function $______src_escape_unesc_code(_c_0) {
+  const _x_0 = char_code(_c_0);
+  return $Bool_pick((_x_0 === 92), {$: "Some", "value": "\\"}, $$Bool_pick((_x_0 === 110), {$: "Some", "value": "\n"}, $$Bool_pick((_x_0 === 114), {$: "Some", "value": "\r"}, $$Bool_pick((_x_0 === 116), {$: "Some", "value": "\t"}, $$Bool_pick((_x_0 === 101), {$: "Some", "value": "\u001b"}, {$: "None"})))));
+}
+
+function $______src_escape_unesc_step(_k_0, _rest_0) {
+  if (_k_0.$ === "EkBs") {
+    return _rest_0;
+  } else if (_k_0.$ === "EkPlain") {
+    const _ch_0 = _k_0["c"];
+    return $______src_escape_cons_some(_ch_0, _rest_0);
+  } else {
+    return {$: "None"};
   }
 }
 
@@ -9183,35 +8707,450 @@ function $______core_kernel_item_done_ok(_req_0, _rs_0, _item_0, _ver_0, _dep_ve
   }
 }
 
-function $______src_fold_ops_commit_hold_op_1(_is_ren_0, _op_0, _app2_0, _ts_0, _eid_0, _q_0, _sl_0, _rev_0) {
-  if (_is_ren_0) {
-    return $______src_fold_ops_commit_hold_renew(_app2_0, _ts_0, _eid_0, _q_0, _rev_0);
+function $Map_ins_splice(_p_0, _key_0, _x_0, _rest_0) {
+  return $Map_ins_splice_bit(_x_0, _rest_0, _p_0, $$Map_bit(_key_0, _p_0));
+}
+
+function $Map_ins_go(_node_0, _x_0, _p_0, _kb_0, _t_0) {
+  if (_node_0.$ === "MNode") {
+    const _q_0 = _node_0["pos"];
+    const _t_1 = _node_0["lo"];
+    if (_t_1.$ === "MTip") {
+      const _t_2 = _node_0["hi"];
+      if (_t_2.$ === "MTip") {
+        const _key_0 = _kb_0["fst"];
+        const _t_3 = _kb_0["snd"];
+        if (!_t_3) {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_0, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": {$: "MTip"}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _key_0, "val": _x_0}, "hi": {$: "MTip"}};
+          }
+        } else {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_0, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": {$: "MTip"}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": {$: "MLeaf", "key": _key_0, "val": _x_0}};
+          }
+        }
+      } else if (_t_2.$ === "MLeaf") {
+        const _k_0 = _t_2["key"];
+        const _v_0 = _t_2["val"];
+        const _key_1 = _kb_0["fst"];
+        const _t_4 = _kb_0["snd"];
+        if (!_t_4) {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_1, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": {$: "MLeaf", "key": _k_0, "val": _v_0}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _key_1, "val": _x_0}, "hi": {$: "MLeaf", "key": _k_0, "val": _v_0}};
+          }
+        } else {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_1, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": {$: "MLeaf", "key": _k_0, "val": _v_0}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": $$Map_ins_splice(_p_0, _key_1, _x_0, {$: "MLeaf", "key": _k_0, "val": _v_0})};
+          }
+        }
+      } else {
+        const _r_0 = _t_2["pos"];
+        const _c_0 = _t_2["lo"];
+        const _d_0 = _t_2["hi"];
+        const _key_2 = _kb_0["fst"];
+        const _t_5 = _kb_0["snd"];
+        if (!_t_5) {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_2, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": {$: "MNode", "pos": _r_0, "lo": _c_0, "hi": _d_0}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _key_2, "val": _x_0}, "hi": {$: "MNode", "pos": _r_0, "lo": _c_0, "hi": _d_0}};
+          }
+        } else {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_2, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": {$: "MNode", "pos": _r_0, "lo": _c_0, "hi": _d_0}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": {$: "MTip"}, "hi": $$Map_ins_go({$: "MNode", "pos": _r_0, "lo": _c_0, "hi": _d_0}, _x_0, _p_0, $$Map_bit(_key_2, _r_0), (_r_0 < _p_0))};
+          }
+        }
+      }
+    } else if (_t_1.$ === "MLeaf") {
+      const _k_1 = _t_1["key"];
+      const _v_1 = _t_1["val"];
+      const _t_6 = _node_0["hi"];
+      if (_t_6.$ === "MTip") {
+        const _key_3 = _kb_0["fst"];
+        const _t_7 = _kb_0["snd"];
+        if (!_t_7) {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_3, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": {$: "MTip"}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": $$Map_ins_splice(_p_0, _key_3, _x_0, {$: "MLeaf", "key": _k_1, "val": _v_1}), "hi": {$: "MTip"}};
+          }
+        } else {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_3, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": {$: "MTip"}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": {$: "MLeaf", "key": _key_3, "val": _x_0}};
+          }
+        }
+      } else if (_t_6.$ === "MLeaf") {
+        const _k_2 = _t_6["key"];
+        const _v_2 = _t_6["val"];
+        const _key_4 = _kb_0["fst"];
+        const _t_8 = _kb_0["snd"];
+        if (!_t_8) {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_4, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": {$: "MLeaf", "key": _k_2, "val": _v_2}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": $$Map_ins_splice(_p_0, _key_4, _x_0, {$: "MLeaf", "key": _k_1, "val": _v_1}), "hi": {$: "MLeaf", "key": _k_2, "val": _v_2}};
+          }
+        } else {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_4, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": {$: "MLeaf", "key": _k_2, "val": _v_2}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": $$Map_ins_splice(_p_0, _key_4, _x_0, {$: "MLeaf", "key": _k_2, "val": _v_2})};
+          }
+        }
+      } else {
+        const _r_1 = _t_6["pos"];
+        const _c_1 = _t_6["lo"];
+        const _d_1 = _t_6["hi"];
+        const _key_5 = _kb_0["fst"];
+        const _t_9 = _kb_0["snd"];
+        if (!_t_9) {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_5, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": {$: "MNode", "pos": _r_1, "lo": _c_1, "hi": _d_1}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": $$Map_ins_splice(_p_0, _key_5, _x_0, {$: "MLeaf", "key": _k_1, "val": _v_1}), "hi": {$: "MNode", "pos": _r_1, "lo": _c_1, "hi": _d_1}};
+          }
+        } else {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_5, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": {$: "MNode", "pos": _r_1, "lo": _c_1, "hi": _d_1}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": {$: "MLeaf", "key": _k_1, "val": _v_1}, "hi": $$Map_ins_go({$: "MNode", "pos": _r_1, "lo": _c_1, "hi": _d_1}, _x_0, _p_0, $$Map_bit(_key_5, _r_1), (_r_1 < _p_0))};
+          }
+        }
+      }
+    } else {
+      const _r_2 = _t_1["pos"];
+      const _c_2 = _t_1["lo"];
+      const _d_2 = _t_1["hi"];
+      const _t_10 = _node_0["hi"];
+      if (_t_10.$ === "MTip") {
+        const _key_6 = _kb_0["fst"];
+        const _t_11 = _kb_0["snd"];
+        if (!_t_11) {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_6, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": {$: "MTip"}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": $$Map_ins_go({$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, _x_0, _p_0, $$Map_bit(_key_6, _r_2), (_r_2 < _p_0)), "hi": {$: "MTip"}};
+          }
+        } else {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_6, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": {$: "MTip"}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": {$: "MLeaf", "key": _key_6, "val": _x_0}};
+          }
+        }
+      } else if (_t_10.$ === "MLeaf") {
+        const _k_3 = _t_10["key"];
+        const _v_3 = _t_10["val"];
+        const _key_7 = _kb_0["fst"];
+        const _t_12 = _kb_0["snd"];
+        if (!_t_12) {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_7, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": {$: "MLeaf", "key": _k_3, "val": _v_3}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": $$Map_ins_go({$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, _x_0, _p_0, $$Map_bit(_key_7, _r_2), (_r_2 < _p_0)), "hi": {$: "MLeaf", "key": _k_3, "val": _v_3}};
+          }
+        } else {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_7, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": {$: "MLeaf", "key": _k_3, "val": _v_3}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": $$Map_ins_splice(_p_0, _key_7, _x_0, {$: "MLeaf", "key": _k_3, "val": _v_3})};
+          }
+        }
+      } else {
+        const _r_3 = _t_10["pos"];
+        const _c_3 = _t_10["lo"];
+        const _d_3 = _t_10["hi"];
+        const _key_8 = _kb_0["fst"];
+        const _t_13 = _kb_0["snd"];
+        if (!_t_13) {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_8, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": {$: "MNode", "pos": _r_3, "lo": _c_3, "hi": _d_3}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": $$Map_ins_go({$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, _x_0, _p_0, $$Map_bit(_key_8, _r_2), (_r_2 < _p_0)), "hi": {$: "MNode", "pos": _r_3, "lo": _c_3, "hi": _d_3}};
+          }
+        } else {
+          if (!_t_0) {
+            return $Map_ins_splice(_p_0, _key_8, _x_0, {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": {$: "MNode", "pos": _r_3, "lo": _c_3, "hi": _d_3}});
+          } else {
+            return {$: "MNode", "pos": _q_0, "lo": {$: "MNode", "pos": _r_2, "lo": _c_2, "hi": _d_2}, "hi": $$Map_ins_go({$: "MNode", "pos": _r_3, "lo": _c_3, "hi": _d_3}, _x_0, _p_0, $$Map_bit(_key_8, _r_3), (_r_3 < _p_0))};
+          }
+        }
+      }
+    }
   } else {
-    return $______src_fold_ops_commit_hold_op_2((_op_0 === "resume"), _op_0, _app2_0, _ts_0, _eid_0, _q_0, _sl_0, _rev_0);
+    return _node_0;
   }
 }
 
-function $Map_msb_u(_n_0, _x_0) {
-  if (_n_0 == 0) {
-    return 0;
-  } else {
-    const _p_0 = (_n_0 - 1);
-    return $Map_msb_u_if(_p_0, _x_0, (_x_0 === 0));
+function $Map_diff_fin($0, $1, $2, $3) {
+  let $pc = 1;
+  for (;;) switch ($pc) {
+    case 0: {
+      const _a_0 = $0;
+      const _b_0 = $1;
+      const _n_0 = $2;
+      if (_a_0 === "") {
+        if (_b_0 === "") {
+          return {$: "None"};
+        } else {
+          return {$: "Some", "value": _n_0};
+        }
+      } else {
+        const _h_1 = _a_0.slice(0, char_len(_a_0));
+        const _t_1 = _a_0.slice(char_len(_a_0));
+        if (_b_0 === "") {
+          return {$: "Some", "value": _n_0};
+        } else {
+          const _y_0 = _b_0.slice(0, char_len(_b_0));
+          const _yt_0 = _b_0.slice(char_len(_b_0));
+          $0 = _t_1;
+          $1 = _yt_0;
+          $2 = _n_0;
+          $3 = $$Map_diff_step(_h_1, _y_0);
+          $pc = 1; continue;
+        }
+      }
+    }
+    case 1: {
+      const _xt_0 = $0;
+      const _yt_0 = $1;
+      const _n_0 = $2;
+      const _rc_0 = $3;
+      const _r_0 = _rc_0["fst"];
+      const _t_0 = _rc_0["snd"];
+      if (_t_0) {
+        $0 = _xt_0;
+        $1 = _yt_0;
+        $2 = nat_chk(_n_0 + 33);
+        $pc = 0; continue;
+      } else {
+        return {$: "Some", "value": nat_chk(_n_0 + _r_0)};
+      }
+    }
   }
 }
 
-function $______src_fold_ops_eval_core_refuse(_out_0) {
-  const _s2_0 = _out_0["state"];
+function $Map_diff_step(_x_0, _y_0) {
+  const _cx_0 = char_code(_x_0);
+  const _cy_0 = char_code(_y_0);
+  return {$: "Tuple", "fst": $$Map_diff_chr(((_cx_0 ^ _cy_0) >>> 0)), "snd": (_cx_0 === _cy_0)};
+}
+
+function $______src_model_get_card_floor_has(_m_0, _key_0, _has_0) {
+  if (!_has_0) {
+    return {$: "RlLocal"};
+  } else {
+    return $______src_model_map_get_risk_val($$Map_get({$: "RlLocal"}, _m_0, _key_0));
+  }
+}
+
+function $______src_model_q_put(_qs_0, _qid_0, _q_0) {
+  if (_qs_0.$ === "Nil") {
+    return {$: "Con", "head": _q_0, "tail": {$: "Nil"}};
+  } else {
+    const _t_0 = _qs_0["head"];
+    const _id_0 = _t_0["qid"];
+    const _it_0 = _t_0["item_id"];
+    const _sl_0 = _t_0["seal"];
+    const _eid_0 = _t_0["eid"];
+    const _jk_0 = _t_0["job_key"];
+    const _kd_0 = _t_0["kind"];
+    const _ti_0 = _t_0["title"];
+    const _bd_0 = _t_0["body"];
+    const _dt_0 = _t_0["details"];
+    const _rc_0 = _t_0["rec"];
+    const _wh_0 = _t_0["why"];
+    const _mw_0 = _t_0["meanwhile"];
+    const _cs_0 = _t_0["cost"];
+    const _at_0 = _t_0["asked_at"];
+    const _st_0 = _t_0["status"];
+    const _tail_0 = _qs_0["tail"];
+    return $Bool_pick($$Nat_is_eq(_id_0, _qid_0), {$: "Con", "head": _q_0, "tail": _tail_0}, {$: "Con", "head": {$: "QRec", "qid": _id_0, "item_id": _it_0, "seal": _sl_0, "eid": _eid_0, "job_key": _jk_0, "kind": _kd_0, "title": _ti_0, "body": _bd_0, "details": _dt_0, "rec": _rc_0, "why": _wh_0, "meanwhile": _mw_0, "cost": _cs_0, "asked_at": _at_0, "status": _st_0}, "tail": $$______src_model_q_put(_tail_0, _qid_0, _q_0)});
+  }
+}
+
+function $______src_fold_ops_ensure_job_m(_mj_0, _jobs_0, _order_0, _key_0, _nm_0, _ts_0) {
+  if (_mj_0.$ === "None") {
+    return {$: "URes", "jobs": $$Map_set(_jobs_0, _key_0, {$: "JobRec", "key": _key_0, "name": $$______src_fold_ops_non_empty(_nm_0, _key_0), "state": "", "asked": "", "report": "", "next_step": "", "times": {$: "Times", "updated_at": _ts_0, "news_at": _ts_0, "seen_at": 0, "previous_news_high": 0}, "revision": 1, "seen_revision": 0}), "order": {$: "Con", "head": _key_0, "tail": _order_0}};
+  } else {
+    return {$: "URes", "jobs": _jobs_0, "order": _order_0};
+  }
+}
+
+function $______src_fold_ops_finish_replace(_app_0, _eid_0, _oq_0, _jk_0, _kd_0, _ti_0, _bd_0, _dt_0, _rc_0, _wh_0, _mw_0, _cs_0, _ts_0, _seal_0, _out_0) {
+  const __0 = _app_0["core"];
+  const _cm_0 = _app_0["clock"];
+  const _jobs_0 = _app_0["jobs"];
+  const _order_0 = _app_0["job_order"];
+  const _qs_0 = _app_0["questions"];
+  const _se_0 = _app_0["seen_eids"];
+  const _eq_0 = _app_0["eid_qid"];
+  const _rej_0 = _app_0["rejections"];
+  const _s_fin_0 = _out_0["state"];
   const _t_0 = _out_0["reply"];
   if (_t_0.$ === "BoardNote") {
     const _t_1 = _t_0["receipt"];
-    if (_t_1.$ === "Dismissed") {
-      return {$: "AnsClosed", "state": _s2_0};
+    if (_t_1.$ === "Held") {
+      const _qid_0 = _t_1["qid"];
+      const _it_0 = _t_1["item"];
+      const _qs1_0 = $$______src_fold_ops_set_q_state(_qs_0, _oq_0, {$: "QsReplaced", "by": _qid_0});
+      const _pol2_0 = $$______src_model_policy_raise_card($$______src_fold_ops_cm_policy(_cm_0), _jk_0, $$______src_model_kind_risk(_kd_0));
+      return {$: "AppState", "core": _s_fin_0, "clock": $$______src_fold_ops_with_policy(_cm_0, _ts_0, _pol2_0), "jobs": _jobs_0, "job_order": _order_0, "questions": $$______src_model_q_put(_qs1_0, _qid_0, {$: "QRec", "qid": _qid_0, "item_id": _it_0, "seal": _seal_0, "eid": _eid_0, "job_key": _jk_0, "kind": _kd_0, "title": _ti_0, "body": _bd_0, "details": _dt_0, "rec": _rc_0, "why": _wh_0, "meanwhile": _mw_0, "cost": _cs_0, "asked_at": _ts_0, "status": {$: "QsOpen"}}), "seen_eids": $$Map_set(_se_0, _eid_0, "ok"), "eid_qid": $$Map_set(_eq_0, _eid_0, _qid_0), "rejections": _rej_0};
     } else {
-      return {$: "AnsRefused", "reason": "core_denied"};
+      return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "replace_denied")};
     }
   } else {
-    return {$: "AnsRefused", "reason": "core_denied"};
+    return {$: "AppState", "core": __0, "clock": $$______src_fold_ops_bump_clock(_cm_0, _ts_0), "jobs": _jobs_0, "job_order": _order_0, "questions": _qs_0, "seen_eids": $$Map_set(_se_0, _eid_0, "denied"), "eid_qid": _eq_0, "rejections": $$Map_set(_rej_0, _eid_0, "replace_denied")};
+  }
+}
+
+function $______src_fold_ops_try_answer_sig(_core_0, _qid_0, _ver_0, _seal_0, _ts_0, _blocked_sig_0) {
+  if (_blocked_sig_0) {
+    return {$: "AnsRefused", "reason": "needs_signature"};
+  } else {
+    return $______src_fold_ops_eval_core_answer($$______core_kernel_step(_core_0, {$: "Owner", "device": 0, "rev": 0, "now": _ts_0, "order": {$: "AnswerQ", "qid": _qid_0, "item_ver": _ver_0, "seal": _seal_0}}));
+  }
+}
+
+function $______src_fold_ops_core_item_ver(_s_0, _item_0) {
+  const _items_0 = _s_0["items"];
+  return $______src_fold_ops_item_ver_of_cell($$______core_kernel_item_lookup(_items_0, _item_0));
+}
+
+function $______src_fold_ops_q_item_id(_q_0) {
+  const _it_0 = _q_0["item_id"];
+  return _it_0;
+}
+
+function $______src_fold_ops_try_non_yes(_is_no_0, _core_0, _qid_0, _seal_0, _ts_0) {
+  if (!_is_no_0) {
+    return {$: "AnsRefused", "reason": "invalid_choice"};
+  } else {
+    const _n_0 = _core_0["next"];
+    const _p_0 = _core_0["policy"];
+    const _b_0 = _core_0["budget"];
+    const _t_0 = _core_0["table"];
+    const _fls_0 = _core_0["floors"];
+    const _sp_0 = _core_0["screen"];
+    const _its_0 = _core_0["items"];
+    const _bd_0 = _core_0["board"];
+    const _ch_0 = _core_0["checks"];
+    const _dp_0 = _core_0["disputes"];
+    const _rs_0 = _core_0["res"];
+    const _al_0 = _core_0["alerts"];
+    const _fl_0 = _core_0["fleet"];
+    const _c0_0 = {$: "St", "next": _n_0, "policy": _p_0, "budget": _b_0, "table": _t_0, "floors": _fls_0, "screen": _sp_0, "items": _its_0, "board": _bd_0, "checks": _ch_0, "disputes": _dp_0, "res": _rs_0, "alerts": _al_0, "fleet": _fl_0};
+    return $______src_fold_ops_try_refuse_ok($$______src_fold_ops_check_open_seal($$______core_kernel_q_lookup(_bd_0, _qid_0), _seal_0), _c0_0, _qid_0, _ts_0);
+  }
+}
+
+function $______rules_hold_kernel_min_hold_ms() {
+  return (5000 );
+}
+
+function $______rules_hold_kernel_mark_shown_if(_ok_0, _r_0, _d_0, _now_0) {
+  if (_ok_0) {
+    return {$: "HShown", "shown_at": _now_0, "delay": _d_0};
+  } else {
+    return {$: "HPending", "received_at": _r_0, "delay": _d_0};
+  }
+}
+
+function $______rules_hold_kernel_display_complete(_w_0) {
+  const _tty_0 = _w_0["has_tty"];
+  const _total_0 = _w_0["total_lines"];
+  const _bottom_0 = _w_0["bottom_shown"];
+  return $Bool_and(_tty_0, $$Bool_and((0 < _total_0), $$Nat_is_le(_total_0, _bottom_0)));
+}
+
+function $______rules_hold_kernel_restart(_st_0) {
+  if (_st_0.$ === "HPending") {
+    return {$: "HWithdrawn"};
+  } else if (_st_0.$ === "HShown") {
+    return {$: "HWithdrawn"};
+  } else {
+    return _st_0;
+  }
+}
+
+function $______rules_hold_kernel_withdraw(_st_0) {
+  if (_st_0.$ === "HPending") {
+    return {$: "HWithdrawn"};
+  } else if (_st_0.$ === "HShown") {
+    return {$: "HWithdrawn"};
+  } else {
+    return _st_0;
+  }
+}
+
+function $______rules_review_kernel_remains(_active_0, _same_0) {
+  return $Bool_and(_active_0, $$Bool_not(_same_0));
+}
+
+function $______src_hold_target_same(_op_0, _arg_0, _other_0, _value_0) {
+  const _x_0 = $$Bool_not((_op_0 === "answer"));
+  const _x_1 = $$Nat_is_eq(_arg_0, _value_0);
+  return $Bool_and((_op_0 === _other_0), (_x_0 || _x_1));
+}
+
+function $______rules_hold_kernel_commit_if(_ok_0, _shown_at_0, _delay_0, _now_0) {
+  if (_ok_0) {
+    return {$: "HEffective", "shown_at": _shown_at_0, "delay": _delay_0, "at": _now_0};
+  } else {
+    return {$: "HShown", "shown_at": _shown_at_0, "delay": _delay_0};
+  }
+}
+
+function $______rules_hold_kernel_elapsed_ok(_now_0, _shown_at_0, _delay_0) {
+  return $Bool_and($$Nat_is_le(_shown_at_0, _now_0), $$Nat_is_le(_delay_0, (_now_0 < _shown_at_0 ? 0 : _now_0 - _shown_at_0)));
+}
+
+function $______src_fold_ops_commit_hold_op(_op_0, _app2_0, _ts_0, _eid_0, _q_0, _sl_0, _rev_0) {
+  return $______src_fold_ops_commit_hold_op_1((_op_0 === "renew"), _op_0, _app2_0, _ts_0, _eid_0, _q_0, _sl_0, _rev_0);
+}
+
+function $______core_kernel_safe(_r_0) {
+  if (_r_0.$ === "Local") {
+    return true;
+  } else {
+    return false;
+  }
+}
+
+function $______src_escape_add_digit(_acc_0, _md_0) {
+  if (_md_0.$ === "None") {
+    return {$: "None"};
+  } else {
+    const _d_0 = _md_0["value"];
+    const _x_0 = nat_chk(_acc_0 * 10);
+    return {$: "Some", "value": nat_chk(_x_0 + _d_0)};
+  }
+}
+
+function $______src_escape_digit_opt(_c_0) {
+  const _x_0 = char_code(_c_0);
+  const _d_0 = ((_x_0 - 48) >>> 0);
+  return $Bool_pick((_d_0 < 10), {$: "Some", "value": (_d_0 )}, {$: "None"});
+}
+
+function $______src_escape_cons_some(_c_0, _m_0) {
+  if (_m_0.$ === "None") {
+    return {$: "None"};
+  } else {
+    const _t_0 = _m_0["value"];
+    return {$: "Some", "value": (_c_0 + _t_0)};
   }
 }
 
@@ -9296,37 +9235,81 @@ function $______core_kernel_every_check_valid(_req_0, _rs_0, _item_0, _ver_0, _d
   }
 }
 
-function $______src_fold_ops_commit_hold_renew(_app2_0, _ts_0, _eid_0, _sun_0, _rev_0) {
-  const _c_0 = _app2_0["core"];
-  const _t_0 = _app2_0["clock"];
-  const _sl_cur_0 = _t_0["stop_line"];
-  const _rseq_0 = _t_0["renew_seq"];
-  const _cseq_0 = _t_0["clock_seq"];
-  const _bid_0 = _t_0["board_id"];
-  const _pol_0 = _t_0["policy"];
-  const _jobs_0 = _app2_0["jobs"];
-  const _order_0 = _app2_0["job_order"];
-  const _qs_0 = _app2_0["questions"];
-  const _se_0 = _app2_0["seen_eids"];
-  const _eq_0 = _app2_0["eid_qid"];
-  const _rej_0 = _app2_0["rejections"];
-  return $______src_fold_ops_commit_hold_renew_if($$Nat_is_eq(_rev_0, _rseq_0), _c_0, _sl_cur_0, _rseq_0, _cseq_0, _bid_0, _pol_0, _jobs_0, _order_0, _qs_0, _se_0, _eq_0, _rej_0, _ts_0, _eid_0, _sun_0);
-}
-
-function $______src_fold_ops_commit_hold_op_2(_is_res_0, _op_0, _app2_0, _ts_0, _eid_0, _q_0, _sl_0, _rev_0) {
-  if (_is_res_0) {
-    return $______src_fold_ops_commit_hold_resume(_app2_0, _ts_0, _eid_0, _sl_0);
+function $Map_ins_splice_bit(_x_0, _rest_0, _pb_0, _kb_0) {
+  const _key2_0 = _kb_0["fst"];
+  const _t_0 = _kb_0["snd"];
+  if (!_t_0) {
+    return {$: "MNode", "pos": _pb_0, "lo": {$: "MLeaf", "key": _key2_0, "val": _x_0}, "hi": _rest_0};
   } else {
-    return $______src_fold_ops_commit_hold_op_3((_op_0 === "reset-clock"), _app2_0, _ts_0, _eid_0, _q_0, _sl_0, _rev_0);
+    return {$: "MNode", "pos": _pb_0, "lo": _rest_0, "hi": {$: "MLeaf", "key": _key2_0, "val": _x_0}};
   }
 }
 
-function $Map_msb_u_if(_p_0, _x2_0, _z_0) {
-  if (_z_0) {
-    return 0;
+function $Map_diff_chr(_x_0) {
+  const _x_1 = $$Map_msb_u(32, _x_0);
+  return (33 < _x_1 ? 0 : 33 - _x_1);
+}
+
+function $______src_model_map_get_risk_val(_p_0) {
+  const _v_0 = _p_0["snd"];
+  return _v_0;
+}
+
+function $______src_fold_ops_eval_core_answer(_out_0) {
+  const _s2_0 = _out_0["state"];
+  const _t_0 = _out_0["reply"];
+  if (_t_0.$ === "Start") {
+    const _fence_0 = _t_0["fence"];
+    return {$: "AnsReleased", "state": _s2_0, "fence": _fence_0};
+  } else if (_t_0.$ === "LateAnswer") {
+    const _t_1 = _t_0["why"];
+    if (_t_1.$ === "LateSpent") {
+      return {$: "AnsRefused", "reason": "already_answered"};
+    } else if (_t_1.$ === "LateReplaced") {
+      return {$: "AnsRefused", "reason": "question_replaced"};
+    } else if (_t_1.$ === "LateMismatch") {
+      return {$: "AnsRefused", "reason": "text_mismatch"};
+    } else {
+      return {$: "AnsRefused", "reason": "question_closed"};
+    }
   } else {
-    const _x_0 = $$Map_msb_u(_p_0, ((_x2_0 >>> 1) >>> 0));
-    return nat_chk(1 + _x_0);
+    return {$: "AnsRefused", "reason": "core_denied"};
+  }
+}
+
+function $______src_fold_ops_item_ver_of_cell(_cell_0) {
+  if (_cell_0.$ === "HasItem") {
+    const _t_0 = _cell_0["item"];
+    const _ver_0 = _t_0["ver"];
+    return _ver_0;
+  } else {
+    return 0;
+  }
+}
+
+function $______src_fold_ops_try_refuse_ok(_ok_0, _core_0, _qid_0, _ts_0) {
+  if (!_ok_0) {
+    return {$: "AnsRefused", "reason": "question_closed_or_mismatch"};
+  } else {
+    return $______src_fold_ops_eval_core_refuse($$______core_kernel_step(_core_0, {$: "Owner", "device": 0, "rev": $$______src_fold_ops_core_next(_core_0), "now": _ts_0, "order": {$: "DismissQ", "qid": _qid_0}}));
+  }
+}
+
+function $______src_fold_ops_check_open_seal(_st_0, _seal_0) {
+  if (_st_0.$ === "QOpen") {
+    const _t_0 = _st_0["plan"];
+    const _ps_0 = _t_0["seal"];
+    return $Nat_is_eq(_seal_0, _ps_0);
+  } else {
+    return false;
+  }
+}
+
+function $______src_fold_ops_commit_hold_op_1(_is_ren_0, _op_0, _app2_0, _ts_0, _eid_0, _q_0, _sl_0, _rev_0) {
+  if (_is_ren_0) {
+    return $______src_fold_ops_commit_hold_renew(_app2_0, _ts_0, _eid_0, _q_0, _rev_0);
+  } else {
+    return $______src_fold_ops_commit_hold_op_2((_op_0 === "resume"), _op_0, _app2_0, _ts_0, _eid_0, _q_0, _sl_0, _rev_0);
   }
 }
 
@@ -9358,6 +9341,81 @@ function $______core_kernel_latest_check(_rs_0, _item_0, _cid_0) {
     const _at_0 = _t_0["at"];
     const _tail_0 = _rs_0["tail"];
     return $Bool_pick($$Bool_and($$Nat_is_eq(_it_0, _item_0), $$Nat_is_eq(_k_0, _cid_0)), {$: "HasCheck", "rec": {$: "CheckRec", "item": _it_0, "check_id": _k_0, "passed": _passed_0, "item_ver": _iver_0, "dep_ver": _dver_0, "at": _at_0}}, $$______core_kernel_latest_check(_tail_0, _item_0, _cid_0));
+  }
+}
+
+function $Map_msb_u(_n_0, _x_0) {
+  if (_n_0 == 0) {
+    return 0;
+  } else {
+    const _p_0 = (_n_0 - 1);
+    return $Map_msb_u_if(_p_0, _x_0, (_x_0 === 0));
+  }
+}
+
+function $______src_fold_ops_eval_core_refuse(_out_0) {
+  const _s2_0 = _out_0["state"];
+  const _t_0 = _out_0["reply"];
+  if (_t_0.$ === "BoardNote") {
+    const _t_1 = _t_0["receipt"];
+    if (_t_1.$ === "Dismissed") {
+      return {$: "AnsClosed", "state": _s2_0};
+    } else {
+      return {$: "AnsRefused", "reason": "core_denied"};
+    }
+  } else {
+    return {$: "AnsRefused", "reason": "core_denied"};
+  }
+}
+
+function $______src_fold_ops_commit_hold_renew(_app2_0, _ts_0, _eid_0, _sun_0, _rev_0) {
+  const _c_0 = _app2_0["core"];
+  const _t_0 = _app2_0["clock"];
+  const _sl_cur_0 = _t_0["stop_line"];
+  const _rseq_0 = _t_0["renew_seq"];
+  const _cseq_0 = _t_0["clock_seq"];
+  const _bid_0 = _t_0["board_id"];
+  const _pol_0 = _t_0["policy"];
+  const _jobs_0 = _app2_0["jobs"];
+  const _order_0 = _app2_0["job_order"];
+  const _qs_0 = _app2_0["questions"];
+  const _se_0 = _app2_0["seen_eids"];
+  const _eq_0 = _app2_0["eid_qid"];
+  const _rej_0 = _app2_0["rejections"];
+  return $______src_fold_ops_commit_hold_renew_if($$Nat_is_eq(_rev_0, _rseq_0), _c_0, _sl_cur_0, _rseq_0, _cseq_0, _bid_0, _pol_0, _jobs_0, _order_0, _qs_0, _se_0, _eq_0, _rej_0, _ts_0, _eid_0, _sun_0);
+}
+
+function $______src_fold_ops_commit_hold_op_2(_is_res_0, _op_0, _app2_0, _ts_0, _eid_0, _q_0, _sl_0, _rev_0) {
+  if (_is_res_0) {
+    return $______src_fold_ops_commit_hold_resume(_app2_0, _ts_0, _eid_0, _sl_0);
+  } else {
+    return $______src_fold_ops_commit_hold_op_3((_op_0 === "reset-clock"), _app2_0, _ts_0, _eid_0, _q_0, _sl_0, _rev_0);
+  }
+}
+
+function $______core_kernel_delegated(_k_0, _family_0, _dest_0) {
+  if (_k_0.$ === "Send") {
+    const _f_0 = _k_0["family"];
+    return $Bool_and($$Nat_is_eq(_dest_0, 1), $$______core_kernel_may_send(_f_0, _family_0));
+  } else {
+    return $Bool_and($$Nat_is_eq(_family_0, 0), $$Bool_and($$Nat_is_le(2, _dest_0), $$______core_kernel_ordinary(_k_0)));
+  }
+}
+
+function $______core_kernel_check_rec_valid(_rec_0, _ver_0, _dep_ver_0, _last_effect_0, _disputed_0, _now_0) {
+  const _passed_0 = _rec_0["passed"];
+  const _iver_0 = _rec_0["item_ver"];
+  const _dver_0 = _rec_0["dep_ver"];
+  const _at_0 = _rec_0["at"];
+  return $Bool_and($$Bool_not(_disputed_0), $$Bool_and(_passed_0, $$Bool_and($$Nat_is_eq(_iver_0, _ver_0), $$Bool_and($$Nat_is_eq(_dver_0, _dep_ver_0), $$Bool_and((_last_effect_0 < _at_0), $$Nat_is_le(_at_0, _now_0))))));
+}
+
+function $Map_msb_u_if(_p_0, _x2_0, _z_0) {
+  if (_z_0) {
+    return 0;
+  } else {
+    const _x_0 = $$Map_msb_u(_p_0, ((_x2_0 >>> 1) >>> 0));
+    return nat_chk(1 + _x_0);
   }
 }
 
@@ -9395,21 +9453,16 @@ function $______src_fold_ops_commit_hold_op_3(_is_clk_0, _app2_0, _ts_0, _eid_0,
   }
 }
 
-function $______core_kernel_delegated(_k_0, _family_0, _dest_0) {
-  if (_k_0.$ === "Send") {
-    const _f_0 = _k_0["family"];
-    return $Bool_and($$Nat_is_eq(_dest_0, 1), $$______core_kernel_may_send(_f_0, _family_0));
+function $______core_kernel_ordinary(_k_0) {
+  if (_k_0.$ === "ReadOnly") {
+    return true;
+  } else if (_k_0.$ === "Draft") {
+    return true;
+  } else if (_k_0.$ === "Reversible") {
+    return true;
   } else {
-    return $Bool_and($$Nat_is_eq(_family_0, 0), $$Bool_and($$Nat_is_le(2, _dest_0), $$______core_kernel_ordinary(_k_0)));
+    return false;
   }
-}
-
-function $______core_kernel_check_rec_valid(_rec_0, _ver_0, _dep_ver_0, _last_effect_0, _disputed_0, _now_0) {
-  const _passed_0 = _rec_0["passed"];
-  const _iver_0 = _rec_0["item_ver"];
-  const _dver_0 = _rec_0["dep_ver"];
-  const _at_0 = _rec_0["at"];
-  return $Bool_and($$Bool_not(_disputed_0), $$Bool_and(_passed_0, $$Bool_and($$Nat_is_eq(_iver_0, _ver_0), $$Bool_and($$Nat_is_eq(_dver_0, _dep_ver_0), $$Bool_and((_last_effect_0 < _at_0), $$Nat_is_le(_at_0, _now_0))))));
 }
 
 function $______src_fold_ops_commit_hold_resume_if(_ok_0, _c_0, _sl_cur_0, _rseq_0, _cseq_0, _bid_0, _pol_0, _jobs_0, _order_0, _qs_0, _se_0, _eq_0, _rej_0, _ts_0, _eid_0) {
@@ -9435,18 +9488,6 @@ function $______src_fold_ops_commit_hold_clock(_app2_0, _ts_0, _eid_0, _tgt_0, _
   const _eq_0 = _app2_0["eid_qid"];
   const _rej_0 = _app2_0["rejections"];
   return $______src_fold_ops_commit_hold_clock_if($$Nat_is_eq(_rev_0, _cseq_0), _c_0, _sl_cur_0, _rseq_0, _cseq_0, _bid_0, _pol_0, _jobs_0, _order_0, _qs_0, _se_0, _eq_0, _rej_0, _ts_0, _eid_0, _tgt_0);
-}
-
-function $______core_kernel_ordinary(_k_0) {
-  if (_k_0.$ === "ReadOnly") {
-    return true;
-  } else if (_k_0.$ === "Draft") {
-    return true;
-  } else if (_k_0.$ === "Reversible") {
-    return true;
-  } else {
-    return false;
-  }
 }
 
 function $______src_fold_ops_commit_hold_clock_if(_ok_0, _c_0, _sl_cur_0, _rseq_0, _cseq_0, _bid_0, _pol_0, _jobs_0, _order_0, _qs_0, _se_0, _eq_0, _rej_0, _ts_0, _eid_0, _tgt_0) {
@@ -9579,6 +9620,7 @@ const $$______src_display_plain = $______src_display_plain;
 const $$______src_display_put = $______src_display_put;
 const $$______core_kernel_locked = $______core_kernel_locked;
 const $$______core_kernel_initial_screen = $______core_kernel_initial_screen;
+const $$______src_fold_record_damage = $______src_fold_record_damage;
 const $$______src_fold_apply_once = $______src_fold_apply_once;
 const $$______src_json_enc_hex4 = $______src_json_enc_hex4;
 const $$Map_has_leaf = $Map_has_leaf;
@@ -9608,6 +9650,9 @@ const $$______src_width_hex_nib = $______src_width_hex_nib;
 const $$______src_display_unframe = $______src_display_unframe;
 const $$______src_display_token = $______src_display_token;
 const $$______src_display_range = $______src_display_range;
+const $$______core_kernel_step = $______core_kernel_step;
+const $$______src_fold_ops_core_step_state = $______src_fold_ops_core_step_state;
+const $$______src_model_inc_bad_lines = $______src_model_inc_bad_lines;
 const $$______src_escape_digit_char = $______src_escape_digit_char;
 const $$______src_json_hex_dig = $______src_json_hex_dig;
 const $$______src_words_w_unnamed = $______src_words_w_unnamed;
@@ -9629,6 +9674,7 @@ const $$______src_codec_parse_parse_hold_commit = (a0,a1,a2) => run_loop($______
 const $$______src_escape_sp_cons = $______src_escape_sp_cons;
 const $$______src_display_restore = $______src_display_restore;
 const $$______src_display_reverse_into = $______src_display_reverse_into;
+const $$______core_kernel_judge = $______core_kernel_judge;
 const $$______src_fold_ops_clamp_now = $______src_fold_ops_clamp_now;
 const $$______src_fold_ops_apply_setup = $______src_fold_ops_apply_setup;
 const $$Map_set = $Map_set;
@@ -9636,8 +9682,6 @@ const $$______src_fold_ops_upsert_job = $______src_fold_ops_upsert_job;
 const $$______src_fold_ops_amend_open_qs = $______src_fold_ops_amend_open_qs;
 const $$______src_fold_ops_try_answer = $______src_fold_ops_try_answer;
 const $$______src_fold_ops_mark_seen_job = $______src_fold_ops_mark_seen_job;
-const $$______core_kernel_step = $______core_kernel_step;
-const $$______src_fold_ops_core_step_state = $______src_fold_ops_core_step_state;
 const $$______src_fold_ops_core_next = $______src_fold_ops_core_next;
 const $$______src_fold_ops_apply_clock_reset = $______src_fold_ops_apply_clock_reset;
 const $$Map_bit_go = $Map_bit_go;
@@ -9656,6 +9700,14 @@ const $$______src_model_job_has_open_q = $______src_model_job_has_open_q;
 const $$______rules_kernel_waiting = $______rules_kernel_waiting;
 const $$______rules_kernel_before = $______rules_kernel_before;
 const $$______src_escape_fits_u48_str = $______src_escape_fits_u48_str;
+const $$______core_kernel_gate = $______core_kernel_gate;
+const $$______core_kernel_advance = $______core_kernel_advance;
+const $$______core_kernel_screen_set_presence = $______core_kernel_screen_set_presence;
+const $$______core_kernel_member = $______core_kernel_member;
+const $$______core_kernel_cut = $______core_kernel_cut;
+const $$______core_kernel_owner_needs_rev = $______core_kernel_owner_needs_rev;
+const $$______core_kernel_order = $______core_kernel_order;
+const $$______core_kernel_request = $______core_kernel_request;
 const $$Map_upd_leaf = $Map_upd_leaf;
 const $$Map_upd_go = $Map_upd_go;
 const $$______src_fold_ops_amend_open_q_step = $______src_fold_ops_amend_open_q_step;
@@ -9667,7 +9719,6 @@ const $$______src_model_risk_to_core = $______src_model_risk_to_core;
 const $$______src_fold_ops_make_plan = $______src_fold_ops_make_plan;
 const $$______src_fold_ops_bump_clock = $______src_fold_ops_bump_clock;
 const $$______src_fold_ops_set_q_state = $______src_fold_ops_set_q_state;
-const $$______core_kernel_judge = $______core_kernel_judge;
 const $$______src_model_parse_risk = $______src_model_parse_risk;
 const $$______src_model_policy_raise_board = $______src_model_policy_raise_board;
 const $$______src_model_policy_raise_card = $______src_model_policy_raise_card;
@@ -9690,37 +9741,6 @@ const $$______src_escape_lex_le = $______src_escape_lex_le;
 const $$______src_escape_is_bs = $______src_escape_is_bs;
 const $$______src_escape_read_bool = $______src_escape_read_bool;
 const $$______src_fnv_fnv_byte = $______src_fnv_fnv_byte;
-const $$Map_diff = $Map_diff;
-const $$______src_fold_ops_non_empty = $______src_fold_ops_non_empty;
-const $$______flow_attention_kernel_advance = $______flow_attention_kernel_advance;
-const $$______rules_channel_kernel_risk_join = $______rules_channel_kernel_risk_join;
-const $$______src_words_kind_is_protected = $______src_words_kind_is_protected;
-const $$______src_fold_ops_ensure_job = $______src_fold_ops_ensure_job;
-const $$______src_fold_ops_q_job_key = $______src_fold_ops_q_job_key;
-const $$______core_kernel_gate = $______core_kernel_gate;
-const $$______core_kernel_advance = $______core_kernel_advance;
-const $$______core_kernel_screen_set_presence = $______core_kernel_screen_set_presence;
-const $$______core_kernel_member = $______core_kernel_member;
-const $$______core_kernel_cut = $______core_kernel_cut;
-const $$______core_kernel_owner_needs_rev = $______core_kernel_owner_needs_rev;
-const $$______core_kernel_order = $______core_kernel_order;
-const $$______core_kernel_request = $______core_kernel_request;
-const $$______src_model_get_card_floor_p = $______src_model_get_card_floor_p;
-const $$______rules_hold_kernel_effective_delay = $______rules_hold_kernel_effective_delay;
-const $$______rules_hold_kernel_mark_shown = $______rules_hold_kernel_mark_shown;
-const $$______rules_hold_kernel_is_active = $______rules_hold_kernel_is_active;
-const $$______src_hold_target_cancel = $______src_hold_target_cancel;
-const $$______rules_hold_kernel_commit = $______rules_hold_kernel_commit;
-const $$______rules_hold_kernel_is_effective = $______rules_hold_kernel_is_effective;
-const $$Char_is_eq = $Char_is_eq;
-const $$______core_kernel_floor_lookup = $______core_kernel_floor_lookup;
-const $$______src_escape_unesc_code = $______src_escape_unesc_code;
-const $$______src_escape_unesc_pair = $______src_escape_unesc_pair;
-const $$______src_escape_unesc_step = $______src_escape_unesc_step;
-const $$Map_diff_step = $Map_diff_step;
-const $$______src_model_q_put = $______src_model_q_put;
-const $$______src_fold_ops_q_item_id = $______src_fold_ops_q_item_id;
-const $$______src_fold_ops_core_item_ver = $______src_fold_ops_core_item_ver;
 const $$______core_kernel_item_lookup = $______core_kernel_item_lookup;
 const $$______core_kernel_q_lookup = $______core_kernel_q_lookup;
 const $$______core_kernel_q_is_open = $______core_kernel_q_is_open;
@@ -9738,6 +9758,7 @@ const $$______core_kernel_work_blocked = $______core_kernel_work_blocked;
 const $$______core_kernel_screen_gate = $______core_kernel_screen_gate;
 const $$______core_kernel_screen_latch_stop = $______core_kernel_screen_latch_stop;
 const $$______core_kernel_screen_resume_actor = $______core_kernel_screen_resume_actor;
+const $$______core_kernel_floor_lookup = $______core_kernel_floor_lookup;
 const $$______core_kernel_risk_join_cell = $______core_kernel_risk_join_cell;
 const $$______core_kernel_item_id_of = $______core_kernel_item_id_of;
 const $$______core_kernel_item_put = $______core_kernel_item_put;
@@ -9768,19 +9789,24 @@ const $$______core_kernel_ring = $______core_kernel_ring;
 const $$______core_kernel_res_lookup = $______core_kernel_res_lookup;
 const $$______core_kernel_res_step = $______core_kernel_res_step;
 const $$______core_kernel_res_op_on = $______core_kernel_res_op_on;
-const $$______rules_hold_kernel_min_hold_ms = $______rules_hold_kernel_min_hold_ms;
-const $$______rules_hold_kernel_display_complete = $______rules_hold_kernel_display_complete;
-const $$______rules_hold_kernel_restart = $______rules_hold_kernel_restart;
-const $$______rules_hold_kernel_withdraw = $______rules_hold_kernel_withdraw;
-const $$______src_hold_target_same = $______src_hold_target_same;
-const $$______rules_review_kernel_remains = $______rules_review_kernel_remains;
-const $$______rules_hold_kernel_elapsed_ok = $______rules_hold_kernel_elapsed_ok;
-const $$______src_escape_digit_opt = $______src_escape_digit_opt;
-const $$______src_escape_add_digit = $______src_escape_add_digit;
-const $$Map_ins_splice = $Map_ins_splice;
-const $$Map_ins_go = $Map_ins_go;
-const $$Map_diff_chr = $Map_diff_chr;
-const $$______src_fold_ops_check_open_seal = $______src_fold_ops_check_open_seal;
+const $$Map_diff = $Map_diff;
+const $$______src_fold_ops_non_empty = $______src_fold_ops_non_empty;
+const $$______flow_attention_kernel_advance = $______flow_attention_kernel_advance;
+const $$______rules_channel_kernel_risk_join = $______rules_channel_kernel_risk_join;
+const $$______src_words_kind_is_protected = $______src_words_kind_is_protected;
+const $$______src_fold_ops_ensure_job = $______src_fold_ops_ensure_job;
+const $$______src_fold_ops_q_job_key = $______src_fold_ops_q_job_key;
+const $$______src_model_get_card_floor_p = $______src_model_get_card_floor_p;
+const $$______rules_hold_kernel_effective_delay = $______rules_hold_kernel_effective_delay;
+const $$______rules_hold_kernel_mark_shown = $______rules_hold_kernel_mark_shown;
+const $$______rules_hold_kernel_is_active = $______rules_hold_kernel_is_active;
+const $$______src_hold_target_cancel = $______src_hold_target_cancel;
+const $$______rules_hold_kernel_commit = $______rules_hold_kernel_commit;
+const $$______rules_hold_kernel_is_effective = $______rules_hold_kernel_is_effective;
+const $$Char_is_eq = $Char_is_eq;
+const $$______src_escape_unesc_code = $______src_escape_unesc_code;
+const $$______src_escape_unesc_pair = $______src_escape_unesc_pair;
+const $$______src_escape_unesc_step = $______src_escape_unesc_step;
 const $$______core_kernel_enabled_kind = $______core_kernel_enabled_kind;
 const $$______core_kernel_readable = $______core_kernel_readable;
 const $$______core_kernel_all_open = $______core_kernel_all_open;
@@ -9810,7 +9836,19 @@ const $$______core_kernel_q_is_missing = $______core_kernel_q_is_missing;
 const $$______core_kernel_standing = $______core_kernel_standing;
 const $$______core_kernel_join = $______core_kernel_join;
 const $$______core_kernel_item_done_ok = $______core_kernel_item_done_ok;
-const $$Map_msb_u = $Map_msb_u;
+const $$Map_diff_step = $Map_diff_step;
+const $$______src_model_q_put = $______src_model_q_put;
+const $$______src_fold_ops_q_item_id = $______src_fold_ops_q_item_id;
+const $$______src_fold_ops_core_item_ver = $______src_fold_ops_core_item_ver;
+const $$______rules_hold_kernel_min_hold_ms = $______rules_hold_kernel_min_hold_ms;
+const $$______rules_hold_kernel_display_complete = $______rules_hold_kernel_display_complete;
+const $$______rules_hold_kernel_restart = $______rules_hold_kernel_restart;
+const $$______rules_hold_kernel_withdraw = $______rules_hold_kernel_withdraw;
+const $$______src_hold_target_same = $______src_hold_target_same;
+const $$______rules_review_kernel_remains = $______rules_review_kernel_remains;
+const $$______rules_hold_kernel_elapsed_ok = $______rules_hold_kernel_elapsed_ok;
+const $$______src_escape_digit_opt = $______src_escape_digit_opt;
+const $$______src_escape_add_digit = $______src_escape_add_digit;
 const $$______core_kernel_forward = $______core_kernel_forward;
 const $$______core_kernel_undo_ok = $______core_kernel_undo_ok;
 const $$______core_kernel_away_kind_ok = $______core_kernel_away_kind_ok;
@@ -9819,8 +9857,13 @@ const $$______core_kernel_safe = $______core_kernel_safe;
 const $$______core_kernel_covers = $______core_kernel_covers;
 const $$______core_kernel_check_valid = $______core_kernel_check_valid;
 const $$______core_kernel_every_check_valid = $______core_kernel_every_check_valid;
+const $$Map_ins_splice = $Map_ins_splice;
+const $$Map_ins_go = $Map_ins_go;
+const $$Map_diff_chr = $Map_diff_chr;
+const $$______src_fold_ops_check_open_seal = $______src_fold_ops_check_open_seal;
 const $$______core_kernel_delegable = $______core_kernel_delegable;
 const $$______core_kernel_latest_check = $______core_kernel_latest_check;
+const $$Map_msb_u = $Map_msb_u;
 const $$______core_kernel_may_send = $______core_kernel_may_send;
 const $$______core_kernel_ordinary = $______core_kernel_ordinary;export default {
   "visible_text": run_lib((a0) => str_out(run_loop($visible_text(str_in(a0)))), 1),

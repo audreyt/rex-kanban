@@ -91,6 +91,21 @@ def fold_app(acc: FoldAcc) -> M.AppState:
   match acc:
     case FoldAcc{_, _, app, _}: app
 
+def fold_line_no(acc: FoldAcc) -> Nat:
+  match acc:
+    case FoldAcc{ln, _, _, _}: ln
+
+def fold_bad(acc: FoldAcc) -> Nat:
+  match acc:
+    case FoldAcc{_, bad, _, _}: bad
+
+def record_damage(app: M.AppState, line_no: Nat) -> M.AppState:
+  match app:
+    case M.AppState{c, M.CMeta{la, +sl_cur, rseq, cseq, bid, pol}, jobs, order, qs, se, eq, rej}:
+      c2 = O.core_step_state(K.step(c, K.Brake{0n, K.Stop{}}))
+      sl2 = Bool.pick(Nat, Nat.is_eq(sl_cur, 0n), line_no, sl_cur)
+      M.AppState{c2, M.CMeta{la, sl2, rseq, cseq, bid, M.inc_bad_lines(pol)}, jobs, order, qs, se, eq, rej}
+
 def apply_once(d: A.Dispatch, app: M.AppState, line: Nat, ev: C.LedgerEvent) -> M.AppState:
   match d:
     case A.Skip{}: app
@@ -98,8 +113,8 @@ def apply_once(d: A.Dispatch, app: M.AppState, line: Nat, ev: C.LedgerEvent) -> 
 
 def fold_parsed(acc: FoldAcc, parsed: Maybe<&2, C.LedgerEvent>) -> FoldAcc:
   match acc parsed:
-    case FoldAcc{ln, bad, app, seen} None{}:
-      FoldAcc{1n+ln, 1n+bad, app, seen}
+    case FoldAcc{+ln, bad, app, seen} None{}:
+      FoldAcc{1n+ln, 1n+bad, record_damage(app, 1n+ln), seen}
     case FoldAcc{+ln, bad, app, +seen} Some{+ev}:
       +eid = C.ev_eid(ev)
       d = A.dispatch(RS.recorded(seen, eid))

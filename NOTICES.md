@@ -270,6 +270,7 @@ or endorse rex-kanban.
 | `src/proof_r3.bend` | `CC0-1.0` |
 | `src/proof_r3b.bend` | `CC0-1.0` |
 | `src/proof_replica.bend` | `CC0-1.0` |
+| `src/proof_review_fixes.bend` | `CC0-1.0` |
 | `src/proof_scan.bend` | `CC0-1.0` |
 | `src/proof_screen.bend` | `CC0-1.0` |
 | `src/proof_sign.bend` | `CC0-1.0` |

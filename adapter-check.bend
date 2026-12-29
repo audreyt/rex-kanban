@@ -260,8 +260,49 @@ def checked_display(rows: +List<String>) -> Bool:
     case Nil{}: True{}
     case _: False{}
 
+def is_cli_refuse(c: IG.CliChannel) -> Bool:
+  match c:
+    case IG.CliRefuse{}: True{}
+    case _: False{}
+
+def is_cli_owner(c: IG.CliChannel) -> Bool:
+  match c:
+    case IG.CliOwner{}: True{}
+    case _: False{}
+
+def is_cli_agent(c: IG.CliChannel) -> Bool:
+  match c:
+    case IG.CliAgent{}: True{}
+    case _: False{}
+
+def app_stopped(app: M.AppState) -> Bool:
+  match app:
+    case M.AppState{c, _, _, _, _, _, _, _}: M.core_stopped(c)
+
+def check_review_fixes() -> Bool:
+  +clean = setup_with_open_q()
+  +clean_app = app_of(clean)
+  +damaged = F.fold_line_48(clean, "corrupt\tline")
+  +dmg_app = app_of(damaged)
+  cli_ok = Bool.and(is_cli_refuse(IG.route_unsigned(False{}, C.EvStop{10n, "e1"})),
+    Bool.and(is_cli_refuse(IG.route_unsigned(False{}, C.EvDismiss{10n, "e2", 1n})),
+    Bool.and(is_cli_refuse(IG.route_unsigned(False{}, C.EvWithdraw{10n, "e3", 1n, 1n})),
+    Bool.and(is_cli_owner(IG.route_unsigned(True{}, C.EvStop{10n, "e1"})),
+    Bool.and(is_cli_owner(IG.route_unsigned(True{}, C.EvDismiss{10n, "e2", 1n})),
+    Bool.and(is_cli_owner(IG.route_unsigned(True{}, C.EvWithdraw{10n, "e3", 1n, 1n})),
+             is_cli_agent(IG.route_unsigned(False{}, C.EvJob{10n, "e4", "k1", "Task", "running", "", "", ""}))))))))
+  dmg_ok = Bool.and(Nat.is_eq(M.app_bad_lines(clean_app), 0n),
+    Bool.and(Nat.is_eq(SC.damage_banner_lines(True{}, clean_app, 80n), 0n),
+    Bool.and(Nat.is_eq(M.app_bad_lines(dmg_app), 1n),
+    Bool.and(app_stopped(dmg_app),
+    Bool.and(Nat.is_lt(0n, SC.damage_banner_lines(True{}, dmg_app, 80n)),
+    Bool.and(Nat.is_lt(0n, SC.damage_banner_lines(False{}, dmg_app, 80n)),
+             Bool.not(O.ans_released(O.try_answer(dmg_app, qid_first(dmg_app), seal_first(dmg_app), "yes", True{}, 110n)))))))))
+  Bool.and(cli_ok, dmg_ok)
+
 def check_round5() -> String:
   +app = app_of(setup_hold_shown())
+  check_one("review_fixes", check_review_fixes(),
   check_one("due_while_waiting", Bool.and(Hold.due_on_tick(True{},20n,5000n,5020n),Bool.not(Hold.due_on_tick(True{},20n,5000n,5019n))),
   check_one("timer_input", timer_check(),
   check_one("checked_display", checked_display(Display.verified("one", ["| two|"])),
@@ -276,7 +317,7 @@ def check_round5() -> String:
     Bool.and(Target.interrupted(100n, 10n, 90n, 20n),
     Bool.and(Target.interrupted(100n, 10n, 5100n, 20n),
     Bool.and(Target.interrupted(100n, 10n, 5100n, 5010n),
-             Bool.not(Target.interrupted(100n, 10n, 110n, 20n))))), "OK"))))))))))
+             Bool.not(Target.interrupted(100n, 10n, 110n, 20n))))), "OK")))))))))))
 
 def check_all() -> String:
   +open_app = app_of(setup_with_open_q())

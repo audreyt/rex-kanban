@@ -106,6 +106,19 @@ def admit_owner_parsed(now: Nat, mev: Maybe<&2, C.LedgerEvent>) -> Maybe<&2, C.L
       ok = Bool.and(Ch.admits(Ch.ChOwner{}, k), is_owner_unsigned_ok(k))
       Bool.pick(Maybe<&2, C.LedgerEvent>, ok, Some{stamp_ev(now, ev)}, None{})
 
+type CliChannel is Data:
+  CliAgent{}
+  CliOwner{}
+  CliRefuse{}
+
+def route_unsigned(use_owner: Bool, ev: C.LedgerEvent) -> CliChannel:
+  match use_owner:
+    case True{}:
+      +k = channel_kind(ev)
+      Bool.pick(CliChannel, Bool.and(Ch.admits(Ch.ChOwner{}, k), is_owner_unsigned_ok(k)), CliOwner{}, CliRefuse{})
+    case False{}:
+      Bool.pick(CliChannel, Ch.admits(Ch.ChAgent{}, channel_kind(ev)), CliAgent{}, CliRefuse{})
+
 def admit_inbox(now: Nat, line: String) -> Maybe<&2, C.LedgerEvent>:
   admit_parsed(now, CP.parse_line(line))
 

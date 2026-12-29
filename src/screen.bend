@@ -261,12 +261,37 @@ def signed_card(+en: Bool, +app: M.AppState, +key: String, b: SL.VBuf, +ctx: Car
       buttons_live(en, doc, qid, cols, M.q_needs_sig(core, q), cooling)
     case _ _ _: detail_ctx(en, b, cols, B.card_for(en, app, key), ctx)
 
+def damage_heading(en: Bool, bad: Nat) -> String:
+  match en:
+    case True{}: "LEDGER DAMAGE: " ++ Nat.show(bad) ++ " unreadable line(s) — decisions may be missing"
+    case False{}: "帳本損壞：" ++ Nat.show(bad) ++ " 行無法讀取——部分決定可能遺失"
+
+def damage_detail(en: Bool) -> String:
+  match en:
+    case True{}: "Board stopped until inspected and resumed (run kanban status)."
+    case False{}: "看板已停止，待核對帳本並簽署恢復（可執行 kanban status）。"
+
+def push_damage_count(+en: Bool, bad: Nat, b: SL.VBuf, +cols: Nat) -> SL.VBuf:
+  match bad:
+    case 0n: b
+    case 1n+p:
+      +mw = Bool.pick(Nat, Nat.is_lt(2n, cols), Nat.sub(cols, 2n), 1n)
+      b1 = SL.push_line(b, SL.SLine{SL.StyWarn{}, damage_heading(en, 1n+p)})
+      push_wrapped(U.wrap_text(damage_detail(en), mw), b1, SL.StyWarn{}, cols)
+
+def push_damage_banner(+en: Bool, app: M.AppState, b: SL.VBuf, +cols: Nat) -> SL.VBuf:
+  push_damage_count(en, M.app_bad_lines(app), b, cols)
+
+def damage_banner_lines(+en: Bool, app: M.AppState, +cols: Nat) -> Nat:
+  SL.vbuf_y(push_damage_banner(en, app, SL.VBuf{Nil{}, Nil{}, Nil{}, 0n}, cols))
+
 def card_in_ctx(+en: Bool, +app: M.AppState, +job_key: String, +notice: String, ctx: CardCtx, +cols: Nat) -> SL.VBuf:
   match app:
     case M.AppState{_, _, _, _, qs, _, _, _}:
       +b : SL.VBuf = SL.VBuf{Nil{}, Nil{}, Nil{}, 0n}
       +b_h = push_holds(en, active_holds_of_app(app), b, cols)
-      intro = Bool.pick(SL.VBuf, String.is_empty(notice), b_h, SL.push_line(b_h, SL.SLine{SL.StyWarn{}, local_notice(en, notice)}))
+      +b_d = push_damage_banner(en, app, b_h, cols)
+      intro = Bool.pick(SL.VBuf, String.is_empty(notice), b_d, SL.push_line(b_d, SL.SLine{SL.StyWarn{}, local_notice(en, notice)}))
       signed_card(en, app, job_key, intro, ctx, cols, M.q_open_for_job(qs, job_key))
 
 def card_in(+en: Bool, app: M.AppState, job_key: String, +notice: String, cols: Nat) -> SL.VBuf:
@@ -386,11 +411,20 @@ def signer_notice(en: Bool, +ids: String, vb: SL.VBuf, +cols: Nat) -> SL.VBuf:
       notice = push_wrapped(U.wrap_text(title ++ "\n" ++ other, Nat.sub(cols, 2n)), SL.VBuf{Nil{}, Nil{}, Nil{}, 0n}, SL.StyWarn{}, cols)
       combine_vbuf(notice, vb)
 
+def damage_notice_count(+en: Bool, bad: Nat, vb: SL.VBuf, +cols: Nat) -> SL.VBuf:
+  match bad:
+    case 0n: vb
+    case 1n+p:
+      combine_vbuf(push_damage_count(en, 1n+p, SL.VBuf{Nil{}, Nil{}, Nil{}, 0n}, cols), vb)
+
+def damage_notice(+en: Bool, app: M.AppState, vb: SL.VBuf, +cols: Nat) -> SL.VBuf:
+  damage_notice_count(en, M.app_bad_lines(app), vb, cols)
+
 def list_vbuf_with_holds(+en: Bool, +app: M.AppState, +cols: Nat, sel: Nat, done_open: Bool) -> SL.VBuf:
   match app:
     case M.AppState{_, M.CMeta{_, _, _, _, _, pol}, _, _, _, _, _, _}:
       vb = SL.from_view(B.view(en, app), cols, sel, done_open)
-      prepend_holds_vbuf(en, app, signer_notice(en, M.policy_signers(pol), vb, cols), cols)
+      prepend_holds_vbuf(en, app, damage_notice(en, app, signer_notice(en, M.policy_signers(pol), vb, cols), cols), cols)
 
 def render_in_ctx(+en: Bool, +app: M.AppState, ui: SL.UiMode, ctx: CardCtx, +cols: Nat, rows: Nat) -> SL.Frame:
   match ui:

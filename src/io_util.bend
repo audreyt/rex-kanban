@@ -11,9 +11,7 @@ type LoadRes is Data:
   LoadRes{acc: F.FoldAcc, partial: Bool, size: Nat}
 
 def bump_partial(acc: F.FoldAcc) -> F.FoldAcc:
-  match acc:
-    case F.FoldAcc{n, bad, app, seen}:
-      F.FoldAcc{1n+n, 1n+bad, app, seen}
+  F.fold_parsed(acc, None{})
 
 def load_partial(f: File, acc: F.FoldAcc, quiet: Bool) -> IO(File & (F.FoldAcc & Bool)):
   match quiet:

@@ -2,6 +2,7 @@
 import Base
 import ./escape.bend as E
 import ./codec.bend as C
+import ./inbox_gate.bend as IG
 import ./model.bend as M
 import ./fold.bend as F
 import ./io_sys.bend as IS
@@ -125,13 +126,21 @@ def cmd_status(dir: String) -> IO(Unit):
     ld : IU.LoadRes <- IU.load_ledger(dir, False{})
     print_status_ld(ld)
 
-def send_simple_chan(use_owner: Bool, cmd: String, dir: String, line: String) -> IO(Unit):
-  match use_owner:
-    case True{}:
+def send_routed(route: IG.CliChannel, +cmd: String, dir: String, line: String, eid: String) -> IO(Unit):
+  match route:
+    case IG.CliRefuse{}:
+      do IO<Unit>:
+        IO.print_err("kanban: " ++ U.sanitize(cmd) ++ " requires --owner")
+        IO.exit(1)
+    case IG.CliOwner{}:
       do IO<Unit>:
         IA.require_owner_tty(cmd ++ " --owner")
         IA.send_owner_inbox(dir, line)
-    case False{}: IA.send_inbox(dir, line)
+        IO.print(U.sanitize(eid))
+    case IG.CliAgent{}:
+      do IO<Unit>:
+        IA.send_inbox(dir, line)
+        IO.print(U.sanitize(eid))
 
 def cmd_simple_send(bad_num: Bool, +cmd: String, +dir: String, +args: +List<String>, +n1: Nat, +n2: Nat) -> IO(Unit):
   match bad_num:
@@ -143,11 +152,10 @@ def cmd_simple_send(bad_num: Bool, +cmd: String, +dir: String, +args: +List<Stri
       do IO<Unit>:
         +now : Nat <- IS.wall_now_ms()
         +eid : String <- IA.resolve_eid(args, now)
-        ev : C.LedgerEvent = Bool.pick(C.LedgerEvent, String.eq(cmd, "dismiss"), C.EvDismiss{now, eid, n1},
+        +ev : C.LedgerEvent = Bool.pick(C.LedgerEvent, String.eq(cmd, "dismiss"), C.EvDismiss{now, eid, n1},
           Bool.pick(C.LedgerEvent, String.eq(cmd, "withdraw"), C.EvWithdraw{now, eid, n1, n2},
             C.EvStop{now, eid}))
-        send_simple_chan(IC.has_flag(args, "--owner"), cmd, dir, C.format_line(ev))
-        IO.print(U.sanitize(eid))
+        send_routed(IG.route_unsigned(IC.has_flag(args, "--owner"), ev), cmd, dir, C.format_line(ev), eid)
 
 def nat_opt_bad(m: Maybe<&2, Nat>) -> Bool:
   match m:
